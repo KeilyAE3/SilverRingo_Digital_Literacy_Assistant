@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -220,6 +221,38 @@ fun MainDashboardScreen() {
                 }
             }
 
+            // 5. 범용 모드: 모든 앱·휴대폰 화면의 공통 버튼 설명
+            item {
+                Text(
+                    text = "모르는 버튼이 있을 때",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                Text(
+                    text = "아무 화면에서나 떠 있는 로봇(🤖)을 누르시면 ☰ ← ⋮ 같은 버튼이 무슨 뜻인지 하나씩 알려드립니다.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            item {
+                ServiceActionCard(
+                    icon = "📱",
+                    title = "모든 앱 도우미",
+                    category = "범용 모드",
+                    badgeText = "버튼 뜻 풀이",
+                    onClick = {
+                        // 범용 모드 창은 접근성 서비스가 띄우므로 [다른 앱 위에 그리기] 없이 접근성만 필요
+                        if (!checkAccessibilityPermissionState(context)) {
+                            Toast.makeText(context, "설정의 [접근성]에서 실버링고를 먼저 켜주세요.", Toast.LENGTH_LONG).show()
+                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        } else {
+                            startFloatingService(context, universal = true)
+                            // 바탕화면으로 나가 바로 써보실 수 있게
+                            context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                    }
+                )
+            }
+
             item { Spacer(modifier = Modifier.height(24.dp)) }
         }
     }
@@ -366,9 +399,10 @@ private fun isPackageInstalled(context: Context, packageName: String): Boolean {
     }
 }
 
-private fun startFloatingService(context: Context) {
+private fun startFloatingService(context: Context, universal: Boolean = false) {
     try {
         val serviceIntent = Intent(context, FloatingCompanionService::class.java)
+            .putExtra(FloatingCompanionService.EXTRA_UNIVERSAL, universal)
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             context.startForegroundService(serviceIntent)
         } else {

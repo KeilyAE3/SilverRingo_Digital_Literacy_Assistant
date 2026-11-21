@@ -1,6 +1,7 @@
 package com.silverlingo.app.service
 
 import android.accessibilityservice.AccessibilityService
+import android.app.KeyguardManager
 import android.content.Intent
 import android.graphics.PixelFormat
 import android.graphics.Rect
@@ -14,6 +15,7 @@ import android.view.Gravity
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Toast
 import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -53,16 +55,20 @@ import kotlin.math.abs
  */
 class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitListener {
 
-    private companion object {
-        const val DDOCDOC_PACKAGE = "com.bbros.sayup"
-        val AUTH_KEYWORDS = listOf(
+    companion object {
+        // 플로팅 로봇(범용 모드)이 "이 화면 설명해줘"를 요청할 때 사용
+        var instance: SilverAccessibilityService? = null
+            private set
+
+        private const val DDOCDOC_PACKAGE = "com.bbros.sayup"
+        private val AUTH_KEYWORDS = listOf(
             "회원가입", "약관", "본인인증", "본인 인증", "본인확인", "본인 확인", "인증번호", "통신사",
             "문자(SMS)", "보안문자", "주민등록번호", "생년월일", "휴대폰번호", "이메일 로그인", "카카오로 시작"
         )
-        val HOME_SEARCH_KEYWORDS = listOf("질병, 진료과", "병원 검색", "병원검색")
-        val SEARCH_INPUT_KEYWORDS = listOf("질병", "진료과", "병원", "검색", "증상")
-        const val REVIEW_MS = 8000L
-        val TRANSIT_PACKAGES = setOf(DDOCDOC_PACKAGE, "com.android.systemui", "com.kakao.talk", "com.nhn.android.search")
+        private val HOME_SEARCH_KEYWORDS = listOf("질병, 진료과", "병원 검색", "병원검색")
+        private val SEARCH_INPUT_KEYWORDS = listOf("질병", "진료과", "병원", "검색", "증상")
+        private const val REVIEW_MS = 8000L
+        private val TRANSIT_PACKAGES = setOf(DDOCDOC_PACKAGE, "com.android.systemui", "com.kakao.talk", "com.nhn.android.search")
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -87,10 +93,15 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
     private var tts: TextToSpeech? = null
     private var isTtsReady = false
 
+    // 범용 모드 설명 순서 (null이면 설명 중 아님)
+    private var tourItems: List<Pair<AccessibilityNodeInfo, String>>? = null
+    private var tourIndex = 0
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         tts = TextToSpeech(this, this)
+        instance = this
     }
 
     override fun onInit(status: Int) {
@@ -126,10 +137,17 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         val activePkg = rootNode.packageName?.toString() ?: ""
         if (activePkg == DDOCDOC_PACKAGE) {
             hasEnteredDdocdoc = true
-        } else if (isWindowChange && hasEnteredDdocdoc && !isTransitPackage(activePkg)) {
+        } else if (isWindowChange && hasEnteredDdocdoc && !isTransitPackage(activePkg) && !FloatingCompanionService.isUniversal) {
             // 똑닥을 쓰다가 홈 화면이나 다른 앱으로 완전히 나가면 '동행 중' 위젯도 종료
             hasEnteredDdocdoc = false
             stopService(Intent(this, FloatingCompanionService::class.java))
+        }
+        if (tourItems != null) {
+            // 범용 모드 설명 중: 화면이 바뀌거나 짚던 버튼이 사라지면 설명 종료 (로봇을 다시 누르면 새 화면 기준으로 설명)
+            if (isOwnEvent) return
+            val current = trackedNode
+            if (isWindowChange || current == null || !current.refresh() || !current.isVisibleToUser) endTour()
+            return
         }
         if (activePkg != DDOCDOC_PACKAGE && !activePkg.contains("permissioncontroller")) {
             lastTargetRect = null
@@ -180,6 +198,73 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
     private fun speak(message: String) {
         if (!isTtsReady) return
         tts?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "SilverAccessibilityTTS")
+    }
+
+    // 짚을 버튼이 없는 안내(거절·없음)는 링 없이 음성 + 토스트로
+    private fun notice(message: String) {
+        speak(message)
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    /** 범용 모드: 플로팅 로봇을 누르면 지금 화면의 공통 아이콘을 하나씩 짚어 설명 */
+    fun startUniversalTour() {
+        endTour()
+        val activePkg = rootInActiveWindow?.packageName?.toString() ?: ""
+        if (getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
+            notice("잠금 화면에서는 설명하지 않아요. 잠금을 먼저 풀어주세요.")
+            return
+        }
+        if (activePkg == DDOCDOC_PACKAGE) {
+            notice("똑닥에서는 순서 안내가 먼저 나와요. 노란 테두리를 따라 눌러주세요.")
+            return
+        }
+        if (UniversalGuide.isSecureApp(activePkg)) {
+            notice("이 앱은 보안이 중요한 앱이라 설명하지 않아요.")
+            return
+        }
+        val roots = UniversalGuide.visibleRoots(windows, packageName, resources.displayMetrics.heightPixels)
+        if (roots.any { UniversalGuide.hasPasswordField(it) || isAuthOrSignupScreen(it) }) {
+            notice("비밀번호나 본인인증 화면에서는 설명하지 않아요.")
+            return
+        }
+        val items = UniversalGuide.collectTargets(roots)
+        if (items.isEmpty()) {
+            notice("이 화면에는 설명할 수 있는 버튼이 없어요.")
+            return
+        }
+        tourItems = items
+        showTourItem(0)
+    }
+
+    private fun showTourItem(index: Int) {
+        val items = tourItems ?: return
+        tourIndex = index
+        val (node, message) = items[index]
+        trackedNode = node
+        val rect = Rect().also { node.getBoundsInScreen(it) }
+        lastTargetRect = rect
+        // 같은 문구가 연달아 나와도([뒤로] 두 개 등) 순서 표시가 바뀌도록 창을 새로 만듦
+        removeSpotlightOverlay()
+        showSpotlightOverlay(targetRect = rect, nodeText = message)
+        speak(message)
+    }
+
+    private fun nextTourItem() {
+        val items = tourItems ?: return
+        if (tourIndex + 1 < items.size) {
+            showTourItem(tourIndex + 1)
+        } else {
+            endTour()
+            speak("설명을 모두 마쳤어요. 궁금하면 언제든 저를 다시 눌러주세요.")
+        }
+    }
+
+    private fun endTour() {
+        if (tourItems == null) return
+        tourItems = null
+        trackedNode = null
+        lastTargetRect = null
+        removeSpotlightOverlay()
     }
 
     /**
@@ -340,7 +425,10 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         targetRect: Rect,
         nodeText: String
     ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+        // 범용 모드는 알림창 위에도 보여야 하므로 접근성 전용 창 사용 (다른 앱 위에 그리기 권한 불필요)
+        val inTour = tourItems != null
+        val overlayType = if (inTour) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        if (!inTour && !Settings.canDrawOverlays(this)) {
             return
         }
 
@@ -366,7 +454,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         val newRingParams = WindowManager.LayoutParams(
             0,
             0,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            overlayType,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -405,7 +493,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         val newTooltipParams = WindowManager.LayoutParams(
             0,
             WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            overlayType,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -435,7 +523,11 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
                         try {
                             windowManager.updateViewLayout(this@apply, newTooltipParams)
                         } catch (_: Exception) {}
-                    }
+                    },
+                    tourProgress = tourItems?.let { "${tourIndex + 1} / ${it.size}" },
+                    // 버튼을 누른 그 창을 지우게 되므로 터치 처리가 끝난 뒤 실행
+                    onNext = { handler.post(::nextTourItem) },
+                    onClose = { handler.post(::endTour) }
                 )
             }
         }
@@ -534,6 +626,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
 
     override fun onDestroy() {
         super.onDestroy()
+        instance = null
         handler.removeCallbacksAndMessages(null)
         removeSpotlightOverlay()
         tts?.stop()
@@ -570,7 +663,11 @@ fun PulsingHighlightRing() {
 @Composable
 fun SmartTooltipBubble(
     nodeText: String,
-    onDodgeToggle: () -> Unit
+    onDodgeToggle: () -> Unit,
+    // 범용 모드 설명 중일 때만: "2 / 5" 순서 표시와 [다음]·[그만 보기] 버튼
+    tourProgress: String? = null,
+    onNext: () -> Unit = {},
+    onClose: () -> Unit = {}
 ) {
     Box(
         modifier = Modifier
@@ -587,10 +684,10 @@ fun SmartTooltipBubble(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = "👉", fontSize = 16.sp)
+                    Text(text = if (tourProgress != null) "🔎" else "👉", fontSize = 16.sp)
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "여기를 누르세요!",
+                        text = if (tourProgress != null) "이 버튼은요 ($tourProgress)" else "여기를 누르세요!",
                         color = AmberAccent,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 15.sp
@@ -625,12 +722,34 @@ fun SmartTooltipBubble(
                 maxLines = 4
             )
             Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "👇 노란색으로 반짝이는 버튼을 직접 눌러주세요",
-                color = AmberAccent,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
-            )
+            if (tourProgress == null) {
+                Text(
+                    text = "👇 노란색으로 반짝이는 버튼을 직접 눌러주세요",
+                    color = AmberAccent,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TourButton(text = "그만 보기", background = Color.White.copy(alpha = 0.2f), textColor = Color.White, onClick = onClose, modifier = Modifier.weight(1f))
+                    TourButton(text = "다음 ▶", background = AmberAccent, textColor = NavyPrimary, onClick = onNext, modifier = Modifier.weight(1f))
+                }
+            }
         }
+    }
+}
+
+// 어르신 손가락 크기에 맞춘 48dp 높이 버튼
+@Composable
+private fun TourButton(text: String, background: Color, textColor: Color, onClick: () -> Unit, modifier: Modifier) {
+    Box(
+        modifier = modifier
+            .height(48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(background)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text = text, color = textColor, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
     }
 }
