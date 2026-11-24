@@ -12,15 +12,19 @@ object UniversalGuide {
 
     private class CommonIcon(val keys: List<String>, val message: String)
 
+    private const val SEARCH_MESSAGE = "🔍 [찾기] 버튼이에요. 누르고 찾고 싶은 것을 적으면 돼요."
+
     // 위에서부터 먼저 맞는 항목을 씀 ("옵션 더보기"·"알림 설정"처럼 두 뜻이 겹치는 설명 때문에 순서가 중요)
     private val ICONS = listOf(
-        CommonIcon(listOf("more options", "더보기", "기타 옵션", "옵션 더 보기"), "⋮ [더보기] 버튼이에요. 누르면 숨어 있는 메뉴가 더 나와요."),
+        CommonIcon(listOf("추가", "새로 만들기"), "＋ [추가] 버튼이에요. 새로 만들거나 더 넣을 때 눌러요."),
+        // ＋ 모양에도 "더보기" 설명을 붙이는 앱이 있어 모양(⋮)은 말하지 않음
+        CommonIcon(listOf("more options", "더보기", "기타 옵션", "옵션 더 보기"), "[더보기] 버튼이에요. 누르면 숨어 있는 메뉴가 더 나와요."),
         CommonIcon(listOf("navigation drawer", "open navigation", "메뉴 열기", "메뉴", "menu"), "☰ [메뉴] 버튼이에요. 줄 세 개를 누르면 여러 기능 목록이 나와요."),
         CommonIcon(listOf("navigate up", "뒤로", "back", "이전 화면"), "← [뒤로] 버튼이에요. 누르면 바로 전 화면으로 돌아가요."),
         CommonIcon(listOf("close", "닫기"), "✕ [닫기] 버튼이에요. 누르면 지금 창이 닫혀요."),
         CommonIcon(listOf("settings", "설정"), "⚙ [설정] 버튼이에요. 글자 크기나 소리 같은 것을 바꾸는 곳이에요."),
         CommonIcon(listOf("voice search", "음성 검색"), "🎤 [말로 찾기] 버튼이에요. 누르고 찾고 싶은 것을 말하면 돼요."),
-        CommonIcon(listOf("search", "검색"), "🔍 [찾기] 버튼이에요. 누르고 찾고 싶은 것을 적으면 돼요."),
+        CommonIcon(listOf("search", "검색"), SEARCH_MESSAGE),
         CommonIcon(listOf("share", "공유"), "[공유] 버튼이에요. 지금 보는 것을 다른 사람에게 보낼 때 눌러요."),
         CommonIcon(listOf("overview", "recent apps", "최근 앱", "최근 실행"), "||| [최근 앱] 버튼이에요. 방금 쓰던 앱 목록이 나와요."),
         CommonIcon(listOf("home", "홈"), "○ [홈] 버튼이에요. 누르면 처음 바탕화면으로 가요."),
@@ -51,11 +55,38 @@ object UniversalGuide {
     fun isSecureApp(pkg: String): Boolean =
         pkg in SECURE_PACKAGES || pkg.contains("bank", ignoreCase = true)
 
-    fun matchIcon(label: String): String? {
+    private val BADGE_KEYS = listOf("알림", "읽지 않은", "새 메시지", "notification", "unread")
+
+    /** [isInputBox]: 옆으로 긴 입력칸 (구글 검색창처럼 버튼이 아닌 검색"창") */
+    fun matchIcon(label: String, isInputBox: Boolean = false): String? {
         // 사진 설명·게시글 제목처럼 긴 설명은 아이콘이 아님 ("검색 결과 사진" 등이 [찾기]로 잡히는 것 방지)
         if (label.length > 40) return null
         val lower = label.lowercase()
-        return ICONS.firstOrNull { icon -> icon.keys.any { lower.contains(it) } }?.message
+        // 앱 아이콘 오른쪽 위 숫자 배지 (예: "카카오톡, 새 알림 3개") — [알림] 버튼으로 잘못 설명되던 것
+        if (lower.any { it.isDigit() } && BADGE_KEYS.any { lower.contains(it) }) {
+            val app = label.substringBefore(',', "").trim()
+            val who = if (app.isNotEmpty()) "[$app] 그림" else "이 그림"
+            return "$who 오른쪽 위의 숫자는 아직 확인하지 않은 새 소식 개수예요. 누르면 볼 수 있어요."
+        }
+        val message = ICONS.firstOrNull { icon -> icon.keys.any { lower.contains(it) } }?.message
+        if (isInputBox && message == SEARCH_MESSAGE) {
+            return if (lower.contains("google") || lower.contains("구글")) GOOGLE_BOX_MESSAGE
+            else "🔍 [검색창]이에요. 여기를 누르고 궁금한 것을 적으면 찾아줘요."
+        }
+        return message
+    }
+
+    // 어르신은 "구글"이라는 글자보다 알록달록한 G 그림으로 기억하심 (링이 G 그림까지 함께 둘러쌈)
+    private const val GOOGLE_BOX_MESSAGE =
+        "왼쪽에 알록달록한 [G] 그림이 있는 이 긴 칸이 [구글 검색창]이에요. 여기를 누르고 궁금한 것을 적으면 인터넷에서 찾아줘요."
+
+    // 바탕화면 구글 위젯은 숨은 설명 없이 구글 앱의 꼬리표(view id)만 붙어 있는 경우가 있어 꼬리표로도 판별
+    private fun isGoogleSearchBar(node: AccessibilityNodeInfo): Boolean {
+        val ids = buildString {
+            append(node.viewIdResourceName ?: "")
+            for (i in 0 until node.childCount) append(' ').append(node.getChild(i)?.viewIdResourceName ?: "")
+        }
+        return ids.contains("googlequicksearchbox") && ids.contains("search")
     }
 
     /**
@@ -101,8 +132,9 @@ object UniversalGuide {
     private fun collect(node: AccessibilityNodeInfo?, out: MutableList<Triple<AccessibilityNodeInfo, Rect, String>>) {
         if (node == null || !node.isVisibleToUser) return
         if (node.isClickable) {
-            val message = matchIcon(buttonLabel(node))
             val rect = Rect().also { node.getBoundsInScreen(it) }
+            val isInputBox = node.isEditable || rect.width() > rect.height() * 4
+            val message = if (isInputBox && isGoogleSearchBar(node)) GOOGLE_BOX_MESSAGE else matchIcon(buttonLabel(node), isInputBox)
             if (message != null && rect.width() > 10 && rect.height() > 10 && rect.top >= 0) {
                 out += Triple(node, rect, message)
                 return
