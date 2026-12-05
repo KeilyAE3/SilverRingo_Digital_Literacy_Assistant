@@ -174,6 +174,12 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 
 ## 미검증 한계와 배포 관리자 후속 작업
 
+후속 실제 평가의 기준은 사용자가 제공한 명세를 반영한
+[Tester 평가 명세](../Tester/docs/CHATBOT_SEMANTIC_ROUTING_TEST_SPEC.md)와
+[JSON 질문·예상 답변](../Tester/fixtures/chatbot_semantic_routing_cases.json)이다.
+프론트엔드 및 모듈 통합 담당자가 T01~T21을 평가하고 결과를 회신한다.
+아래의 기존 21개 문장은 통합 당시의 초기 후보 기록이며 정식 T01~T21 번호와 혼용하지 않는다.
+
 FakeLLM/Mock 통과는 파이프라인·계약·필터의 증거이며 실제 모델의 의미 정확도나 환각 억제를 보장하지 않는다.
 미지원 기능에 관한 문장과 거부·모호성 판정은 프롬프트 및 실제 모델 평가의 대상이다. 실행 가능한 ID와
 목적지는 결정론적으로 제한한다. 기존 민감정보 정규식과 후속 질문 규칙도 모든 자유 표현을 포괄하지 않는다.

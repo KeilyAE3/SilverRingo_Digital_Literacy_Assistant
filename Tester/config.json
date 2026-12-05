@@ -119,6 +119,17 @@
       }
     },
     {
+      "name": "D: Semantic routing examples (Mock contracts only)",
+      "module": "SilverRingo_Chat-bot/src/silver_ringo_d/chat_service.py",
+      "test": "tests/test_d_semantic_routing_cases.py",
+      "local": {
+        "enabled": true
+      },
+      "workflow": {
+        "enabled": true
+      }
+    },
+    {
       "name": "D: DHub IP/global rate limits",
       "module": "SilverRingo_Chat-bot/src/silver_ringo_d/api.py",
       "test": "tests/test_d_rate_limit.py",
