@@ -1,6 +1,17 @@
 {
   "checks": [
     {
+      "name": "통합 앱: 실제 키오스크 학습 엔진·콘텐츠",
+      "module": "silver-ringo-c/web/engine.js",
+      "test": "tests/test_learning_engine.py",
+      "local": {
+        "enabled": true
+      },
+      "workflow": {
+        "enabled": true
+      }
+    },
+    {
       "name": "Example-01: 학습 진행률",
       "module": "Tester/example/Example-01.py",
       "test": "example/tests/test_example_01.py",
@@ -24,7 +35,7 @@
     },
     {
       "name": "D: Knowledge integrity",
-      "module": "silver-ringo-d/src/silver_ringo_d/knowledge_store.py",
+      "module": "SilverRingo_Chat-bot/src/silver_ringo_d/knowledge_store.py",
       "test": "tests/test_d_knowledge.py",
       "local": {
         "enabled": true
@@ -38,37 +49,25 @@
     },
     {
       "name": "D: Semantic feature index",
-      "module": "silver-ringo-d/knowledge/feature_index.json",
+      "module": "SilverRingo_Chat-bot/knowledge/feature_index.json",
       "test": "tests/test_d_feature_index.py",
       "local": {
         "enabled": true
       },
-      "workflow": {
-        "enabled": true,
-        "include": [
-          "test_feature_must_reference_an_active_catalog_action",
-          "test_runtime_feature_index_matches_active_catalog"
-        ]
-      }
+      "workflow": { "enabled": true }
     },
     {
       "name": "D: LLM structured contract",
-      "module": "silver-ringo-d/src/silver_ringo_d/llm.py",
+      "module": "SilverRingo_Chat-bot/src/silver_ringo_d/llm.py",
       "test": "tests/test_d_llm.py",
       "local": {
         "enabled": true
       },
-      "workflow": {
-        "enabled": true,
-        "include": [
-          "test_feature_index_and_retrieved_evidence_are_separate",
-          "test_structured_response_requires_citations_and_action_ids"
-        ]
-      }
+      "workflow": { "enabled": true }
     },
     {
       "name": "D: Retriever QA",
-      "module": "silver-ringo-d/src/silver_ringo_d/retriever.py",
+      "module": "SilverRingo_Chat-bot/src/silver_ringo_d/retriever.py",
       "test": "tests/test_d_retriever.py",
       "local": {
         "enabled": true
@@ -79,33 +78,55 @@
     },
     {
       "name": "D: Action allow-list",
-      "module": "silver-ringo-d/src/silver_ringo_d/action_registry.py",
+      "module": "SilverRingo_Chat-bot/src/silver_ringo_d/action_registry.py",
       "test": "tests/test_d_action.py",
       "local": {
         "enabled": true
       },
       "workflow": {
-        "enabled": false
+        "enabled": true
       }
     },
     {
       "name": "D: ChatService QA",
-      "module": "silver-ringo-d/src/silver_ringo_d/chat_service.py",
+      "module": "SilverRingo_Chat-bot/src/silver_ringo_d/chat_service.py",
       "test": "tests/test_d_chat_service.py",
       "local": {
         "enabled": true
       },
+      "workflow": { "enabled": true }
+    },
+    {
+      "name": "D: HTTP API contract and safe errors",
+      "module": "SilverRingo_Chat-bot/src/silver_ringo_d/api.py",
+      "test": "tests/test_d_http.py",
+      "local": {
+        "enabled": true
+      },
       "workflow": {
-        "enabled": true,
-        "include": [
-          "test_app_answer_contains_evidence",
-          "test_learning_answer_contains_payment_evidence",
-          "test_assistant_answer_contains_ddocdoc_evidence",
-          "test_unsupported_request_has_no_action",
-          "test_gemini_failure_becomes_safe_error",
-          "test_llm_can_recommend_a_feature_without_retrieval_sources",
-          "test_retrieval_evidence_does_not_force_a_feature_action"
-        ]
+        "enabled": true
+      }
+    },
+    {
+      "name": "D: General chat, context, Gemini boundary and shortcuts",
+      "module": "SilverRingo_Chat-bot/src/silver_ringo_d/chat_service.py",
+      "test": "tests/test_d_chat_expansion.py",
+      "local": {
+        "enabled": true
+      },
+      "workflow": {
+        "enabled": true
+      }
+    },
+    {
+      "name": "D: DHub IP/global rate limits",
+      "module": "SilverRingo_Chat-bot/src/silver_ringo_d/api.py",
+      "test": "tests/test_d_rate_limit.py",
+      "local": {
+        "enabled": true
+      },
+      "workflow": {
+        "enabled": true
       }
     }
   ]

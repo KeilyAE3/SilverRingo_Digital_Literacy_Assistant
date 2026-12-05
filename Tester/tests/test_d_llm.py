@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'silver-ringo-d' / 'src'))
+sys.path.insert(0, str(ROOT / 'SilverRingo_Chat-bot' / 'src'))
 
 from silver_ringo_d.llm import FakeLLM, LLMError, encode_reply, prepare_request, validate_response
 
@@ -45,7 +45,7 @@ class LLMContractTests(unittest.TestCase):
         response = json.loads(FakeLLM().generate(
             '일반 질문', '[]', [], feature_index=FEATURE_JSON))
 
-        self.assertIn('확인된 정보로는 지원 여부를 알 수 없어요', response['reply'])
+        self.assertIn('일반 디지털 사용법', response['reply'])
         self.assertEqual([], response['suggested_action_ids'])
 
 

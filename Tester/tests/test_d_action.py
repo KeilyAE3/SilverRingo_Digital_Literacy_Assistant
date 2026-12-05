@@ -3,15 +3,15 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'silver-ringo-d' / 'src'))
+sys.path.insert(0, str(ROOT / 'SilverRingo_Chat-bot' / 'src'))
 
 from silver_ringo_d.action_registry import ActionRegistry
 
 
 class DActionTests(unittest.TestCase):
     def test_unknown_and_disabled_actions_are_blocked(self):
-        """D-QA-04: 활성 통합 액션만 허용하고 미등록·비활성 액션은 차단한다."""
-        registry = ActionRegistry(ROOT / 'silver-ringo-d' / 'knowledge' / 'action_catalog.json')
+        """D-QA-04: 미등록·비활성 액션은 바로가기 실행 후보가 될 수 없다."""
+        registry = ActionRegistry(ROOT / 'SilverRingo_Chat-bot' / 'knowledge' / 'action_catalog.json')
         self.assertFalse(registry.validate('unknown_action'))
         self.assertTrue(registry.validate('open_kiosk_course'))
         self.assertFalse(registry.validate('start_ddocdoc_companion'))
@@ -50,6 +50,22 @@ class DActionTests(unittest.TestCase):
         self.assertEqual(1, len(registry.resolve_suggestions(
             ['open_kiosk_course', 'open_guide_home'], limit=1)))
         self.assertEqual([], registry.resolve_suggestions(['open_kiosk_course'], limit=0))
+
+    def test_known_id_cannot_authorize_a_forged_destination_or_type(self):
+        action = {'id': 'open_kiosk_course', 'kind': 'navigate', 'target': 'learning.kiosk',
+                  'label': '학습 열기', 'enabled': True, 'status': 'integrated'}
+        for changed in ({'target': 'https://example.invalid'}, {'target': 'guides.home'},
+                        {'kind': 'execute'}, {'enabled': False}, {'status': 'unintegrated'}):
+            with self.subTest(changed=changed):
+                registry = ActionRegistry([dict(action, **changed)])
+                self.assertFalse(registry.validate('open_kiosk_course'))
+                self.assertEqual([], registry.resolve_suggestions(['open_kiosk_course']))
+
+    def test_only_indexed_actions_can_be_returned(self):
+        registry = ActionRegistry()
+        suggestions = registry.resolve_suggestions(
+            ['open_guide_home', 'open_kiosk_course'], allowed_action_ids={'open_kiosk_course'})
+        self.assertEqual(['open_kiosk_course'], [action.id for action in suggestions])
 
 
 if __name__ == '__main__':

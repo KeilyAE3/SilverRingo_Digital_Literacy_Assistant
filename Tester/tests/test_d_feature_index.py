@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'silver-ringo-d' / 'src'))
+sys.path.insert(0, str(ROOT / 'SilverRingo_Chat-bot' / 'src'))
 
 from silver_ringo_d.action_registry import ActionRegistry
 from silver_ringo_d.feature_index import FeatureIndexError, load_feature_index, serialize_features
@@ -38,7 +38,7 @@ class FeatureIndexTests(unittest.TestCase):
             return load_feature_index(path, ActionRegistry(ACTIVE_ACTIONS if actions is None else actions))
 
     def test_feature_must_reference_an_active_catalog_action(self):
-        features = self.load_payload({'schema_version': 1, 'features': [feature()]})
+        features = self.load_payload({'schema_version': 1, 'features': [feature()]}, ACTIVE_ACTIONS[:1])
         self.assertEqual('open_kiosk_course', features[0].action_id)
         self.assertIn('키오스크 배우기', serialize_features(features))
 
@@ -47,8 +47,8 @@ class FeatureIndexTests(unittest.TestCase):
 
     def test_runtime_feature_index_matches_active_catalog(self):
         features = load_feature_index(
-            ROOT / 'silver-ringo-d' / 'knowledge' / 'feature_index.json',
-            ActionRegistry(ROOT / 'silver-ringo-d' / 'knowledge' / 'action_catalog.json'),
+            ROOT / 'SilverRingo_Chat-bot' / 'knowledge' / 'feature_index.json',
+            ActionRegistry(ROOT / 'SilverRingo_Chat-bot' / 'knowledge' / 'action_catalog.json'),
         )
 
         self.assertEqual({'open_kiosk_course', 'open_guide_home'},
@@ -60,6 +60,20 @@ class FeatureIndexTests(unittest.TestCase):
             self.load_payload({'schema_version': 1, 'features': [feature(), second]})
         with self.assertRaises(FeatureIndexError):
             self.load_payload({'schema_version': 1, 'features': [dict(feature(), extra='no')]})
+        with self.assertRaises(FeatureIndexError):
+            self.load_payload({'schema_version': 1, 'features': [feature(), dict(feature(), id='duplicate_action')]})
+
+    def test_every_active_route_must_be_present(self):
+        guide = dict(feature('open_guide_home'), id='hospital_guide')
+        for records in ([], [feature()], [guide]):
+            with self.subTest(records=records), self.assertRaises(FeatureIndexError):
+                self.load_payload({'schema_version': 1, 'features': records})
+        features = self.load_payload({'schema_version': 1, 'features': [feature(), guide]})
+        self.assertEqual(ActionRegistry(ACTIVE_ACTIONS).active_action_ids(),
+                         frozenset(item.action_id for item in features))
+
+    def test_empty_index_is_valid_only_when_no_routes_are_active(self):
+        self.assertEqual((), self.load_payload({'schema_version': 1, 'features': []}, []))
 
     def test_inactive_catalog_action_cannot_be_indexed(self):
         inactive = [dict(ACTIVE_ACTIONS[0], enabled=False, status='unintegrated')]

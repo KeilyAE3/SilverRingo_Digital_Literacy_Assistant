@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "notes": "Android 확인된 학습 목록·생활 가이드 화면만 활성화. 서비스 시작·접수·결제는 실행하지 않음.",
+  "actions": [
+    {
+      "id": "open_learning_home",
+      "kind": "navigate",
+      "target": "learning.home",
+      "label": "IT 기능 배우기",
+      "enabled": false,
+      "status": "unintegrated",
+      "owner": "A",
+      "requires": [],
+      "source": {
+        "branch": "hjh",
+        "path": "silverRingo/app/src/main/java/com/silverringo/app/HomeScreen.kt",
+        "kind": "code",
+        "commit": "28772a853240c2a4794233547c9a44ca5f587492"
+      }
+    },
+    {
+      "id": "open_guide_home",
+      "kind": "navigate",
+      "target": "guides.home",
+      "label": "병원 접수 도우미 열기",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "기능 화면만 열기; 권한·학습 잠금은 기존 화면에서 판정"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/MainActivity.kt",
+        "kind": "code",
+        "commit": "e5fe417c5e3a8209879d97f760f7e79d2a18a3ca"
+      }
+    },
+    {
+      "id": "open_kiosk_course",
+      "kind": "navigate",
+      "target": "learning.kiosk",
+      "label": "키오스크 배우기 열기",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A+C",
+      "requires": [
+        "기능 화면만 열기; 권한·학습 잠금은 기존 화면에서 판정"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/MainActivity.kt",
+        "kind": "code",
+        "commit": "e5fe417c5e3a8209879d97f760f7e79d2a18a3ca"
+      }
+    },
+    {
+      "id": "start_ddocdoc_companion",
+      "kind": "navigate",
+      "target": "guides.ddocdoc",
+      "label": "병원 접수 도우미 열기",
+      "enabled": false,
+      "status": "unintegrated",
+      "owner": "A+B",
+      "requires": [
+        "A/B 이동 계약",
+        "Android 권한 확인",
+        "앱 설치/웹 대체 처리"
+      ],
+      "source": {
+        "branch": "Juno",
+        "path": "android/app/src/main/java/com/silverlingo/app/ui/screens/MainDashboardScreen.kt",
+        "kind": "code",
+        "commit": "0025219bc56c20a9a59d98e5cc2cfc81d348df18"
+      }
+    }
+  ]
+}

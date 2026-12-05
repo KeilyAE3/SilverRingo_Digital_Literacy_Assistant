@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'silver-ringo-d' / 'src'))
+sys.path.insert(0, str(ROOT / 'SilverRingo_Chat-bot' / 'src'))
 
 from silver_ringo_d.action_registry import ActionRegistry
 from silver_ringo_d.chat_service import ChatService
@@ -16,25 +16,28 @@ from silver_ringo_d.retriever import LexicalRetriever
 
 
 def service(llm, retriever=None):
-    store = KnowledgeStore(ROOT / 'silver-ringo-d' / 'knowledge')
+    store = KnowledgeStore(ROOT / 'SilverRingo_Chat-bot' / 'knowledge')
     store.load()
     return ChatService(retriever or LexicalRetriever(store), llm, ActionRegistry(), Settings())
 
 
 class CapturingLLM:
-    def __init__(self, action_ids=(), source_ids=()):
+    def __init__(self, action_ids=(), source_ids=(), reply='안내 답변'):
         self.action_ids = list(action_ids)
         self.source_ids = list(source_ids)
         self.context = None
         self.history = None
         self.features = None
+        self.question = None
+        self.reply = reply
 
     def generate(self, question, context, history, feature_index='[]'):
+        self.question = question
         self.context = context
         self.history = history
         self.features = json.loads(feature_index)
         return json.dumps({
-            'reply': '안내 답변',
+            'reply': self.reply,
             'source_ids': self.source_ids,
             'suggested_action_ids': self.action_ids,
         }, ensure_ascii=False)
@@ -74,7 +77,9 @@ class DChatServiceTests(unittest.TestCase):
 
     def test_unsupported_request_has_no_action(self):
         """D-QA-04: 정부24 요청에 현재 지원하지 않는 기능임을 안전하게 안내한다."""
-        response = service(FakeLLM()).handle(ChatRequest('정부24로 등본을 발급해 줘'))
+        llm = CapturingLLM(reply='앱에서 확인된 정보로는 지원 여부를 알 수 없어요.')
+        response = service(llm).handle(ChatRequest('실버링고에서 정부24로 등본을 발급할 수 있어?'))
+        self.assertEqual(2, len(llm.features))
         self.assertEqual(response.suggested_actions, [])
         self.assertFalse(any(source.id.startswith('guide:retired')
                              for source in response.sources))
@@ -118,6 +123,39 @@ class DChatServiceTests(unittest.TestCase):
         self.assertNotEqual([], json.loads(llm.context))
         self.assertEqual(2, len(llm.features))
         self.assertEqual([], response.suggested_actions)
+
+    def test_app_named_request_without_evidence_still_reaches_routing(self):
+        llm = CapturingLLM(['open_kiosk_course'])
+        question = '실버링고에서 직원 없이 화면으로 주문하는 법을 연습할 수 있어?'
+        response = service(llm, EmptyRetriever()).handle(ChatRequest(question))
+        self.assertEqual(question, llm.question)
+        self.assertEqual([], response.sources)
+        self.assertEqual(['open_kiosk_course'], [action.id for action in response.suggested_actions])
+
+    def test_invalid_structured_reply_cannot_cross_service_boundary(self):
+        from unittest.mock import Mock
+        from silver_ringo_d.llm import encode_reply
+
+        valid = json.loads(encode_reply('안내', (), ('open_kiosk_course',)))
+        invalid = [
+            dict(valid, source_ids=['kiosk_learning']),  # Feature IDs are not citations.
+            dict(valid, target='https://example.invalid'),
+            dict(valid, suggested_action_ids=[{'id': 'open_kiosk_course'}]),
+            dict(valid, suggested_action_ids=['open_kiosk_course'] * 33),
+            dict(valid, reply='a' * 2001),
+            dict(valid, reply='비밀번호: sample1234'),
+        ]
+        raws = [json.dumps(value) for value in invalid]
+        raws += ['{"reply":"안내","reply":"위조","source_ids":[],"suggested_action_ids":[]}',
+                 ' ' * 16001, 'not JSON']
+        for raw in raws:
+            with self.subTest(raw=raw[:80]), self.assertRaises(LLMError):
+                service(Mock(generate=Mock(return_value=raw)), EmptyRetriever()).handle(ChatRequest('안내해줘'))
+
+    def test_duplicate_and_unretrieved_sources_are_rejected(self):
+        for ids in (['course:kiosk:level:5'] * 2, ['made:up']):
+            with self.subTest(ids=ids), self.assertRaises(LLMError):
+                service(CapturingLLM(source_ids=ids)).handle(ChatRequest('키오스크 카드 결제'))
 
 
 if __name__ == '__main__':
