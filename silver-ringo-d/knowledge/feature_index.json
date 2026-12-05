@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "features": [
+    {
+      "id": "kiosk_learning",
+      "name": "키오스크 배우기",
+      "description": "무인 주문 기기에서 메뉴를 고르고 결제하는 방법을 연습하는 기능",
+      "recommend_when": "사용자가 직원 없이 화면으로 주문하는 기기나 무인 결제 방법을 배우거나 연습하고 싶어 하는 경우",
+      "exclude_when": "음식이나 상품 추천·가격 문의, 실제 주문 대행, 또는 키오스크와 무관한 문제를 요청하는 경우",
+      "action_id": "open_kiosk_course"
+    },
+    {
+      "id": "hospital_guide",
+      "name": "병원 접수 도우미",
+      "description": "똑닥 앱을 이용한 병원 접수 절차와 화면 사용을 안내하는 생활 가이드 기능",
+      "recommend_when": "사용자가 병원 접수 절차나 똑닥 앱의 사용 방법을 안내받고 싶어 하는 경우",
+      "exclude_when": "의학적 진단·치료 판단, 실제 예약 완료 대행, 또는 병원 접수와 무관한 문제를 요청하는 경우",
+      "action_id": "open_guide_home"
+    }
+  ]
+}

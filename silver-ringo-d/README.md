@@ -1,8 +1,8 @@
 # SilverRingo D
 
-D파트는 로컬 JSON 지식, 결정적 키워드/유의어 검색, LLM 경계, 액션 허용목록,
-ChatService, FastAPI HTTP 경계를 담당한다. 현재는 프로토타입이며 실제 A/B/C 앱
-통합 완료를 의미하지 않는다.
+D파트는 Feature Index를 활용한 의미적 기능 라우팅, 상세 지식 검색, LLM 경계,
+액션 허용목록, ChatService, FastAPI HTTP 경계를 담당한다. Android UI와 실제 기능
+화면은 별도 컴포넌트 소유이며, D는 제안된 액션 ID만 반환한다.
 
 ## 로컬 실행
 
@@ -42,10 +42,11 @@ M07 예시 지식은 [Tester/example/knowledge](../Tester/example/knowledge)에 
 
 - 내부: `ChatService.handle(ChatRequest) -> ChatResponse`
 - 외부: `POST /v1/chat`, `GET /health`
-- `suggested_actions`는 활성화·검증된 액션만 반환한다. 현재 A/B/C 연동 전이라
-  카탈로그 액션은 모두 비활성이다.
-- UI 바로가기/플로팅 신호는 M08에서 별도 출력 계약으로 검토한다. 현재 D는
-  화면 전환이나 외부 앱 조작을 수행하지 않는다.
+- `knowledge/feature_index.json`은 기능 선택용 요약이며 상세 검색 자료와 분리된다.
+- `suggested_actions`는 LLM이 선택한 ID를 ActionRegistry가 검증한 결과다. 현재
+  `open_kiosk_course`와 `open_guide_home`만 활성 route allow-list에 포함된다.
+- Retriever 결과는 출처 인용용이며 기능 추천의 필수조건이 아니다. D는 화면 전환이나
+  외부 앱 조작을 수행하지 않는다.
 
 ## 데이터 한계
 

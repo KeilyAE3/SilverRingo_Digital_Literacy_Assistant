@@ -21,7 +21,7 @@ class DKnowledgeTests(unittest.TestCase):
         self.assertGreater(len(self.store.documents()), 0)
         self.assertEqual(len(self.store.actions()), 4)
         for name in ('app_info.json', 'learning_courses.json',
-                     'assistant_guides.json', 'action_catalog.json'):
+                     'assistant_guides.json', 'action_catalog.json', 'feature_index.json'):
             self.assertTrue((self.knowledge_dir / name).is_file())
 
     def test_example_knowledge_is_not_runtime_knowledge(self):
@@ -32,12 +32,13 @@ class DKnowledgeTests(unittest.TestCase):
         self.assertNotIn('example:course:payment',
                          {document.id for document in self.store.documents()})
 
-    def test_all_catalog_actions_remain_disabled(self):
-        """D-QA-06: 현재 미연동 액션은 런타임 허용목록에서 실행 가능하지 않다."""
+    def test_only_main_integrated_routes_are_enabled(self):
+        """D-QA-06: main에서 통합된 route만 런타임 액션으로 허용한다."""
         registry = ActionRegistry(self.knowledge_dir / 'action_catalog.json')
+        self.assertEqual('learning.kiosk', registry.get('open_kiosk_course').target)
+        self.assertEqual('guides.home', registry.get('open_guide_home').target)
         self.assertTrue(all(registry.get(action_id) is None
-                            for action_id in ('open_learning_home', 'open_guide_home',
-                                              'open_kiosk_course', 'start_ddocdoc_companion')))
+                            for action_id in ('open_learning_home', 'start_ddocdoc_companion')))
 
 
 if __name__ == '__main__':

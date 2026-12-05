@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "notes": "MVP 시작 상태. A/B/C의 코드 참조는 실제 통합 완료가 아니므로 전부 disabled. target은 D 제안 ID이며 A 합의 전 확정 계약이 아님.",
+  "notes": "통합된 앱 내부 route만 활성화한다. D는 이 카탈로그로 기능 추천 액션을 검증한다.",
   "actions": [
     {
       "id": "open_learning_home",
@@ -23,8 +23,8 @@
       "kind": "navigate",
       "target": "guides.home",
       "label": "생활 가이드",
-      "enabled": false,
-      "status": "unintegrated",
+      "enabled": true,
+      "status": "integrated",
       "owner": "A",
       "requires": [],
       "source": {
@@ -39,8 +39,8 @@
       "kind": "navigate",
       "target": "learning.kiosk",
       "label": "키오스크 배우기 열기",
-      "enabled": false,
-      "status": "unintegrated",
+      "enabled": true,
+      "status": "integrated",
       "owner": "A+C",
       "requires": [
         "C 학습 코스 진입점 통합",

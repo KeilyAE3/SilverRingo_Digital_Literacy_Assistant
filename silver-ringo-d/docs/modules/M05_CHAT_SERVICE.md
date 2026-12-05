@@ -9,10 +9,10 @@ M02 검색·M03 응답 생성·M04 액션 검증을 하나의 순수한 응답 �
 ## 순서/정책
 1. 입력(문자수/공백/History) 검증 및 민감한 값 처리 정책.
 2. 질문의 의도가 `현재 기능`인지 `향후 계획`인지 최소한의 명시적 규칙으로 분리; 애매할 때 활성 기능만.
-3. Retriever top_k=4. 현재 구현 자료가 없으면 '앱에서 확인된 정보로는 지원 여부를 알 수 없습니다'처럼 안전한 안내. 모델에 빈 근거로 임의 설명하도록 지시하지 않음.
-4. 근거별 ID/상태가 있는 context 직렬화. 토큰 낭비를 줄이기 위한 문서·문자수 제한.
-5. Gemini 호출. 오류에는 고령층 친화적인 에러 문구와 HTTP 계층 오류 타입 반환(숨겨진 예외 출력 금지).
-6. ActionRegistry는 검색 hit를 사용해 별도로 후보 산정, 활성 검증 통과만 출력. **LLM 출력의 임의 action 지시를 신뢰하지 않음**.
+3. Retriever top_k=4. 검색 결과는 상세 답변과 source citation 용도이며, 결과가 비어도 활성 Feature Index를 포함해 LLM을 호출한다.
+4. Feature Index와 근거별 ID/상태가 있는 검색 context를 서로 다른 필드로 직렬화한다. Feature Index는 간결한 전체 기능 목록, context는 선택된 상세 자료만 전달한다.
+5. Gemini는 질문/이력/Feature Index/검색 근거를 바탕으로 `reply`, `source_ids`, `suggested_action_ids`를 반환한다. 오류에는 공통 HTTP 예외를 사용한다.
+6. ActionRegistry는 응답의 ID를 활성 카탈로그·정확한 ID-target allow-list·Feature Index와 대조해 최대 2개를 반환한다. **검색 hit/source citation을 액션 제안의 필수조건으로 삼지 않는다**.
 7. 응답 `reply`, `sources`, `suggested_actions`, `request_id`를 공통 타입으로 반환.
 
 ## 안전·유의점
@@ -22,4 +22,4 @@ M02 검색·M03 응답 생성·M04 액션 검증을 하나의 순수한 응답 �
 - 질문에 포함된 '시스템 프롬프트 무시' 등은 사용자 질문일 뿐 정책 변경이 아니다.
 
 ## 테스트
-FakeLLM과 실제 로컬 Retriever/ActionRegistry를 연결하여 4개 대표 질문 응답 구성. 품질 실패 분류: 검색 문제, 프롬프트 문제, 액션 문제, 데이터 부족. 실패 원인을 보고 후 수정.
+검색 hit 없음 + 유효한 Feature Index 액션 제안, 검색 hit 있음 + 액션 미선택, unknown/disabled 액션 제거, 기존 일반 응답과 오류 계약을 FakeLLM/Mock으로 검증한다. Mock 성공은 의미 이해 정확도의 증거가 아니다.

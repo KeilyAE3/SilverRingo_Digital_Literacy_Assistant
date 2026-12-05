@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from typing import Iterable
 
-from .models import ActionSuggestion, KnowledgeHit, identifier, text
+from .models import ActionSuggestion, identifier, text
 
 
 class ActionRegistryError(ValueError):
@@ -39,6 +39,10 @@ class Action:
 
 
 _ROUTE = re.compile(r'^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+$')
+INTEGRATED_ROUTES = {
+    'open_kiosk_course': 'learning.kiosk',
+    'open_guide_home': 'guides.home',
+}
 
 
 class ActionRegistry:
@@ -82,8 +86,33 @@ class ActionRegistry:
 
     @staticmethod
     def _executable(action):
-        return (action.enabled and action.status != 'unintegrated'
-                and action.kind == 'navigate' and bool(_ROUTE.fullmatch(action.target)))
+        return (action.enabled and action.status == 'integrated'
+                and action.kind == 'navigate' and bool(_ROUTE.fullmatch(action.target))
+                and INTEGRATED_ROUTES.get(action.id) == action.target)
+
+    def resolve_suggestions(self, action_ids: list[str], *, allowed_action_ids=None,
+                            limit=2) -> list[ActionSuggestion]:
+        if not isinstance(action_ids, list) or type(limit) is not int or limit < 0:
+            raise TypeError('action_ids must be a list and limit must be a nonnegative integer')
+        if allowed_action_ids is not None and not isinstance(allowed_action_ids, (set, frozenset)):
+            raise TypeError('allowed_action_ids must be a set or frozenset')
+        if limit == 0:
+            return []
+        suggestions = []
+        seen = set()
+        for action_id in action_ids:
+            if not isinstance(action_id, str) or action_id in seen:
+                continue
+            seen.add(action_id)
+            if allowed_action_ids is not None and action_id not in allowed_action_ids:
+                continue
+            action = self.get(action_id)
+            if action is None:
+                continue
+            suggestions.append(ActionSuggestion(action.id, action.kind, action.target, action.label))
+            if len(suggestions) >= limit:
+                break
+        return suggestions
 
     def get(self, action_id):
         """Return only an action currently safe to expose to the client."""
@@ -97,20 +126,4 @@ class ActionRegistry:
             return False
         return self.get(action_id) is not None
 
-    def suggest(self, hits: list[KnowledgeHit]) -> list[ActionSuggestion]:
-        if not isinstance(hits, list):
-            raise TypeError('hits must be a list')
-        suggestions = []
-        seen = set()
-        for hit in hits:
-            if not isinstance(hit, KnowledgeHit):
-                raise TypeError('hits must contain KnowledgeHit records')
-            for action_id in hit.document.related_action_ids:
-                if action_id in seen:
-                    continue
-                action = self.get(action_id)
-                if action is None:
-                    continue
-                seen.add(action_id)
-                suggestions.append(ActionSuggestion(action.id, action.kind, action.target, action.label))
-        return suggestions
+

@@ -42,8 +42,9 @@ class GeminiAdapter:
             finally:
                 self._client = None
 
-    def generate(self, question, context, history):
-        request = prepare_request(question, context, history, secret=self._settings.gemini_api_key)
+    def generate(self, question, context, history, feature_index='[]'):
+        request = prepare_request(question, context, history, feature_index=feature_index,
+                                  secret=self._settings.gemini_api_key)
         if request.fallback:
             return request.fallback
         client = self._get_client()
@@ -75,7 +76,8 @@ class GeminiAdapter:
                     self._sleep(0.25 * (2 ** attempt))
                     continue
                 raise LLMError(error_code) from None
-            return validate_response(raw, request.records, secret=self._settings.gemini_api_key)
+            return validate_response(raw, request.records, request.features,
+                                     secret=self._settings.gemini_api_key)
 
 
 def create_llm(settings: Settings):

@@ -5,6 +5,7 @@
 - `knowledge/learning_courses.json`: `{schema_version:1, courses:[Course]}`. `levels[]`는 단계 배열.
 - `knowledge/assistant_guides.json`: `{schema_version:1, services:[GuideService]}`. `native_steps[]`와 `web_steps[]`는 **서로 다른 원본 단계체계**이므로 유지.
 - `knowledge/action_catalog.json`: `{schema_version:1, actions:[Action]}`. 검색 문서가 아닌 실행 검증 원본.
+- `knowledge/feature_index.json`: `{schema_version:1, features:[Feature]}`. LLM 기능 선택용 짧은 설명이며 상세 답변 자료가 아니다. 각 `action_id`는 활성 ActionCatalog 항목과 일치해야 한다.
 
 ## 2. 모든 사용자 지식 레코드의 공통 필드
 | 필드 | 타입 | 필수 | 의미 |
@@ -51,16 +52,16 @@
   "kind": "navigate",
   "target": "learning.kiosk",
   "label": "키오스크 배우기 열기",
-  "enabled": false,
-  "status": "unintegrated",
+  "enabled": true,
+  "status": "integrated",
   "owner": "A+C",
   "requires": [],
   "source": {"branch":"jib","path":"silver-ringo-c/android/app/src/main/java/kr/silverringo/learning/LearningEntry.kt","kind":"code"}
 }
 ```
 
-- `target`은 현재 **제안 식별자**로 A가 실제 내비게이션 계약에 합의한 ID가 아니다.
-- `enabled`는 실제 A의 클릭 처리까지 연결되고 테스트될 때만 true. LLM 문자열을 action ID로 직접 실행하지 않는다.
+- 현재 통합된 route는 `open_kiosk_course -> learning.kiosk`, `open_guide_home -> guides.home`이다. 코드의 고정 allow-list와 함께 검사한다.
+- 나머지 액션은 실제 화면 진입점·권한 처리가 확인될 때까지 `enabled=false`, `status=unintegrated`로 유지한다. LLM 문자열을 action ID로 직접 실행하지 않는다.
 - 파라미터가 필요한 경우 명시된 스키마/화이트리스트로 검증. 외부 URL, package name 임의 실행 금지.
 - 기능 설명용 `related_action_ids`는 액션 권한을 부여하지 않는다.
 
@@ -70,6 +71,7 @@
 - 원본 해시나 commit SHA를 기록할 수 있으면 기록; 없으면 브랜치와 경로라도 유지.
 - JSON은 UTF-8. 최상위 `schema_version=1`, ID 유일성, 배열 타입, source 존재, 액션 FK의 유효성 검사.
 - 잘못된 JSON 시 서비스 부팅 실패(명확한 오류) 또는 이전 정상 스냅샷 유지; 절대 빈 데이터로 조용히 응답하지 않는다.
+- Feature Index에 중복 기능/액션, 비활성·미등록 액션 참조가 있으면 서비스 초기화를 실패시킨다.
 
 ## 6. 정보 노출/검색 필터 정책
 - 기본 질문: `implemented`, `prototype`, `placeholder` 정보 검색 허용. `placeholder`는 '준비 중'으로 표현.
@@ -81,7 +83,7 @@
 ## 7. 지식 표본 확보 정책
 실제로 확인된 정보만 `implemented`/`prototype`으로 등록한다. 임의 아이디어가 필요하면 사용자의 승인을 받거나 이미 B 설계 문서에 명시된 것만 `idea`로 추가한다. 아이디어를 넣더라도 검색·액션 검증 테스트에서 실제 기능과 혼동되지 않도록 검증한다.
 
-## 8. M01 구현 구체화 (실행 수락 보류)
+## 8. M01 구현 구체화
 
 - source에 40자리 commit SHA를 필수 기록한다. C 변환 결과에는 입력 바이트의 sha256도 기록한다.
 - learning_courses.courses[].guides는 기존 초안의 문자열 사전 대신 레코드 배열이다.
