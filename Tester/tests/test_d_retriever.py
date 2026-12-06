@@ -26,7 +26,7 @@ class DRetrieverTests(unittest.TestCase):
 
     def test_kiosk_payment_learning(self):
         """D-QA-02: 카드 결제 학습 질의가 키오스크 결제 단계를 검색한다."""
-        self.assertIn('course:kiosk:level:5',
+        self.assertIn('course:kiosk:level:4',
                       self.ids('키오스크에서 카드 결제하는 법을 배우고 싶어'))
 
     def test_ddocdoc_guide(self):
@@ -42,7 +42,7 @@ class DRetrieverTests(unittest.TestCase):
 
     def test_curated_lexical_variants_match_without_embeddings(self):
         """검색 보완: 계산·무인계산대 같은 검토된 표현도 현재 자료에 연결한다."""
-        self.assertIn('course:kiosk:level:5',
+        self.assertIn('course:kiosk:level:4',
                       self.ids('무인계산대에서 카드로 계산하는 법'))
         self.assertTrue(any(identifier.startswith('guide:ddocdoc')
                             for identifier in self.ids('병원 등록을 도와줘')))

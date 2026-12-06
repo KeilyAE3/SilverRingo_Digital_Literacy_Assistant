@@ -15,6 +15,18 @@
 
 현재 workflow는 학습 Node 엔진, 지식 적재, 선택된 챗봇 서비스, 새 HTTP 계약·안전한 오류를 검사한다. Android APK·Kotlin·기기·브라우저 검사는 별도 실행이며 CI 통과가 해당 검사의 자동 수행을 뜻하지 않는다. 새 의존성은 기존 프로젝트 파일과 공통 workflow의 설치 단계에 추가한다. 새 검사마다 workflow를 만들지 않는다.
 
+## 챗봇 V2 예상 답변 및 통합 평가 인수인계
+
+[실제 API 평가 명세](CHATBOT_SEMANTIC_ROUTING_TEST_SPEC.md)에 T01~T21 질문, 예상 답변 예시,
+허용 액션·출처 조건, 프론트엔드 및 모듈 통합 담당자의 결과 회신 양식을 정리했다.
+같은 질문과 고정 이력은 [JSON 케이스](../fixtures/chatbot_semantic_routing_cases.json)의
+`cases[].request`로 제공한다. 명세의 21개를 모두 유지하며 T07/T19의 조건별 예시도 포함한다.
+
+`tests/test_d_semantic_routing_cases.py`는 각 질문을 별도 항목으로 보고하고 SDK Mock으로
+기존 GeminiAdapter·ChatService·ActionRegistry 계약을 검사한다. local/workflow 모두 등록했다.
+이 검사의 성공은 실제 Gemini 답변 품질이나 Android 버튼 검증 결과가 아니다. 실제 평가는
+미실행 상태이며 API 자원을 확보한 통합 담당자가 명세에 따라 실행하고 결과를 회신한다.
+
 ## Push와 Discord
 
 main push 또는 main의 수동 실행 → Team Sync → 검사 결과 artifact → Discord Sync Notification → 기존 Tester/automation/notify.py 순서다. 개발 브랜치 push는 현재 workflow 트리거가 아니다. main 가상 병합 검사는 없으며 이미 이뤄진 push를 실패 시 취소하지 않는다.

@@ -1,9 +1,12 @@
 """Lazy optional google-genai boundary; never constructs a client at import."""
+import logging
 from copy import deepcopy
 import time
 from .config import Settings
 from .llm import LLMError, prepare_request, validate_response, FakeLLM
 from .system_prompt import SYSTEM_INSTRUCTION, RESPONSE_SCHEMA
+
+logger = logging.getLogger(__name__)
 
 
 class GeminiAdapter:
@@ -29,7 +32,8 @@ class GeminiAdapter:
                 self._client = genai.Client(api_key=self._settings.gemini_api_key,
                     http_options={'api_version': 'v1beta', 'timeout': self._timeout_ms,
                                   'retry_options': {'attempts': 1}})
-            except Exception:
+            except Exception as exc:
+                logger.warning('gemini client init failed: phase=client_init exc_type=%s', type(exc).__name__)
                 raise LLMError('configuration') from None
         return self._client
 
@@ -42,8 +46,9 @@ class GeminiAdapter:
             finally:
                 self._client = None
 
-    def generate(self, question, context, history):
-        request = prepare_request(question, context, history, secret=self._settings.gemini_api_key)
+    def generate(self, question, context, history, feature_index='[]'):
+        request = prepare_request(question, context, history, feature_index=feature_index,
+                                  secret=self._settings.gemini_api_key)
         if request.fallback:
             return request.fallback
         client = self._get_client()
@@ -69,13 +74,22 @@ class GeminiAdapter:
                     error_code = 'configuration'
                 else:
                     error_code = 'unavailable'
+                logger.warning(
+                    'gemini request failed: phase=generate attempt=%s provider_http_status=%s exc_type=%s error_code=%s retryable=%s',
+                    attempt + 1,
+                    status,
+                    type(exc).__name__,
+                    error_code,
+                    retryable,
+                )
             # Raise outside except to avoid chaining provider exceptions containing input.
             if error_code:
                 if retryable and attempt + 1 < self._max_attempts:
                     self._sleep(0.25 * (2 ** attempt))
                     continue
                 raise LLMError(error_code) from None
-            return validate_response(raw, request.records, secret=self._settings.gemini_api_key)
+            return validate_response(raw, request.records, request.features,
+                                     secret=self._settings.gemini_api_key)
 
 
 def create_llm(settings: Settings):

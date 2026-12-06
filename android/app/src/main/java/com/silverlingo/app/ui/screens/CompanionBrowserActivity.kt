@@ -48,7 +48,7 @@ class CompanionBrowserActivity : ComponentActivity(), TextToSpeech.OnInitListene
         val serviceTitle = intent.getStringExtra("EXTRA_SERVICE_TITLE") ?: "병원 안심 당일 접수"
 
         setContent {
-            SilverLingoTheme {
+            SilverLingoTheme(darkHeader = true) {
                 CompanionBrowserScreen(
                     targetUrl = targetUrl,
                     serviceKey = serviceKey,

@@ -1,15 +1,14 @@
 """Pure orchestration of retrieval, response generation and action suggestions."""
-import json
 import re
 from uuid import uuid4
 
 from .action_registry import ActionRegistry
-from .llm import LLMClient, LLMError, serialize_context
+from .feature_index import load_feature_index, serialize_features
+from .llm import LLMClient, decode_object, parse_context, serialize_context, validate_response
 from .models import ChatRequest, ChatResponse, ResponseSource
 from .normalizer import normalize
 
 
-NO_EVIDENCE_REPLY = '앱에서 확인된 정보로는 지원 여부를 알 수 없어요. 궁금한 기능을 조금 더 자세히 말씀해 주세요.'
 _PLAN_TERMS = ('앞으로', '향후', '예정', '계획', '구상', '추가될', '지원할 예정')
 
 # Only short referential questions borrow the nearest substantive user topic.
@@ -40,6 +39,8 @@ class ChatService:
         self._llm = llm_client
         self._actions = action_registry
         self._settings = settings
+        self._features = load_feature_index(settings.knowledge_dir / 'feature_index.json', action_registry)
+        self._feature_payload = serialize_features(self._features)
 
     def handle(self, request: ChatRequest) -> ChatResponse:
         if not isinstance(request, ChatRequest):
@@ -51,30 +52,19 @@ class ChatService:
         if not isinstance(hits, list):
             raise ValueError('retriever must return a list')
         request_id = 'local-' + uuid4().hex
-        topic = normalize(query).replace(' ', '')
-        app_named = any(name in topic for name in ('실버링고', '실버린고', 'silverringo', '이앱'))
-        app_question = app_named and any(term in topic for term in ('에서', '에는', '지원', '할수', '가능', '있어', '어디'))
-        if not hits and app_question:
-            return ChatResponse(NO_EVIDENCE_REPLY, [], [], request_id)
-
-        raw = self._llm.generate(request.message, serialize_context(hits), request.history)
-        try:
-            payload = json.loads(raw)
-        except (TypeError, ValueError):
-            raise LLMError('invalid_response') from None
-        if (not isinstance(payload, dict) or set(payload) != {'reply', 'source_ids'}
-                or not isinstance(payload['reply'], str) or not payload['reply'].strip()):
-            raise LLMError('invalid_response')
+        context = serialize_context(hits)
+        raw = self._llm.generate(request.message, context, request.history,
+                                 self._feature_payload)
+        # Enforce the same contract for injected clients as for GeminiAdapter.
+        payload = decode_object(validate_response(
+            raw, parse_context(context), [feature.as_record() for feature in self._features]))
         source_by_id = {hit.document.id: hit.document for hit in hits}
-        source_ids = payload.get('source_ids', [])
-        if not isinstance(source_ids, list) or any(source_id not in source_by_id for source_id in source_ids):
-            raise LLMError('invalid_response')
+        source_ids = payload['source_ids']
+        action_ids = payload['suggested_action_ids']
         sources = [ResponseSource(source_id, source_by_id[source_id].category,
                                   source_by_id[source_id].status)
                    for source_id in source_ids]
-        threshold = max(4.0, max((hit.score for hit in hits), default=0) * 0.75)
-        shortcut_topic = any(term in topic for term in (
-            '키오스크', '무인계산대', '주문기계', '셀프주문', '병원', '똑닥', '접수',
-            '실버링고', 'silverringo', '학습', '배우기', '연습', '생활가이드', '가이드기능'))
-        cited = [hit for hit in hits if shortcut_topic and hit.document.id in source_ids and hit.score >= threshold]
-        return ChatResponse(payload['reply'], sources, self._actions.suggest(cited), request_id)
+        allowed_action_ids = frozenset(feature.action_id for feature in self._features)
+        suggestions = self._actions.resolve_suggestions(
+            action_ids, allowed_action_ids=allowed_action_ids)
+        return ChatResponse(payload['reply'], sources, suggestions, request_id)

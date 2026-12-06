@@ -1,20 +1,24 @@
 # D Chat/RAG 통합 계약
 
-## 로컬 확장판 규칙
+## 챗봇 V2 통합 규칙 (2026-12-05)
 
 엔드포인트와 JSON 필드는 그대로다. 자료 없는 일반 디지털 사용법·가벼운 잡담은
-Gemini 일반 답변으로 처리하며 sources/suggested_actions는 빈 목록이다. 앱 기능
-존재는 근거 없이 확정하지 않는다. 기존 클라이언트도 응답을 읽을 수 있다.
+Gemini 일반 답변으로 처리하며 관련 기능이 없으면 sources/suggested_actions는 빈 목록이다.
+앱 기능의 존재·범위는 활성 Feature Index와 검색 근거로만 설명한다. 상세 조작 단계는
+검색 근거 없이 생성하지 않는다. 기존 클라이언트도 같은 HTTP 응답을 읽을 수 있다.
 
 현재 활성 액션은 open_kiosk_course → learning.kiosk와 open_guide_home → guides.home이다.
 둘 다 기존 화면만 열며 학습 잠금·권한·외부 앱 선택은 해당 화면이 담당한다.
-관련 검색 자료, 실제 답변의 출처, 점수·상태·활성 목록을 통과한 후보만 최대 2개 반환한다.
-Android는 ID/type/target와 관련 출처를 다시 검증하고 로컬 문구로 버튼을 표시한다.
+전체 활성 Feature Index와 선별된 검색 자료를 LLM에 별도로 전달한다. 모델이 반환한
+suggested_action_ids를 활성 카탈로그·정확한 ID/type/target·인덱스로 검증하고 중복 제거 후
+최대 2개 반환한다. 검색 결과·출처·점수는 추천의 필수조건이 아니다.
+Android는 ID/type/target를 다시 검증하고 로컬 문구로 버튼을 표시한다.
 대화별 reply/sources/actions를 함께 저장하며 기능에서 나가면 기존 채팅으로 복귀한다.
 
 open_learning_home은 중복 진입이므로 비활성, start_ddocdoc_companion은 서비스 자동 시작
-계약이 없으므로 비활성이다. DHub 반영 전까지 운영 응답은 기존 정책일 수 있다.
-아래 초기 문서의 '모든 액션 비활성' 설명보다 이 절을 우선한다.
+계약이 없으므로 비활성이다. 이번 V2를 DHub에 배포하지 않았으므로 운영 응답과 다를 수 있다.
+인덱스 누락·중복·비활성 참조는 서비스 초기화 실패로 처리한다.
+[통합 기록과 후속 검증](../docs/CHATBOT_SEMANTIC_ROUTING.md)을 함께 확인한다.
 
 이 파일은 D 컴포넌트를 다른 모듈과 연결할 때 사용하는 최소 계약이다.
 D는 Android 화면이나 외부 앱을 직접 조작하지 않고, 질문을 받아 답변과
@@ -94,8 +98,8 @@ Content-Type: application/json
 
 - `reply`: 사용자에게 표시할 한국어 답변
 - `sources`: 답변에 사용된 D 지식 자료의 식별자와 상태
-- `suggested_actions`: 검증되어 활성화된 액션만 포함. 현재 통합 전에는
-  빈 배열일 수 있다
+- `suggested_actions`: 검증되어 활성화된 액션만 포함. 모델이 추천하지 않으면 빈 배열이며,
+  `sources`가 빈 배열이어도 유효한 액션을 포함할 수 있다
 - `request_id`: 로그 상관관계용 식별자. 사용자 인증 ID가 아니다
 
 `suggested_actions`가 비어 있으면 UI는 일반 답변만 표시한다. D가 화면
@@ -118,7 +122,7 @@ Content-Type: application/json
 
 - `422 invalid_request`: 요청 형식·문자 수 오류
 - `413 request_too_large`: 요청 본문이 64 KiB 초과
-- `429 rate_limited`: Gemini 호출 제한
+- `429 rate_limited`: IP별·전체 API 요청 제한 또는 Gemini 호출 제한
 - `503 llm_unavailable` 또는 `knowledge_unavailable`: 서버·지식·LLM 사용 불가
 
 UI는 오류의 `message`를 사용자에게 표시하고, 재시도 여부와 로딩 상태를
@@ -132,6 +136,11 @@ HTTP 경계 아래에서 테스트·서버 어댑터는 다음 타입을 사용�
 ChatInput.to_core() -> ChatRequest
 ChatService.handle(ChatRequest) -> ChatResponse
 ```
+
+LLM 내부 호출은 `generate(question, context, history, feature_index)`이며,
+응답은 `reply`, `source_ids`, `suggested_action_ids` 세 필드다. URL·목적지·명령어는
+모델 응답 필드가 아니다. `source_ids`는 이번 검색 자료만 참조할 수 있다.
+이 내부 계약 확장은 Android HTTP 요청/응답 필드를 추가하거나 변경하지 않는다.
 
 `ChatRequest`와 `ChatResponse`는 `input()`과 연결된 함수가 아니라, 런타임
 호출 사이의 검증된 데이터 객체다. 다른 Python 모듈이 같은 프로세스에서

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.test.espresso.Espresso
 import com.silverlingo.app.ui.theme.SilverLingoTheme
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -17,15 +18,24 @@ class ChatNavigationTest {
     @get:Rule val compose = createComposeRule()
 
     @Test fun answerButtonsStayWithMessagesAndBothFeaturesReturnToChat() {
+        verifyNavigationAndRestoration(sourceFree = false)
+    }
+
+    @Test fun sourceFreeButtonsKeepNavigationAndRestoredChatState() {
+        verifyNavigationAndRestoration(sourceFree = true)
+    }
+
+    private fun verifyNavigationAndRestoration(sourceFree: Boolean) {
         val replies = listOf(
             """{"reply":"학습 답변","sources":[{"id":"course:kiosk:level:5","category":"learning","status":"prototype"}],"suggested_actions":[{"id":"open_kiosk_course","type":"navigate","target":"learning.kiosk","label":"ignored"}],"request_id":"1"}""",
             """{"reply":"일반 답변","sources":[],"suggested_actions":[{"id":"unknown","type":"navigate","target":"https://example.invalid","label":"위험 버튼"}],"request_id":"2"}""",
             """{"reply":"가이드 답변","sources":[{"id":"guide:ddocdoc","category":"assistant","status":"prototype"}],"suggested_actions":[{"id":"open_guide_home","type":"navigate","target":"guides.home","label":"ignored"}],"request_id":"3"}"""
-        )
+        ).map { if (sourceFree) JSONObject(it).put("sources", JSONArray()).toString() else it }
         ServerSocket(0, 3, InetAddress.getByName("127.0.0.1")).use { server ->
             server.soTimeout = 60_000
             val requests = Collections.synchronizedList(mutableListOf<JSONObject>())
             val worker = Thread {
+                try {
                 replies.forEach { reply ->
                     server.accept().use { socket ->
                         socket.soTimeout = 5_000
@@ -46,6 +56,9 @@ class ChatNavigationTest {
                             write(bytes)
                         }
                     }
+                }
+                } catch (error: java.net.SocketException) {
+                    if (!server.isClosed) throw error
                 }
             }.apply { isDaemon = true; start() }
             try {

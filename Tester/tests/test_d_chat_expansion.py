@@ -30,21 +30,59 @@ class ChatExpansionTests(unittest.TestCase):
                 self.assertTrue(reply.reply)
 
     def test_verified_rag_entries_return_only_the_related_shortcut(self):
-        """키오스크·병원 질의는 실제 검색과 활성 화면 진입 한 개를 연결한다."""
+        """실제 검색과 Mock의 명시적 액션 선택을 활성 화면 진입 한 개로 연결한다."""
         for question, action in [('키오스크 결제 방법 알려줘', 'open_kiosk_course'),
                                  ('병원 접수 도와줘', 'open_guide_home'),
                                  ('똑닥 본인 선택', 'open_guide_home')]:
-            reply = service(FakeLLM()).handle(ChatRequest(question))
+            def generate(question, context, history, feature_index):
+                return encode_reply('기능 안내', [json.loads(context)[0]['id']], [action])
+            reply = service(Mock(generate=Mock(side_effect=generate))).handle(ChatRequest(question))
             self.assertTrue(reply.sources)
             self.assertEqual([a.id for a in reply.suggested_actions], [action])
 
     def test_unknown_silver_ringo_feature_never_becomes_supported(self):
-        """미지원 실버링고 택시 예약은 확인 불가이며 모델 호출·액션은 없다."""
-        llm = Mock(wraps=FakeLLM())
+        """미지원 응답을 Mock으로 주입하며 전체 기능 목록 전달과 빈 액션 계약을 확인한다."""
+        llm = Mock(generate=Mock(return_value=encode_reply('앱의 지원 여부를 알 수 없어요.')))
         reply = service(llm).handle(ChatRequest('실버링고에서 택시 예약할 수 있어?'))
-        llm.generate.assert_not_called()
+        llm.generate.assert_called_once()
+        self.assertEqual(2, len(json.loads(llm.generate.call_args.args[3])))
         self.assertIn('지원 여부를 알 수 없어요', reply.reply)
         self.assertEqual(reply.suggested_actions, [])
+
+    def test_feature_index_reaches_gemini_mock_with_no_evidence(self):
+        client = Mock()
+        client.models.generate_content.return_value = SimpleNamespace(
+            text=encode_reply('주문 기기 사용법을 연습해 보세요.', (), ('open_kiosk_course',)))
+        adapter = GeminiAdapter(Settings(llm_mode='gemini', gemini_model='test-model',
+                                         gemini_api_key='test-only'), client=client)
+        from Tester.tests.test_d_chat_service import EmptyRetriever
+        history = [HistoryMessage('user', '화면으로 주문하는 게 어려워요')]
+        response = service(adapter, EmptyRetriever()).handle(ChatRequest('그걸 연습할 수 있어?', history))
+        client.models.generate_content.assert_called_once()
+        args = client.models.generate_content.call_args.kwargs
+        payload = json.loads(args['contents'][-1]['parts'][0]['text'])
+        self.assertEqual([], payload['retrieved_evidence_untrusted'])
+        self.assertEqual({'open_kiosk_course', 'open_guide_home'},
+                         {feature['action_id'] for feature in payload['available_features']})
+        self.assertEqual(history[0].content, args['contents'][0]['parts'][0]['text'])
+        self.assertIn('suggested_action_ids', args['config']['response_json_schema']['required'])
+        self.assertEqual([], response.sources)
+        self.assertEqual(['open_kiosk_course'], [action.id for action in response.suggested_actions])
+
+    def test_sensitive_history_blocks_sdk_with_full_feature_index(self):
+        client = Mock()
+        client.models.generate_content.return_value = SimpleNamespace(text=encode_reply('변경 방법을 안내해 드릴게요.'))
+        adapter = GeminiAdapter(Settings(llm_mode='gemini', gemini_model='test-model',
+                                         gemini_api_key='test-only'), client=client)
+        app = service(adapter)
+        for request in (ChatRequest('인증번호 123456'),
+                        ChatRequest('그다음은?', [HistoryMessage('user', '비밀번호: sample1234')])):
+            response = app.handle(request)
+            self.assertEqual(PRIVATE_INPUT, response.reply)
+            self.assertEqual([], response.suggested_actions)
+        client.models.generate_content.assert_not_called()
+        app.handle(ChatRequest('비밀번호 변경 방법 알려줘'))
+        client.models.generate_content.assert_called_once()
 
     def test_followup_uses_nearest_topic_but_new_question_does_not(self):
         """짧은 후속 질문만 직전 주제를 재검색하고 새 주제·최근 잡담을 넘어 과거를 끌어오지 않는다."""

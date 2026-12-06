@@ -2,6 +2,8 @@ package com.silverlingo.app.chat
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -10,11 +12,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.silverlingo.app.BuildConfig
+import com.silverlingo.app.ui.RingoMascot
+import com.silverlingo.app.ui.theme.SkyContainer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -71,24 +77,36 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
     Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
         TextButton(onClick = onExit, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("홈으로 돌아가기", fontSize = 20.sp) }
         Column(Modifier.weight(1f).verticalScroll(scroll).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("AI 도우미", style = MaterialTheme.typography.headlineMedium)
-            Text("앱 사용법과 학습 내용을 물어보세요.", fontSize = 18.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                RingoMascot(Modifier.size(56.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("AI 도우미", style = MaterialTheme.typography.headlineMedium)
+                    Text("앱 사용법과 학습 내용을 물어보세요.", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             if (!serviceReady) Text("챗봇 서비스 준비 중", fontSize = 22.sp)
             messages.forEachIndexed { index, message ->
-                Card(modifier = Modifier.testTag("chat-message-$index"), colors = CardDefaults.cardColors(containerColor = if (message.role == "user") MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface)) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        Text(if (message.role == "user") "내 질문" else "도우미 답변", style = MaterialTheme.typography.titleMedium)
-                        Text(message.content, fontSize = 20.sp)
+                Card(modifier = Modifier.testTag("chat-message-$index")
+                    .fillMaxWidth(if (message.role == "user") .92f else 1f)
+                    .align(if (message.role == "user") Alignment.End else Alignment.Start),
+                    shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = .3f)),
+                    colors = CardDefaults.cardColors(containerColor = if (message.role == "user") SkyContainer else MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(if (message.role == "user") "내 질문" else "도우미 답변", fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text(message.content, fontSize = 20.sp, lineHeight = 30.sp)
                         message.response?.let { reply ->
+                            if (reply.sources.isNotEmpty()) HorizontalDivider()
                             if (reply.sources.isNotEmpty()) Text("참고 자료: " + reply.sources.map { source ->
                                 val category = when (source.category) { "learning" -> "학습 자료"; "assistant" -> "생활 가이드"; else -> "앱 안내" }
                                 val status = when (source.status) { "implemented" -> "구현 자료"; "prototype" -> "시험 구현"; "placeholder" -> "준비 중"; "idea" -> "구상 단계"; else -> "참고 자료" }
                                 "$category · $status"
-                            }.distinct().joinToString(", "), fontSize = 16.sp)
+                            }.distinct().joinToString(", "), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             ChatActions.allowed(reply).forEach { action ->
-                                Button(onClick = { onAction(action) }, enabled = !sending,
+                                Button(onClick = { onAction(action) }, enabled = !sending, colors = com.silverlingo.app.ui.theme.silverButtonColors(),
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
-                                    Text(action.label, fontSize = 20.sp)
+                                    Text(action.label, fontSize = 20.sp, color = LocalContentColor.current)
                                 }
                             }
                         }
@@ -100,16 +118,29 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
                 Text("답변을 기다리고 있어요.", fontSize = 18.sp)
             }
             error?.let { text ->
-                Text(text, color = MaterialTheme.colorScheme.error, fontSize = 18.sp)
-                TextButton(onClick = { send() }, enabled = !sending && input.isNotBlank()) { Text("다시 시도", fontSize = 18.sp) }
+                Surface(color = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    shape = RoundedCornerShape(20.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text(text, fontSize = 18.sp)
+                        OutlinedButton(onClick = { send() }, enabled = !sending && input.isNotBlank(), modifier = Modifier.heightIn(min = 56.dp)) {
+                            Text("다시 시도", fontSize = 18.sp)
+                        }
+                    }
+                }
             }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(input, { input = it }, label = { Text("질문 입력") }, enabled = serviceReady && !sending,
-                supportingText = { Text("${input.length}/1,000자") }, modifier = Modifier.weight(1f), maxLines = 4,
+            OutlinedTextField(input, { input = it }, label = { Text("질문 입력", fontSize = 18.sp) }, enabled = serviceReady && !sending,
+                textStyle = LocalTextStyle.current.copy(fontSize = 20.sp), shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface, disabledTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant, disabledBorderColor = MaterialTheme.colorScheme.outline),
+                supportingText = { Text("${input.length}/1,000자", fontSize = 16.sp) }, modifier = Modifier.weight(1f), maxLines = 4,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { send() }))
             Button(onClick = { send() }, enabled = serviceReady && !sending && input.isNotBlank() && input.length <= 1000,
-                modifier = Modifier.heightIn(min = 56.dp)) { Text("보내기", fontSize = 18.sp) }
+                colors = com.silverlingo.app.ui.theme.silverButtonColors(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 16.dp),
+                modifier = Modifier.heightIn(min = 64.dp).widthIn(min = 80.dp)) { Text("보내기", fontSize = 20.sp, color = LocalContentColor.current) }
         }
     }
 }

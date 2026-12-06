@@ -16,6 +16,7 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -24,6 +25,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import com.silverlingo.app.ui.RingoMascot
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -51,6 +55,14 @@ import kotlin.math.hypot
 
 class FloatingCompanionService : Service() {
 
+    companion object {
+        const val EXTRA_UNIVERSAL = "universal"
+
+        // 범용 모드 로봇이 떠 있는 동안 true (똑닥을 벗어나도 위젯을 끄지 않음)
+        var isUniversal = false
+            private set
+    }
+
     private lateinit var windowManager: WindowManager
     private var composeView: ComposeView? = null
 
@@ -58,7 +70,17 @@ class FloatingCompanionService : Service() {
         super.onCreate()
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         startForegroundServiceNotification()
-        createFloatingWidget()
+    }
+
+    // 똑닥 모드 ↔ 범용 모드로 다시 시작하면 위젯을 새 모드로 다시 만듦
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val universal = intent?.getBooleanExtra(EXTRA_UNIVERSAL, false) == true
+        if (composeView == null || universal != isUniversal) {
+            removeWidgetWindows()
+            isUniversal = universal
+            createFloatingWidget()
+        }
+        return super.onStartCommand(intent, flags, startId)
     }
 
     private fun startForegroundServiceNotification() {
@@ -120,16 +142,18 @@ class FloatingCompanionService : Service() {
     }
 
     private fun createFloatingWidget() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) return
+        // 범용 모드 로봇은 알림창을 내려도 위에 보이도록 접근성 서비스의 전용 창으로 띄움
+        val a11y = if (isUniversal) SilverAccessibilityService.instance else null
+        windowManager = (a11y ?: this).getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        if (a11y == null && !Settings.canDrawOverlays(this)) return
 
-        val layoutType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        val layoutType = if (a11y != null) {
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
         } else {
-            @Suppress("DEPRECATION")
-            WindowManager.LayoutParams.TYPE_PHONE
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         }
 
-        // 미니 모드에서 🤖 탭을 화면 밖으로 반쯤 걸치려면 FLAG_LAYOUT_NO_LIMITS 필요
+        // 미니 모드에서 링고 탭을 화면 밖으로 반쯤 걸치려면 FLAG_LAYOUT_NO_LIMITS 필요
         params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -160,7 +184,15 @@ class FloatingCompanionService : Service() {
         composeView = createComposeView {
             FloatingWidgetContent(
                 isExpanded = isExpanded,
-                onToggle = { isExpanded = !isExpanded },
+                isUniversal = isUniversal,
+                onToggle = {
+                    if (isUniversal) {
+                        isExpanded = true
+                        explainScreen()
+                    } else {
+                        isExpanded = !isExpanded
+                    }
+                },
                 onSizeChanged = { size -> snapTo(dockX(size.width)) },
                 onDragStart = { onWidgetDragStart() },
                 onDrag = { dx, dy ->
@@ -179,6 +211,15 @@ class FloatingCompanionService : Service() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+    private fun explainScreen() {
+        val a11y = SilverAccessibilityService.instance
+        if (a11y == null) {
+            Toast.makeText(this, "설정의 [접근성]에서 실버링고를 먼저 켜주세요.", Toast.LENGTH_LONG).show()
+            return
+        }
+        a11y.startUniversalTour()
     }
 
     private fun onWidgetDragStart() {
@@ -226,7 +267,7 @@ class FloatingCompanionService : Service() {
         dismissHover = hover
     }
 
-    // 펼침: 가장자리 안쪽 여백 8dp / 미니: 🤖 탭이 화면 밖으로 반쯤 걸침
+    // 펼침: 가장자리 안쪽 여백 8dp / 미니: 링고 탭이 화면 밖으로 반쯤 걸침
     private fun dockX(width: Int): Int {
         val screenW = resources.displayMetrics.widthPixels
         val margin = (8 * density).toInt()
@@ -271,6 +312,11 @@ class FloatingCompanionService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         stopForeground(STOP_FOREGROUND_REMOVE)
+        removeWidgetWindows()
+        isUniversal = false
+    }
+
+    private fun removeWidgetWindows() {
         snapAnimator?.cancel()
         listOf(composeView, dismissView).forEach { view ->
             try {
@@ -287,6 +333,7 @@ class FloatingCompanionService : Service() {
 @Composable
 fun FloatingWidgetContent(
     isExpanded: Boolean,
+    isUniversal: Boolean,
     onToggle: () -> Unit,
     onSizeChanged: (IntSize) -> Unit,
     onDragStart: () -> Unit,
@@ -320,16 +367,17 @@ fun FloatingWidgetContent(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 🤖 로봇 아이콘 (터치 시 접기/펴기 토글)
+        // 링고 로봇 아이콘 (터치 시 접기/펴기 토글)
         Box(
             modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
+                .size(48.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(Color.White)
-                .clickable { onToggle() },
+                .clickable(role = androidx.compose.ui.semantics.Role.Button) { onToggle() }
+                .semantics { contentDescription = if (isUniversal) "현재 화면 버튼 설명 듣기" else if (isExpanded) "동행 도우미 접기" else "동행 도우미 펼치기" },
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "🤖", fontSize = 24.sp)
+            RingoMascot(Modifier.fillMaxSize(), description = null)
         }
 
         AnimatedVisibility(visible = isExpanded) {
@@ -339,15 +387,15 @@ fun FloatingWidgetContent(
             ) {
                 Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
-                        text = "실버링고 동행 중",
+                        text = if (isUniversal) "모르는 버튼이 있나요?" else "실버링고 동행 중",
                         color = AmberAccent,
-                        fontSize = 14.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        text = "입력 위치를 짚어드려요",
+                        text = if (isUniversal) "저를 누르면 하나씩 알려드려요" else "입력 위치를 짚어드려요",
                         color = Color.White,
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }

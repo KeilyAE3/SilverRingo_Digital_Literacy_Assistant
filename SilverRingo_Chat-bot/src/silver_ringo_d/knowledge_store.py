@@ -66,7 +66,7 @@ class KnowledgeStore:
     """Validate all files before publishing. Return copies to protect snapshots.
 
     Explicit statuses permit roadmap/history; defaults exclude idea and retired.
-    Action data is not execution authorization. M01 rejects enabled actions.
+    Enabled actions must match the application's fixed integration allow-list.
     """
     def __init__(self, knowledge_dir):
         self.knowledge_dir = Path(knowledge_dir)
@@ -179,8 +179,8 @@ class KnowledgeStore:
             source_ref(course.get('unlock_policy_source'))
             sources.append(course['unlock_policy_source'])
             levels = array(course, 'levels')
-            require(len(levels) == 6 and all(isinstance(level, dict) and type(level.get('level_id')) is int for level in levels), 'levels')
-            require({level['level_id'] for level in levels} == set(range(1, 7)), 'level IDs')
+            require(course.get('courseVersion') == 4 and len(levels) == 5 and all(isinstance(level, dict) and type(level.get('level_id')) is int for level in levels), 'levels')
+            require({level['level_id'] for level in levels} == set(range(1, 6)), 'level IDs')
             for level in levels:
                 require(level.get('id') == f"course:kiosk:level:{level['level_id']}", 'level ID mapping')
                 for name in ('task', 'start', 'end'):
@@ -188,7 +188,7 @@ class KnowledgeStore:
                 strings(level.get('checks'), 'level.checks')
                 add(level, 'learning')
             guides = array(course, 'guides')
-            expected = {'start', 'dining', 'menu', 'options', 'cart', 'review', 'payment', 'card', 'receipt'}
+            expected = {'dining', 'menu', 'options', 'cart', 'review', 'card', 'points', 'printing', 'receipt'}
             require(len(guides) == 9 and all(isinstance(g, dict) and isinstance(g.get('step_id'), str) for g in guides), 'guides')
             require({g['step_id'] for g in guides} == expected, 'guide step IDs')
             for guide in guides:

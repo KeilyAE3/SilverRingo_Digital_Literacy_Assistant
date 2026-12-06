@@ -11,15 +11,15 @@
   "courses": [
     {
       "id": "course:kiosk",
-      "title": "키오스크 배우기",
-      "content": "키오스크 사용의 시작, 메뉴 선택, 옵션, 장바구니, 모의 카드 결제, 혼자 주문하기를 6단계로 연습합니다. 실제 주문이나 결제는 이루어지지 않습니다.",
+      "title": "키오스크 주문 연습",
+      "content": "매장식사·포장주문, 메뉴, 옵션·주문담기, 결제·영수증, 혼자 주문의 5레벨입니다. 모의 학습이며 실제 결제·주문은 발생하지 않습니다.",
       "status": "prototype",
       "source": {
         "branch": "jib",
         "path": "silver-ringo-c/web/content.json",
         "kind": "code",
-        "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-        "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+        "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+        "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
       },
       "keywords": [
         "키오스크",
@@ -36,44 +36,43 @@
         "open_kiosk_course"
       ],
       "topic_id": "kiosk",
-      "summary": "키오스크로 주문하는 방법을 단계적으로 연습하는 학습 코스입니다.",
+      "summary": "키오스크 5레벨 모의 주문 학습",
       "summary_origin": "curated_by_d",
       "unlock_policy": "앞 단계 통과 시 다음 단계 해제. 세부 판정은 C 소유.",
       "unlock_policy_source": {
         "branch": "jib",
-        "path": "silver-ringo-c/android/app/src/main/java/kr/silverringo/learning/LearningEntry.kt",
+        "path": "silver-ringo-c/web/content.json",
         "kind": "code",
-        "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7"
+        "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+        "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
       },
       "levels": [
         {
           "id": "course:kiosk:level:1",
-          "title": "키오스크 시작하기",
-          "content": "화면을 눌러 주문을 시작합니다. 매장에서 먹기와 포장 중 원하는 장소를 고릅니다.",
+          "title": "매장식사·포장주문 선택",
+          "content": "먹을 장소에 맞춰 매장식사 또는 포장주문을 선택합니다. 매장식사를 선택하세요. 실제 주문·결제는 발생하지 않습니다.",
           "status": "prototype",
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
           "keywords": [
-            "주문 시작",
-            "매장에서 먹기",
+            "키오스크",
+            "매장",
             "포장"
           ],
-          "aliases": [
-            "무인 주문 시작"
-          ],
+          "aliases": [],
           "alias_origin": "curated_by_d",
           "related_action_ids": [
             "open_kiosk_course"
           ],
           "level_id": 1,
-          "summary": "시작 화면과 식사 장소를 배워요.",
-          "task": "주문을 시작하고 매장에서 먹기를 선택하세요.",
-          "start": "start",
+          "summary": "매장식사를 선택하세요.",
+          "task": "매장식사를 선택하세요.",
+          "start": "dining",
           "end": "menu",
           "checks": [
             "dining"
@@ -81,31 +80,29 @@
         },
         {
           "id": "course:kiosk:level:2",
-          "title": "메뉴 찾기",
-          "content": "메뉴는 햄버거·사이드·음료로 나뉩니다. 햄버거 탭에서 상품의 그림과 이름을 확인하세요.",
+          "title": "버거 메뉴 찾기",
+          "content": "왼쪽 버거 카테고리를 누르고 리아불고기를 선택합니다. 버거 → 리아불고기를 선택하세요. 실제 주문·결제는 발생하지 않습니다.",
           "status": "prototype",
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
           "keywords": [
             "메뉴",
             "버거",
             "카테고리"
           ],
-          "aliases": [
-            "상품 찾기"
-          ],
+          "aliases": [],
           "alias_origin": "curated_by_d",
           "related_action_ids": [
             "open_kiosk_course"
           ],
           "level_id": 2,
-          "summary": "카테고리에서 원하는 버거를 찾아요.",
-          "task": "햄버거 카테고리에서 불고기 버거를 찾으세요.",
+          "summary": "버거 → 리아불고기를 선택하세요.",
+          "task": "버거 → 리아불고기를 선택하세요.",
           "start": "menu",
           "end": "options",
           "checks": [
@@ -114,32 +111,29 @@
         },
         {
           "id": "course:kiosk:level:3",
-          "title": "세트와 옵션 선택",
-          "content": "단품은 버거만, 세트는 버거·사이드·음료입니다. 옵션을 확인한 뒤 장바구니에 담습니다.",
+          "title": "옵션 선택과 주문담기",
+          "content": "빵 업그레이드 변경안함 → 세트 → 포테이토 → 콜라를 선택하고 주문담기를 누릅니다. 빵 변경안함, 세트, 포테이토, 콜라를 골라 주문담기를 누르세요. 실제 주문·결제는 발생하지 않습니다.",
           "status": "prototype",
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
           "keywords": [
             "세트",
             "옵션",
-            "음료",
-            "감자튀김"
+            "장바구니"
           ],
-          "aliases": [
-            "세트 메뉴 고르기"
-          ],
+          "aliases": [],
           "alias_origin": "curated_by_d",
           "related_action_ids": [
             "open_kiosk_course"
           ],
           "level_id": 3,
-          "summary": "사이드와 음료를 골라 담아요.",
-          "task": "불고기 버거 세트에 감자튀김과 콜라를 골라 담으세요.",
+          "summary": "빵 변경안함, 세트, 포테이토, 콜라를 골라 주문담기를 누르세요.",
+          "task": "빵 변경안함, 세트, 포테이토, 콜라를 골라 주문담기를 누르세요.",
           "start": "options",
           "end": "cart",
           "checks": [
@@ -148,99 +142,63 @@
         },
         {
           "id": "course:kiosk:level:4",
-          "title": "장바구니 확인",
-          "content": "장바구니는 결제 전 주문을 모아 보는 곳입니다. 수량을 바꾸거나 삭제할 수 있습니다.",
+          "title": "결제부터 영수증까지",
+          "content": "결제 → 주문내역 확인 → 신용카드 → 카드삽입 → 포인트 적립 확인 → 영수증 출력 순서로 진행합니다. 신용카드로 모의 결제하고 포인트 적립 안함을 선택한 뒤 영수증을 출력하세요. 실제 주문·결제는 발생하지 않습니다.",
           "status": "prototype",
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
           "keywords": [
-            "장바구니",
-            "수량",
-            "합계"
+            "결제",
+            "카드",
+            "영수증",
+            "포인트"
           ],
-          "aliases": [
-            "주문 내역 확인"
-          ],
+          "aliases": [],
           "alias_origin": "curated_by_d",
           "related_action_ids": [
             "open_kiosk_course"
           ],
           "level_id": 4,
-          "summary": "수량과 합계를 살펴봐요.",
-          "task": "불고기 버거 세트 1개인지 확인하고 결제 화면으로 이동하세요.",
+          "summary": "신용카드로 모의 결제하고 포인트 적립 안함을 선택한 뒤 영수증을 출력하세요.",
+          "task": "신용카드로 모의 결제하고 포인트 적립 안함을 선택한 뒤 영수증을 출력하세요.",
           "start": "cart",
-          "end": "payment",
-          "checks": [
-            "cart"
-          ]
-        },
-        {
-          "id": "course:kiosk:level:5",
-          "title": "결제 방법 배우기",
-          "content": "결제 수단을 선택한 뒤 안내를 따릅니다. 이 연습에서는 실제 카드나 돈이 필요하지 않습니다.",
-          "status": "prototype",
-          "source": {
-            "branch": "jib",
-            "path": "silver-ringo-c/web/content.json",
-            "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
-          },
-          "keywords": [
-            "결제",
-            "카드",
-            "모의 결제"
-          ],
-          "aliases": [
-            "기계로 계산",
-            "카드로 돈 내기"
-          ],
-          "alias_origin": "curated_by_d",
-          "related_action_ids": [
-            "open_kiosk_course"
-          ],
-          "level_id": 5,
-          "summary": "모의 카드 결제를 연습해요.",
-          "task": "카드 결제를 선택하고 모의 결제를 완료하세요.",
-          "start": "payment",
           "end": "receipt",
           "checks": [
+            "cart",
             "payment"
           ]
         },
         {
-          "id": "course:kiosk:level:6",
+          "id": "course:kiosk:level:5",
           "title": "혼자서 주문하기",
-          "content": "배운 순서대로 주문해 보세요. 화면 강조 없이 진행합니다. 실패해도 다시 연습할 수 있어요.",
+          "content": "안내 강조 없이 처음부터 영수증 출력까지 혼자 주문합니다. 매장식사 · 리아불고기 세트 1개 · 빵 변경안함 · 포테이토 · 콜라 · 신용카드 · 영수증 출력 실제 주문·결제는 발생하지 않습니다.",
           "status": "prototype",
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
           "keywords": [
             "전체 주문",
             "실전 연습",
             "혼자 주문"
           ],
-          "aliases": [
-            "혼자 해보기"
-          ],
+          "aliases": [],
           "alias_origin": "curated_by_d",
           "related_action_ids": [
             "open_kiosk_course"
           ],
-          "level_id": 6,
-          "summary": "처음부터 끝까지 직접 해봐요.",
-          "task": "매장에서 먹기 · 불고기 버거 세트 1개 · 감자튀김 · 콜라 · 카드 결제",
-          "start": "start",
+          "level_id": 5,
+          "summary": "매장식사 · 리아불고기 세트 1개 · 빵 변경안함 · 포테이토 · 콜라 · 신용카드 · 영수증 출력",
+          "task": "매장식사 · 리아불고기 세트 1개 · 빵 변경안함 · 포테이토 · 콜라 · 신용카드 · 영수증 출력",
+          "start": "dining",
           "end": "receipt",
           "checks": [
             "dining",
@@ -252,195 +210,178 @@
       ],
       "guides": [
         {
-          "id": "course:kiosk:guide:start",
-          "title": "키오스크 안내: start",
-          "content": "주문 시작하기를 눌러 주세요.",
-          "status": "prototype",
-          "source": {
-            "branch": "jib",
-            "path": "silver-ringo-c/web/content.json",
-            "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
-          },
-          "keywords": [],
-          "aliases": [],
-          "alias_origin": "curated_by_d",
-          "related_action_ids": [
-            "open_kiosk_course"
-          ],
-          "step_id": "start",
-          "title_origin": "curated_by_d"
-        },
-        {
           "id": "course:kiosk:guide:dining",
+          "step_id": "dining",
           "title": "키오스크 안내: dining",
-          "content": "매장에서 먹기를 선택해 보세요.",
-          "status": "prototype",
+          "content": "매장식사를 선택하세요. 실제 주문·결제는 발생하지 않습니다.",
+          "keywords": [],
+          "aliases": [],
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
-          "keywords": [],
-          "aliases": [],
-          "alias_origin": "curated_by_d",
+          "status": "prototype",
           "related_action_ids": [
             "open_kiosk_course"
-          ],
-          "step_id": "dining",
-          "title_origin": "curated_by_d"
+          ]
         },
         {
           "id": "course:kiosk:guide:menu",
+          "step_id": "menu",
           "title": "키오스크 안내: menu",
-          "content": "햄버거 탭에서 불고기 버거를 찾아 주세요.",
-          "status": "prototype",
+          "content": "왼쪽 버거를 누른 뒤 리아불고기를 선택하세요. 실제 주문·결제는 발생하지 않습니다.",
+          "keywords": [],
+          "aliases": [],
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
-          "keywords": [],
-          "aliases": [],
-          "alias_origin": "curated_by_d",
+          "status": "prototype",
           "related_action_ids": [
             "open_kiosk_course"
-          ],
-          "step_id": "menu",
-          "title_origin": "curated_by_d"
+          ]
         },
         {
           "id": "course:kiosk:guide:options",
+          "step_id": "options",
           "title": "키오스크 안내: options",
-          "content": "세트, 감자튀김, 콜라를 확인한 뒤 장바구니에 담으세요.",
-          "status": "prototype",
+          "content": "빵 변경안함, 세트, 포테이토, 콜라를 골라 주문담기를 누르세요. 실제 주문·결제는 발생하지 않습니다.",
+          "keywords": [],
+          "aliases": [],
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
-          "keywords": [],
-          "aliases": [],
-          "alias_origin": "curated_by_d",
+          "status": "prototype",
           "related_action_ids": [
             "open_kiosk_course"
-          ],
-          "step_id": "options",
-          "title_origin": "curated_by_d"
+          ]
         },
         {
           "id": "course:kiosk:guide:cart",
+          "step_id": "cart",
           "title": "키오스크 안내: cart",
-          "content": "세트 1개와 합계를 확인하고 주문 확인을 누르세요.",
-          "status": "prototype",
+          "content": "주문을 확인하고 결제를 누르세요. 실제 주문·결제는 발생하지 않습니다.",
+          "keywords": [],
+          "aliases": [],
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
-          "keywords": [],
-          "aliases": [],
-          "alias_origin": "curated_by_d",
+          "status": "prototype",
           "related_action_ids": [
             "open_kiosk_course"
-          ],
-          "step_id": "cart",
-          "title_origin": "curated_by_d"
+          ]
         },
         {
           "id": "course:kiosk:guide:review",
-          "title": "키오스크 안내: review",
-          "content": "주문 내역과 식사 장소를 확인하고 결제 수단 선택을 누르세요.",
-          "status": "prototype",
-          "source": {
-            "branch": "jib",
-            "path": "silver-ringo-c/web/content.json",
-            "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
-          },
-          "keywords": [],
-          "aliases": [],
-          "alias_origin": "curated_by_d",
-          "related_action_ids": [
-            "open_kiosk_course"
-          ],
           "step_id": "review",
-          "title_origin": "curated_by_d"
-        },
-        {
-          "id": "course:kiosk:guide:payment",
-          "title": "키오스크 안내: payment",
-          "content": "카드 결제를 선택하세요.",
-          "status": "prototype",
+          "title": "키오스크 안내: review",
+          "content": "주문내역을 확인하고 신용카드 결제를 선택하세요. 실제 주문·결제는 발생하지 않습니다.",
+          "keywords": [],
+          "aliases": [],
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
-          "keywords": [],
-          "aliases": [],
-          "alias_origin": "curated_by_d",
+          "status": "prototype",
           "related_action_ids": [
             "open_kiosk_course"
-          ],
-          "step_id": "payment",
-          "title_origin": "curated_by_d"
+          ]
         },
         {
           "id": "course:kiosk:guide:card",
+          "step_id": "card",
           "title": "키오스크 안내: card",
-          "content": "모의 카드로 결제하기를 누르세요. 실제 카드는 필요 없어요.",
-          "status": "prototype",
+          "content": "화면의 카드를 눌러 카드 삽입을 연습하세요. 실제 주문·결제는 발생하지 않습니다.",
+          "keywords": [],
+          "aliases": [],
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
-          "keywords": [],
-          "aliases": [],
-          "alias_origin": "curated_by_d",
+          "status": "prototype",
           "related_action_ids": [
             "open_kiosk_course"
-          ],
-          "step_id": "card",
-          "title_origin": "curated_by_d"
+          ]
+        },
+        {
+          "id": "course:kiosk:guide:points",
+          "step_id": "points",
+          "title": "키오스크 안내: points",
+          "content": "포인트 적립 여부를 선택하세요. 이 연습에서는 적립 안함을 누릅니다. 실제 주문·결제는 발생하지 않습니다.",
+          "keywords": [],
+          "aliases": [],
+          "source": {
+            "branch": "jib",
+            "path": "silver-ringo-c/web/content.json",
+            "kind": "code",
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
+          },
+          "status": "prototype",
+          "related_action_ids": [
+            "open_kiosk_course"
+          ]
+        },
+        {
+          "id": "course:kiosk:guide:printing",
+          "step_id": "printing",
+          "title": "키오스크 안내: printing",
+          "content": "영수증 출력을 누르세요. 실제 주문·결제는 발생하지 않습니다.",
+          "keywords": [],
+          "aliases": [],
+          "source": {
+            "branch": "jib",
+            "path": "silver-ringo-c/web/content.json",
+            "kind": "code",
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
+          },
+          "status": "prototype",
+          "related_action_ids": [
+            "open_kiosk_course"
+          ]
         },
         {
           "id": "course:kiosk:guide:receipt",
+          "step_id": "receipt",
           "title": "키오스크 안내: receipt",
-          "content": "주문번호를 확인하세요.",
-          "status": "prototype",
+          "content": "주문번호와 영수증을 확인하세요. 실제 주문·결제는 발생하지 않습니다.",
+          "keywords": [],
+          "aliases": [],
           "source": {
             "branch": "jib",
             "path": "silver-ringo-c/web/content.json",
             "kind": "code",
-            "commit": "f011f17f8c422f104ed8ba72ed8480713958b7e7",
-            "sha256": "ce77816c26ffb89ffbb6c647217fa46e8750b2c9800c909932d32a2829eda743"
+            "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5",
+            "sha256": "aa2f025f2cfe5acf6fd9bccf3b88196082cb48a264b909f4b36fdcdf83d03687"
           },
-          "keywords": [],
-          "aliases": [],
-          "alias_origin": "curated_by_d",
+          "status": "prototype",
           "related_action_ids": [
             "open_kiosk_course"
-          ],
-          "step_id": "receipt",
-          "title_origin": "curated_by_d"
+          ]
         }
-      ]
+      ],
+      "courseVersion": 4
     }
   ]
 }

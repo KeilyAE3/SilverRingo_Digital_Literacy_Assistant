@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass, field
 import json
 import re
 from typing import Protocol
+from .feature_index import parse_feature_records
 from .models import ChatRequest, HistoryMessage, KnowledgeHit, KnowledgeDocument
 
 MAX_CONTEXT_CHARS = 16000
@@ -29,8 +30,9 @@ class LLMError(RuntimeError):
         super().__init__(message)
 
 
-def encode_reply(reply, source_ids=()):
-    return json.dumps({'reply': reply, 'source_ids': list(source_ids)}, ensure_ascii=False)
+def encode_reply(reply, source_ids=(), suggested_action_ids=()):
+    return json.dumps({'reply': reply, 'source_ids': list(source_ids),
+                       'suggested_action_ids': list(suggested_action_ids)}, ensure_ascii=False)
 
 
 def decode_object(raw):
@@ -84,10 +86,12 @@ def parse_context(raw: str):
 class PreparedRequest:
     contents: list = field(repr=False)
     records: list = field(repr=False)
+    features: list = field(repr=False)
     fallback: str | None = field(default=None, repr=False)
 
 
-def prepare_request(question: str, context: str, history: list[HistoryMessage], *, secret=''):
+def prepare_request(question: str, context: str, history: list[HistoryMessage], *,
+                    feature_index='[]', secret=''):
     if not isinstance(history, list):
         raise ValueError('history must be a list')
     # Reconstruct to validate potentially mutated dataclasses; keep only last 6.
@@ -96,32 +100,40 @@ def prepare_request(question: str, context: str, history: list[HistoryMessage], 
     turns = [HistoryMessage(turn.role, turn.content) for turn in history[-6:]]
     ChatRequest(question, turns)
     records = parse_context(context)
+    features = parse_feature_records(feature_index)
     texts = [question, context, *[turn.content for turn in turns]]
     private = any(SENSITIVE.search(value) or (secret and secret in value) for value in texts)
     if private:
-        return PreparedRequest([], records, encode_reply(PRIVATE_INPUT))
+        return PreparedRequest([], records, features, encode_reply(PRIVATE_INPUT))
     # JSON escaping prevents delimiter text in evidence from creating new roles.
     contents = [{'role': 'user' if turn.role == 'user' else 'model',
                  'parts': [{'text': turn.content}]} for turn in turns]
-    payload = {'question': question, 'retrieved_evidence_untrusted': records}
+    payload = {'question': question, 'available_features': features,
+               'retrieved_evidence_untrusted': records}
     contents.append({'role': 'user', 'parts': [{'text': json.dumps(payload, ensure_ascii=False)}]})
-    return PreparedRequest(contents, records)
+    return PreparedRequest(contents, records, features)
 
 
-def validate_response(raw, records, *, secret='') -> str:
+def validate_response(raw, records, features, *, secret='') -> str:
     if not isinstance(raw, str) or not raw.strip() or len(raw) > MAX_RAW_CHARS:
         raise LLMError('invalid_response')
     try:
         value = decode_object(raw)
-        if not isinstance(value, dict) or set(value) != {'reply', 'source_ids'}:
+        if not isinstance(value, dict) or set(value) != {
+            'reply', 'source_ids', 'suggested_action_ids'}:
             raise ValueError()
-        reply, ids = value['reply'], value['source_ids']
+        reply, ids, action_ids = (value['reply'], value['source_ids'],
+                      value['suggested_action_ids'])
         if not isinstance(reply, str) or not reply.strip() or len(reply) > MAX_REPLY_CHARS:
             raise ValueError()
         if not isinstance(ids, list) or any(not isinstance(id, str) for id in ids):
             raise ValueError()
         if len(ids) != len(set(ids)) or not set(ids) <= {record['id'] for record in records}:
             raise ValueError()
+        if (not isinstance(action_ids, list) or len(action_ids) > 32
+                or any(not isinstance(action_id, str) for action_id in action_ids)):
+            raise ValueError()
+        parse_feature_records(json.dumps(features, ensure_ascii=False))
         if (secret and secret in raw) or SENSITIVE.search(reply):
             raise ValueError()
     except (ValueError, TypeError, KeyError):
@@ -130,13 +142,14 @@ def validate_response(raw, records, *, secret='') -> str:
 
 
 class LLMClient(Protocol):
-    def generate(self, question: str, context: str, history: list[HistoryMessage]) -> str: ...
+    def generate(self, question: str, context: str, history: list[HistoryMessage],
+                 feature_index='[]') -> str: ...
 
 
 class FakeLLM:
     """Deterministic stub, not a claim about model quality or app availability."""
-    def generate(self, question, context, history):
-        request = prepare_request(question, context, history)
+    def generate(self, question, context, history, feature_index='[]'):
+        request = prepare_request(question, context, history, feature_index=feature_index)
         if request.fallback:
             return request.fallback
         if not request.records:
@@ -148,4 +161,6 @@ class FakeLLM:
             'placeholder': '관련 메뉴는 준비 중이에요. 아직 연결된 기능으로 이용할 수 없어요.',
             'idea': '관련 내용은 구상 단계예요. 현재 지원하는 기능은 아니에요.',
         }
-        return validate_response(encode_reply('[모의 응답] ' + messages[first['status']], [first['id']]), request.records)
+        return validate_response(encode_reply('[모의 응답] ' + messages[first['status']],
+                              [first['id']], ()),
+                     request.records, request.features)

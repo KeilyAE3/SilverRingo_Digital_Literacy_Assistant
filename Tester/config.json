@@ -48,6 +48,24 @@
       }
     },
     {
+      "name": "D: Semantic feature index",
+      "module": "SilverRingo_Chat-bot/knowledge/feature_index.json",
+      "test": "tests/test_d_feature_index.py",
+      "local": {
+        "enabled": true
+      },
+      "workflow": { "enabled": true }
+    },
+    {
+      "name": "D: LLM structured contract",
+      "module": "SilverRingo_Chat-bot/src/silver_ringo_d/llm.py",
+      "test": "tests/test_d_llm.py",
+      "local": {
+        "enabled": true
+      },
+      "workflow": { "enabled": true }
+    },
+    {
       "name": "D: Retriever QA",
       "module": "SilverRingo_Chat-bot/src/silver_ringo_d/retriever.py",
       "test": "tests/test_d_retriever.py",
@@ -66,7 +84,7 @@
         "enabled": true
       },
       "workflow": {
-        "enabled": false
+        "enabled": true
       }
     },
     {
@@ -76,16 +94,7 @@
       "local": {
         "enabled": true
       },
-      "workflow": {
-        "enabled": true,
-        "include": [
-          "test_app_answer_contains_evidence",
-          "test_learning_answer_contains_payment_evidence",
-          "test_assistant_answer_contains_ddocdoc_evidence",
-          "test_unsupported_request_has_no_action",
-          "test_gemini_failure_becomes_safe_error"
-        ]
-      }
+      "workflow": { "enabled": true }
     },
     {
       "name": "D: HTTP API contract and safe errors",
@@ -102,6 +111,17 @@
       "name": "D: General chat, context, Gemini boundary and shortcuts",
       "module": "SilverRingo_Chat-bot/src/silver_ringo_d/chat_service.py",
       "test": "tests/test_d_chat_expansion.py",
+      "local": {
+        "enabled": true
+      },
+      "workflow": {
+        "enabled": true
+      }
+    },
+    {
+      "name": "D: Semantic routing examples (Mock contracts only)",
+      "module": "SilverRingo_Chat-bot/src/silver_ringo_d/chat_service.py",
+      "test": "tests/test_d_semantic_routing_cases.py",
       "local": {
         "enabled": true
       },

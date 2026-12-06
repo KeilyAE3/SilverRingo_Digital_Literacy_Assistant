@@ -26,12 +26,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.silverringo.app.ui.theme.SilverRingoTheme
 import kotlinx.coroutines.launch
+import com.silverlingo.app.ui.RingoMascot
+import com.silverlingo.app.ui.theme.NavyPrimary
+import com.silverlingo.app.ui.theme.AmberAccent
 
-private val Navy = Color(0xFF211D4F)
-private val Yellow = Color(0xFFFFCE32)
+private val Navy = NavyPrimary
+private val Yellow = AmberAccent
 
 /** 호스트 화면에서 두 콜백에 각 시스템의 진입 동작을 연결합니다. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     onLearnClick: () -> Unit,
@@ -70,7 +73,7 @@ fun HomeScreen(
             modifier = modifier,
             topBar = {
                 TopAppBar(
-                    title = { Text("Silver Ringo", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Yellow) },
+                    title = { Text("Silver Ringo", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Yellow) },
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             LineIcon("menu", "전체 메뉴", Color.White)
@@ -86,15 +89,15 @@ fun HomeScreen(
                     .padding(horizontal = 20.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                Card(colors = CardDefaults.cardColors(containerColor = Navy), shape = RoundedCornerShape(24.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White, contentColor = Navy), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Column(Modifier.weight(1f)) {
-                                Text("당신 곁의 디지털 도우미", color = Yellow, fontSize = 16.sp)
+                                Text("당신 곁의 디지털 도우미", color = MaterialTheme.colorScheme.secondary, fontSize = 18.sp)
                                 Spacer(Modifier.height(8.dp))
-                                Text("어떤 것을\n도와드릴까요?", color = Color.White, fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
+                                Text("어떤 것을\n도와드릴까요?", color = Navy, fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
                             }
-                            AssistantCharacter(Modifier.size(76.dp))
+                            RingoMascot(Modifier.size(80.dp))
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
@@ -106,8 +109,9 @@ fun HomeScreen(
                                 maxLines = 4,
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
-                                    focusedBorderColor = Yellow, unfocusedBorderColor = Color.White,
-                                    focusedLabelColor = Yellow, unfocusedLabelColor = Color(0xFF4F6078)
+                                    focusedTextColor = Navy, unfocusedTextColor = Navy, cursorColor = Navy,
+                                    focusedBorderColor = Navy, unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                    focusedLabelColor = Navy, unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 ),
                                 trailingIcon = {
                                     IconButton(onClick = { openChat() }, enabled = message.isNotBlank() && message.length <= 1000) {
@@ -116,7 +120,7 @@ fun HomeScreen(
                                 },
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                                 keyboardActions = KeyboardActions(onSend = { if (message.length <= 1000) openChat() }),
-                                supportingText = { if (message.length > 1000) Text("1,000자 이내로 적어 주세요.", color = Yellow) }
+                                supportingText = { if (message.length > 1000) Text("1,000자 이내로 적어 주세요.", color = MaterialTheme.colorScheme.error) }
                             )
                             FilledIconButton(
                                 onClick = { notice = "음성 입력은 준비 중이에요. 지금은 글로 입력해 주세요." },
@@ -124,12 +128,12 @@ fun HomeScreen(
                                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = Yellow, contentColor = Navy)
                             ) { LineIcon("mic", "음성 입력") }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SuggestionChip(onClick = onLearnClick, label = { Text("IT 기능 배우기", color = Color.White, fontSize = 16.sp) })
-                            SuggestionChip(onClick = onGuideClick, label = { Text("생활 가이드", color = Color.White, fontSize = 16.sp) })
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SuggestionChip(onClick = onLearnClick, modifier = Modifier.heightIn(min = 48.dp), label = { Text("IT 기능 배우기", color = Navy, fontSize = 18.sp) })
+                            SuggestionChip(onClick = onGuideClick, modifier = Modifier.heightIn(min = 48.dp), label = { Text("생활 가이드", color = Navy, fontSize = 18.sp) })
                         }
-                        OutlinedButton(onClick = { onChatClick("") }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                            Text("AI 도우미와 대화하기", color = Color.White, fontSize = 20.sp)
+                        Button(onClick = { onChatClick("") }, colors = com.silverlingo.app.ui.theme.silverButtonColors(), modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
+                            Text("AI 도우미와 대화하기", color = LocalContentColor.current, fontSize = 20.sp)
                         }
                     }
                 }
@@ -162,17 +166,6 @@ private fun FeatureCard(title: String, description: String, icon: String, tint: 
             }
             LineIcon("next", null, MaterialTheme.colorScheme.secondary)
         }
-    }
-}
-
-@Composable
-private fun AssistantCharacter(modifier: Modifier) {
-    Canvas(modifier.semantics { contentDescription = "웃는 링고 도우미 캐릭터" }) {
-        val w = size.width
-        drawCircle(Yellow, radius = w * .44f, center = center)
-        drawCircle(Navy, w * .035f, Offset(w * .36f, w * .43f))
-        drawCircle(Navy, w * .035f, Offset(w * .64f, w * .43f))
-        drawArc(Navy, 0f, 180f, false, Offset(w * .34f, w * .48f), androidx.compose.ui.geometry.Size(w * .32f, w * .22f), style = Stroke(w * .035f, cap = StrokeCap.Round))
     }
 }
 

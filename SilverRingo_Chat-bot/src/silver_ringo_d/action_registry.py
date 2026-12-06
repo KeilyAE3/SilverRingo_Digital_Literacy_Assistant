@@ -87,6 +87,30 @@ class ActionRegistry:
                 and action.kind == 'navigate' and bool(_ROUTE.fullmatch(action.target))
                 and INTEGRATED_ROUTES.get(action.id) == action.target)
 
+    def resolve_suggestions(self, action_ids: list[str], *, allowed_action_ids=None,
+                            limit=2) -> list[ActionSuggestion]:
+        if not isinstance(action_ids, list) or type(limit) is not int or limit < 0:
+            raise TypeError('action_ids must be a list and limit must be a nonnegative integer')
+        if allowed_action_ids is not None and not isinstance(allowed_action_ids, (set, frozenset)):
+            raise TypeError('allowed_action_ids must be a set or frozenset')
+        if limit == 0:
+            return []
+        suggestions = []
+        seen = set()
+        for action_id in action_ids:
+            if not isinstance(action_id, str) or action_id in seen:
+                continue
+            seen.add(action_id)
+            if allowed_action_ids is not None and action_id not in allowed_action_ids:
+                continue
+            action = self.get(action_id)
+            if action is None:
+                continue
+            suggestions.append(ActionSuggestion(action.id, action.kind, action.target, action.label))
+            if len(suggestions) >= limit:
+                break
+        return suggestions
+
     def get(self, action_id):
         """Return only an action currently safe to expose to the client."""
         if not isinstance(action_id, str):
@@ -94,12 +118,18 @@ class ActionRegistry:
         action = self._actions.get(action_id)
         return action if action is not None and self._executable(action) else None
 
+    def active_action_ids(self) -> frozenset[str]:
+        """Every verified, enabled route that must appear in the feature index."""
+        return frozenset(action.id for action in self._actions.values()
+                         if self._executable(action))
+
     def validate(self, action_id, params=None):
         if params is not None and (not isinstance(params, dict) or params):
             return False
         return self.get(action_id) is not None
 
     def suggest(self, hits: list[KnowledgeHit]) -> list[ActionSuggestion]:
+        """Legacy evidence helper; ChatService uses resolve_suggestions instead."""
         if not isinstance(hits, list):
             raise TypeError('hits must be a list')
         suggestions = []

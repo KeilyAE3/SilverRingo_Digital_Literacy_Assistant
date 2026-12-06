@@ -11,13 +11,9 @@ object ChatActions {
         action.type == "navigate" && action.target == it.first
     }?.second
 
-    fun allowed(reply: ChatReply): List<ChatAction> = reply.actions.filter { action ->
-        destination(action) != null && reply.sources.any { source ->
-            source.status in setOf("implemented", "prototype") && when (action.id) {
-                "open_kiosk_course" -> source.id == "app:learning_menu" || source.id == "course:kiosk" || source.id.startsWith("course:kiosk:")
-                "open_guide_home" -> source.id == "app:guide_menu" || source.id == "guide:ddocdoc" || source.id.startsWith("guide:ddocdoc:")
-                else -> false
-            }
-        }
-    }.distinctBy { destination(it) }.take(2).map { it.copy(label = routes.getValue(it.id).third) }
+    fun allowed(reply: ChatReply): List<ChatAction> = reply.actions
+        .filter { destination(it) != null }
+        .distinctBy { destination(it) }
+        .take(2)
+        .map { it.copy(label = routes.getValue(it.id).third) }
 }

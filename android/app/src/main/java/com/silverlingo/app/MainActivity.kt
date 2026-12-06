@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import com.silverlingo.app.ui.screens.MainDashboardScreen
 import com.silverlingo.app.ui.theme.SilverLingoTheme
 import androidx.core.view.WindowCompat
+import androidx.compose.ui.graphics.toArgb
 
 class MainActivity : ComponentActivity() {
 
@@ -62,6 +63,8 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
     val context = androidx.compose.ui.platform.LocalContext.current
     SideEffect {
         (context as? android.app.Activity)?.window?.let { window ->
+            window.statusBarColor = (if (destination == "home") com.silverlingo.app.ui.theme.NavyPrimary
+                else com.silverlingo.app.ui.theme.BackgroundLight).toArgb()
             WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = destination != "home"
         }
     }
@@ -86,7 +89,7 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
             })
         }
         "learning" -> Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-            LearningEntry(onExit = exitFeature, onResult = { result ->
+            LearningEntry(onExit = exitFeature, initialTopic = if (returnToChat) "kiosk" else "", onResult = { result ->
                 context.getSharedPreferences("sr_learning", android.content.Context.MODE_PRIVATE)
                     .edit().putString("latest_result", result).apply()
             })
