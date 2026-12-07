@@ -121,26 +121,80 @@ object UniversalGuide {
     /** 공통 아이콘으로 판별된 버튼들을 위→아래, 왼→오른 순서로 (최대 MAX_ITEMS개) */
     fun collectTargets(roots: List<AccessibilityNodeInfo>): List<Pair<AccessibilityNodeInfo, String>> {
         val found = mutableListOf<Triple<AccessibilityNodeInfo, Rect, String>>()
-        roots.forEach { collect(it, found) }
+        val digits = mutableListOf<Pair<AccessibilityNodeInfo, Rect>>()
+        roots.forEach { collect(it, found, digits) }
+        if (digits.isNotEmpty()) {
+            val (pad, padRect) = keypadContainer(digits)
+            found += Triple(pad, padRect, PhoneGuide.KEYPAD_MESSAGE)
+        }
         return found
             .distinctBy { it.second }
+            .distinctBy { it.third }  // 최근기록의 부재중 줄이 여러 개여도 한 번만 설명
             .sortedWith(compareBy({ it.second.top / 24 }, { it.second.left }))  // 같은 줄(24px 이내)은 왼쪽부터
             .take(MAX_ITEMS)
             .map { it.first to it.third }
     }
 
-    private fun collect(node: AccessibilityNodeInfo?, out: MutableList<Triple<AccessibilityNodeInfo, Rect, String>>) {
+    private fun collect(
+        node: AccessibilityNodeInfo?,
+        out: MutableList<Triple<AccessibilityNodeInfo, Rect, String>>,
+        digits: MutableList<Pair<AccessibilityNodeInfo, Rect>>
+    ) {
         if (node == null || !node.isVisibleToUser) return
         if (node.isClickable) {
             val rect = Rect().also { node.getBoundsInScreen(it) }
-            val isInputBox = node.isEditable || rect.width() > rect.height() * 4
-            val message = if (isInputBox && isGoogleSearchBar(node)) GOOGLE_BOX_MESSAGE else matchIcon(buttonLabel(node), isInputBox)
-            if (message != null && rect.width() > 10 && rect.height() > 10 && rect.top >= 0) {
-                out += Triple(node, rect, message)
-                return
+            if (rect.width() > 10 && rect.height() > 10 && rect.top >= 0) {
+                val message = phoneMessage(node, rect, digits) ?: run {
+                    val isInputBox = node.isEditable || rect.width() > rect.height() * 4
+                    if (isInputBox && isGoogleSearchBar(node)) GOOGLE_BOX_MESSAGE else matchIcon(buttonLabel(node), isInputBox)
+                }
+                if (message == DIGIT_TAKEN) return
+                if (message != null) {
+                    out += Triple(node, rect, message)
+                    return
+                }
             }
         }
-        for (i in 0 until node.childCount) collect(node.getChild(i), out)
+        for (i in 0 until node.childCount) collect(node.getChild(i), out, digits)
+    }
+
+    private const val DIGIT_TAKEN = "digit"
+
+    // 2층: 전화 앱이면 전화 사전 먼저 (숫자 버튼은 모아 두었다가 숫자판 하나로)
+    private fun phoneMessage(node: AccessibilityNodeInfo, rect: Rect, digits: MutableList<Pair<AccessibilityNodeInfo, Rect>>): String? {
+        val pkg = node.packageName?.toString() ?: return null
+        if (pkg !in PhoneGuide.PACKAGES) return null
+        // 최근기록 줄은 이름·번호·"부재중" 글자가 안쪽 여러 칸에 흩어져 있어 안쪽 글자를 모두 모아 판별
+        val label = deepLabel(node, 3).trim()
+        if (PhoneGuide.isKeypadDigit(label)) {
+            digits += node to rect
+            return DIGIT_TAKEN
+        }
+        return PhoneGuide.match(label, pkg)
+    }
+
+    private fun deepLabel(node: AccessibilityNodeInfo?, depth: Int): String {
+        if (node == null) return ""
+        val own = node.contentDescription?.takeIf { it.isNotBlank() } ?: node.text ?: ""
+        if (depth == 0) return own.toString()
+        return buildString {
+            append(own)
+            for (i in 0 until node.childCount) append(' ').append(deepLabel(node.getChild(i), depth - 1))
+        }.replace(Regex("\\s+"), " ")
+    }
+
+    // 숫자 버튼 전부를 감싸는 가장 가까운 부모 (링이 숫자판 전체를 둘러싸도록)
+    private fun keypadContainer(digits: List<Pair<AccessibilityNodeInfo, Rect>>): Pair<AccessibilityNodeInfo, Rect> {
+        val all = Rect(digits[0].second).apply { digits.forEach { union(it.second) } }
+        var current = digits[0].first
+        val bounds = Rect()
+        repeat(6) {
+            val parent = current.parent ?: return digits[0]
+            parent.getBoundsInScreen(bounds)
+            if (bounds.contains(all)) return parent to Rect(bounds)
+            current = parent
+        }
+        return digits[0]
     }
 
     // 아이콘 버튼은 보통 자기 자신이나 바로 안쪽 이미지에 설명이 붙음. 긴 글자 버튼("설정한 알림 보기" 등)은 공통 아이콘이 아니므로 제외

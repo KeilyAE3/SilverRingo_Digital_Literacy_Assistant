@@ -206,11 +206,12 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
-    /** 범용 모드: 플로팅 로봇을 누르면 지금 화면의 공통 아이콘을 하나씩 짚어 설명 */
+    /** 범용 모드: 플로팅 로봇을 누르면 지금 화면의 공통 아이콘(전화 앱은 전화 전용 설명)을 하나씩 짚어 설명 */
     fun startUniversalTour() {
         endTour()
         val activePkg = rootInActiveWindow?.packageName?.toString() ?: ""
-        if (getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
+        // 전화가 오면 잠금 화면 위에 받기 화면이 뜨므로 그때는 예외로 설명
+        if (getSystemService(KeyguardManager::class.java).isKeyguardLocked && activePkg != PhoneGuide.INCALL_PACKAGE) {
             notice("잠금 화면에서는 설명하지 않아요. 잠금을 먼저 풀어주세요.")
             return
         }
