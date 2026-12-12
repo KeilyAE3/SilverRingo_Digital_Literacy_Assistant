@@ -5,12 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -20,7 +17,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,7 +30,7 @@ private val Navy = NavyPrimary
 private val Yellow = AmberAccent
 
 /** 호스트 화면에서 두 콜백에 각 시스템의 진입 동작을 연결합니다. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onLearnClick: () -> Unit,
@@ -44,9 +40,6 @@ fun HomeScreen(
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    var message by rememberSaveable { mutableStateOf("") }
-    var notice by rememberSaveable { mutableStateOf<String?>(null) }
-    val openChat = { if (message.isNotBlank()) onChatClick(message) }
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -84,7 +77,7 @@ fun HomeScreen(
             }
         ) { padding ->
             Column(
-                Modifier.fillMaxSize().padding(padding).imePadding()
+                Modifier.fillMaxSize().padding(padding)
                     .verticalScroll(rememberScrollState()).widthIn(max = 640.dp)
                     .padding(horizontal = 20.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -99,39 +92,6 @@ fun HomeScreen(
                             }
                             RingoMascot(Modifier.size(80.dp))
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(
-                                value = message, onValueChange = { message = it },
-                                modifier = Modifier.weight(1f),
-                                label = { Text("궁금한 점 입력", fontSize = 18.sp) },
-                                textStyle = LocalTextStyle.current.copy(fontSize = 18.sp),
-                                shape = RoundedCornerShape(16.dp),
-                                maxLines = 4,
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
-                                    focusedTextColor = Navy, unfocusedTextColor = Navy, cursorColor = Navy,
-                                    focusedBorderColor = Navy, unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                    focusedLabelColor = Navy, unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                ),
-                                trailingIcon = {
-                                    IconButton(onClick = { openChat() }, enabled = message.isNotBlank() && message.length <= 1000) {
-                                        LineIcon("send", "메시지 보내기", MaterialTheme.colorScheme.secondary)
-                                    }
-                                },
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                                keyboardActions = KeyboardActions(onSend = { if (message.length <= 1000) openChat() }),
-                                supportingText = { if (message.length > 1000) Text("1,000자 이내로 적어 주세요.", color = MaterialTheme.colorScheme.error) }
-                            )
-                            FilledIconButton(
-                                onClick = { notice = "음성 입력은 준비 중이에요. 지금은 글로 입력해 주세요." },
-                                modifier = Modifier.size(56.dp),
-                                colors = IconButtonDefaults.filledIconButtonColors(containerColor = Yellow, contentColor = Navy)
-                            ) { LineIcon("mic", "음성 입력") }
-                        }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SuggestionChip(onClick = onLearnClick, modifier = Modifier.heightIn(min = 48.dp), label = { Text("IT 기능 배우기", color = Navy, fontSize = 18.sp) })
-                            SuggestionChip(onClick = onGuideClick, modifier = Modifier.heightIn(min = 48.dp), label = { Text("생활 가이드", color = Navy, fontSize = 18.sp) })
-                        }
                         Button(onClick = { onChatClick("") }, colors = com.silverlingo.app.ui.theme.silverButtonColors(), modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
                             Text("AI 도우미와 대화하기", color = LocalContentColor.current, fontSize = 20.sp)
                         }
@@ -145,11 +105,6 @@ fun HomeScreen(
                 FeatureCard("생활 가이드", "하고 싶은 디지털 작업을\n한 단계씩 안내받아요.", "guide", Color(0xFFFFF6CF), onGuideClick)
             }
         }
-    }
-    notice?.let { text ->
-        AlertDialog(onDismissRequest = { notice = null }, title = { Text("안내") },
-            text = { Text(text, fontSize = 18.sp) },
-            confirmButton = { TextButton(onClick = { notice = null }) { Text("확인", fontSize = 18.sp) } })
     }
 }
 
@@ -176,17 +131,11 @@ private fun LineIcon(kind: String, description: String?, color: Color = Navy) {
         fun line(x: Float, y: Float, x2: Float, y2: Float) = drawLine(color, Offset(s*x, s*y), Offset(s*x2, s*y2), s*.075f, StrokeCap.Round)
         when (kind) {
             "menu" -> { line(.15f,.25f,.85f,.25f); line(.15f,.5f,.85f,.5f); line(.15f,.75f,.85f,.75f) }
-            "mic" -> {
-                drawRoundRect(color, Offset(s*.38f,s*.1f), androidx.compose.ui.geometry.Size(s*.24f,s*.48f), androidx.compose.ui.geometry.CornerRadius(s*.12f))
-                drawArc(color, 0f, 180f, false, Offset(s*.22f,s*.23f), androidx.compose.ui.geometry.Size(s*.56f,s*.5f), style = Stroke(s*.07f))
-                line(.5f,.74f,.5f,.9f); line(.32f,.9f,.68f,.9f)
-            }
             "learn" -> {
                 drawRoundRect(color, Offset(s*.25f,s*.06f), androidx.compose.ui.geometry.Size(s*.5f,s*.88f), androidx.compose.ui.geometry.CornerRadius(s*.07f), style = Stroke(s*.07f))
                 line(.44f,.8f,.56f,.8f)
             }
             "guide" -> { line(.25f,.15f,.25f,.9f); line(.25f,.2f,.8f,.2f); line(.8f,.2f,.65f,.4f); line(.65f,.4f,.25f,.4f); line(.25f,.6f,.8f,.6f); line(.8f,.6f,.65f,.8f); line(.65f,.8f,.25f,.8f) }
-            "send" -> { line(.15f,.5f,.85f,.5f); line(.58f,.22f,.85f,.5f); line(.58f,.78f,.85f,.5f) }
             else -> { line(.38f,.22f,.66f,.5f); line(.66f,.5f,.38f,.78f) }
         }
     }

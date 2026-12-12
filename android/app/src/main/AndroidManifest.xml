@@ -9,7 +9,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- 똑닥 앱 실행 + 똑닥 웹 동행의 카카오/네이버 로그인 연동을 위한 패키지 가시성 선언 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <queries>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
