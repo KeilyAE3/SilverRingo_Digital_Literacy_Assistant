@@ -1,8 +1,10 @@
-# Silver Ringo 1.1.3
+# Silver Ringo 1.1.4
 
-**[최신 APK 다운로드 — SilverRingo-1.1.3-debug.apk](https://github.com/KeilyAE3/SilverRingo_Digital_Literacy_Assistant/raw/refs/heads/main/SilverRingo-1.1.3-debug.apk)**
+최신 APK는 저장소 최상위 `SilverRingo-1.1.4-debug.apk`다. 삼성 전화 앱 전용 아이콘 안내와 챗봇 검색 자료를 추가했다. 새 챗봇 자료는 운영 서버에 반영했으며 실제 기기 기능 검증은 사용자 확인 대상이다. [이번 업데이트](docs/UPDATE_1_1_4.md)
 
-APK는 이 저장소 최상위에 있다. 폴더를 열지 않고 위 파일을 다운로드하면 된다. 앱 버전은 1.1.3 / code 5이며 기존 앱 위에 업데이트 설치할 수 있다.
+**[최신 APK 다운로드 — SilverRingo-1.1.4-debug.apk](https://github.com/KeilyAE3/SilverRingo_Digital_Literacy_Assistant/raw/refs/heads/main/SilverRingo-1.1.4-debug.apk)**
+
+APK는 이 저장소 최상위에 있다. 앱 버전은 1.1.4 / code 6이며 최신 APK만 남겼다.
 
 스마트폰 1주차·키오스크 5레벨, 최신 범용 가이드, 통일된 UI와 정식 마스코트, DHub 의미 기반 챗봇 추천을 포함한다. 서버 업데이트 후 사용자가 기능 정상 동작을 확인했다. [이번 버전 변경사항](docs/RELEASE_1_1_3.md)
 

@@ -35,7 +35,7 @@ class ChatActionsTest {
 
         assertEquals(2, actions.size)
         assertEquals(listOf("learning", "guide"), actions.map { ChatActions.destination(it) })
-        assertEquals(listOf("키오스크 배우기 열기", "병원 접수 도우미 열기"), actions.map { it.label })
+        assertEquals(listOf("키오스크 배우기 열기", "생활 가이드 열기"), actions.map { it.label })
     }
     private val sources = listOf(ChatSource("course:kiosk:level:5", "learning", "prototype"),
         ChatSource("guide:ddocdoc", "assistant", "prototype"))
@@ -58,7 +58,7 @@ class ChatActionsTest {
         val allowed = ChatActions.allowed(ChatReply("안내", sources, listOf(kiosk, kiosk, guide, guide), "id"))
         assertEquals(2, allowed.size)
         assertEquals("키오스크 배우기 열기", allowed[0].label)
-        assertEquals("병원 접수 도우미 열기", allowed[1].label)
+        assertEquals("생활 가이드 열기", allowed[1].label)
     }
 
     @Test fun savedConversationKeepsMetadataOnItsOriginalAnswer() {

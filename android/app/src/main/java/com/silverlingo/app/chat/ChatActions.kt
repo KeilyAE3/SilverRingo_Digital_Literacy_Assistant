@@ -4,7 +4,7 @@ package com.silverlingo.app.chat
 object ChatActions {
     private val routes = mapOf(
         "open_kiosk_course" to Triple("learning.kiosk", "learning", "키오스크 배우기 열기"),
-        "open_guide_home" to Triple("guides.home", "guide", "병원 접수 도우미 열기")
+        "open_guide_home" to Triple("guides.home", "guide", "생활 가이드 열기")
     )
 
     fun destination(action: ChatAction): String? = routes[action.id]?.takeIf {

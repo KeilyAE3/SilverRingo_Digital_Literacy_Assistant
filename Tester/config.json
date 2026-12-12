@@ -54,7 +54,9 @@
       "local": {
         "enabled": true
       },
-      "workflow": { "enabled": true }
+      "workflow": {
+        "enabled": true
+      }
     },
     {
       "name": "D: LLM structured contract",
@@ -63,7 +65,9 @@
       "local": {
         "enabled": true
       },
-      "workflow": { "enabled": true }
+      "workflow": {
+        "enabled": true
+      }
     },
     {
       "name": "D: Retriever QA",
@@ -94,7 +98,9 @@
       "local": {
         "enabled": true
       },
-      "workflow": { "enabled": true }
+      "workflow": {
+        "enabled": true
+      }
     },
     {
       "name": "D: HTTP API contract and safe errors",
@@ -133,6 +139,17 @@
       "name": "D: DHub IP/global rate limits",
       "module": "SilverRingo_Chat-bot/src/silver_ringo_d/api.py",
       "test": "tests/test_d_rate_limit.py",
+      "local": {
+        "enabled": true
+      },
+      "workflow": {
+        "enabled": true
+      }
+    },
+    {
+      "name": "D: 전화·기본앱 가이드 검색",
+      "module": "SilverRingo_Chat-bot/knowledge/app_info.json",
+      "test": "tests/test_d_phone_guide.py",
       "local": {
         "enabled": true
       },
