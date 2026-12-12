@@ -5,7 +5,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from Tester.tests.test_d_chat_service import service
+from Tester.tests.test_d_chat_service import EmptyRetriever, service
 from silver_ringo_d.action_registry import ActionRegistry
 from silver_ringo_d.chat_service import retrieval_query
 from silver_ringo_d.config import Settings
@@ -23,11 +23,19 @@ class ChatExpansionTests(unittest.TestCase):
                          '실버링고야 와이파이 연결 방법 알려줘'):
             with self.subTest(question=question):
                 llm = Mock(wraps=FakeLLM())
-                reply = service(llm).handle(ChatRequest(question))
+                reply = service(llm, EmptyRetriever()).handle(ChatRequest(question))
                 llm.generate.assert_called_once()
                 self.assertEqual(reply.sources, [])
                 self.assertEqual(reply.suggested_actions, [])
                 self.assertTrue(reply.reply)
+
+    def test_general_wifi_with_existing_knowledge_does_not_force_an_action(self):
+        """공통 아이콘 자료가 검색돼도 일반 와이파이 질문에 액션을 자동 부착하지 않는다."""
+        llm = Mock(wraps=FakeLLM())
+        reply = service(llm).handle(ChatRequest('와이파이 연결 방법'))
+        llm.generate.assert_called_once()
+        self.assertIn('app:common_overlay', [source.id for source in reply.sources])
+        self.assertEqual([], reply.suggested_actions)
 
     def test_verified_rag_entries_return_only_the_related_shortcut(self):
         """실제 검색과 Mock의 명시적 액션 선택을 활성 화면 진입 한 개로 연결한다."""
