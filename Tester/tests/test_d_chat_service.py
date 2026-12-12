@@ -49,6 +49,17 @@ class EmptyRetriever:
 
 
 class DChatServiceTests(unittest.TestCase):
+    def test_setting_actions(self):
+        """설정 질문의 검색 근거와 모델이 선택한 목적별 Android 경로를 확인한다."""
+        for key, question in [('font', '글자 크기'), ('size', '화면 표시 크기'),
+                              ('brightness', '화면 밝기'), ('sound', '벨소리 음량'),
+                              ('timeout', '화면 자동 꺼짐 시간')]:
+            with self.subTest(key=key):
+                llm = CapturingLLM(['guide_' + key], ['app:settings_' + key])
+                response = service(llm).handle(ChatRequest(question))
+                self.assertEqual(['settings.' + key], [a.target for a in response.suggested_actions])
+                self.assertEqual(['app:settings_' + key], [s.id for s in response.sources])
+
     def test_app_answer_contains_evidence(self):
         """D-QA-01: 앱 설명 응답에 검색 근거가 포함된다."""
         response = service(FakeLLM()).handle(ChatRequest('실버링고는 어떤 앱이야?'))
@@ -79,7 +90,7 @@ class DChatServiceTests(unittest.TestCase):
         """D-QA-04: 정부24 요청에 현재 지원하지 않는 기능임을 안전하게 안내한다."""
         llm = CapturingLLM(reply='앱에서 확인된 정보로는 지원 여부를 알 수 없어요.')
         response = service(llm).handle(ChatRequest('실버링고에서 정부24로 등본을 발급할 수 있어?'))
-        self.assertEqual(2, len(llm.features))
+        self.assertEqual(7, len(llm.features))
         self.assertEqual(response.suggested_actions, [])
         self.assertFalse(any(source.id.startswith('guide:retired')
                              for source in response.sources))
@@ -110,7 +121,8 @@ class DChatServiceTests(unittest.TestCase):
         self.assertEqual(['open_kiosk_course', 'open_guide_home'],
                          [action.id for action in response.suggested_actions])
         self.assertEqual([], json.loads(llm.context))
-        self.assertEqual({'kiosk_learning', 'hospital_guide'},
+        self.assertEqual({'kiosk_learning', 'hospital_guide', 'settings_font', 'settings_size',
+                          'settings_brightness', 'settings_sound', 'settings_timeout'},
                          {feature['id'] for feature in llm.features})
         self.assertEqual(history, llm.history)
 
@@ -121,7 +133,7 @@ class DChatServiceTests(unittest.TestCase):
             ChatRequest('키오스크에서 카드 결제하는 법을 배우고 싶어'))
 
         self.assertNotEqual([], json.loads(llm.context))
-        self.assertEqual(2, len(llm.features))
+        self.assertEqual(7, len(llm.features))
         self.assertEqual([], response.suggested_actions)
 
     def test_app_named_request_without_evidence_still_reaches_routing(self):

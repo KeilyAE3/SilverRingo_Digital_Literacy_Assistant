@@ -16,6 +16,46 @@
       "recommend_when": "병원 접수·똑닥 사용법 또는 삼성 전화 앱의 키패드·부재중 전화·스피커·음소거 등 버튼 뜻을 묻거나, 설정 등 기본 앱의 아이콘을 화면에서 짚어 설명받고 싶은 경우. 일반 설정 방법만 묻는 질문에는 버튼을 강제하지 않는다.",
       "exclude_when": "의학적 진단·치료 판단, 전화·예약·접수 대행, 모든 화면 인식 보장, 설정 앱 전체의 전용 단계 안내, 개인정보 입력·보안 앱 안내를 원하는 경우",
       "action_id": "open_guide_home"
+    },
+    {
+      "id": "settings_font",
+      "name": "글자 크기 안내",
+      "description": "갤럭시 한국어 설정에서 글자 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "recommend_when": "휴대폰 글씨가 작거나 글자 크기를 바꾸고 싶음",
+      "exclude_when": "특정 앱 글자, 아이콘 크기",
+      "action_id": "guide_font"
+    },
+    {
+      "id": "settings_size",
+      "name": "화면 표시 크기 안내",
+      "description": "갤럭시 한국어 설정에서 화면 표시 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "recommend_when": "아이콘이나 버튼이 작아 화면 전체 크기를 조절하고 싶음",
+      "exclude_when": "글자만 조절, 사진 확대",
+      "action_id": "guide_size"
+    },
+    {
+      "id": "settings_brightness",
+      "name": "밝기 안내",
+      "description": "갤럭시 한국어 설정에서 밝기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "recommend_when": "화면이 어둡거나 눈부셔 밝기를 조절하고 싶음",
+      "exclude_when": "자동 밝기 설정, 사진 편집",
+      "action_id": "guide_brightness"
+    },
+    {
+      "id": "settings_sound",
+      "name": "소리와 벨소리 안내",
+      "description": "갤럭시 한국어 설정에서 소리와 벨소리 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "recommend_when": "전화가 와도 소리가 안 나거나 무음 해제, 벨소리 음량 조절",
+      "exclude_when": "미디어, 통화 중 소리, 방해 금지, 벨소리 곡 변경",
+      "action_id": "guide_sound"
+    },
+    {
+      "id": "settings_timeout",
+      "name": "화면 자동 꺼짐 시간 안내",
+      "description": "갤럭시 한국어 설정에서 화면 자동 꺼짐 시간 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "recommend_when": "읽는 중 화면이 너무 빨리 꺼져 시간을 변경하고 싶음",
+      "exclude_when": "전원 꺼짐, 잠금 해제",
+      "action_id": "guide_timeout"
     }
   ]
 }

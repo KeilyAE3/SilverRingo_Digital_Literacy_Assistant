@@ -31,7 +31,7 @@ private fun Context.activity(): Activity? = when(this) {
     is ContextWrapper -> baseContext.activity()
     else -> null
 }
-private fun launch(context: Context, intent: Intent): Boolean = runCatching { context.startActivity(intent); true }.getOrDefault(false)
+internal fun launchPractice(context: Context, intent: Intent): Boolean = runCatching { context.startActivity(intent); true }.getOrDefault(false)
 
 @Composable
 internal fun DeviceSettingsPractice(guided: Boolean, onFinished: (String) -> Unit, onBack: () -> Unit) {
@@ -66,7 +66,7 @@ internal fun DeviceSettingsPractice(guided: Boolean, onFinished: (String) -> Uni
         Text("미디어 음량 $lastVolume / ${audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)}\n높이기 ${if(rose) "확인 ✓" else "기다리는 중"} · 낮추기 ${if(fell) "확인 ✓" else "기다리는 중"}",fontSize=22.sp, color = LocalContentColor.current)
         Text("밝기는 교육 설명에서만 다뤄요. 실제 밝기 변경은 완료 조건이 아닙니다.", color = LocalContentColor.current)
         if(guided) Text("글자 크기: 설정 → 디스플레이 → 글자 크기와 스타일. 미리보기로 편한 크기를 찾으세요. 지금 크기가 편하면 유지해도 됩니다.", color = LocalContentColor.current)
-        PhoneButton("글자 크기 설정 찾아보기") { if(!launch(context,Intent(Settings.ACTION_DISPLAY_SETTINGS))) notice="기기 설정 → 디스플레이에서 글자 크기를 찾아 주세요." }
+        PhoneButton("글자 크기 설정 찾아보기") { if(!launchPractice(context,Intent(Settings.ACTION_DISPLAY_SETTINGS))) notice="기기 설정 → 디스플레이에서 글자 크기를 찾아 주세요." }
         PhoneButton(if(fontSeen) "글자 크기 선택 확인 ✓" else "현재 크기를 유지 / 편한 크기로 확인했어요") { fontSeen=true }
         Text("글자 크기 변경은 필수가 아니에요. 소리도 마친 뒤 편한 상태로 맞춰 주세요.",fontSize=18.sp, color = LocalContentColor.current)
         if(notice.isNotEmpty()) Text(notice,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite }, color = LocalContentColor.current)
@@ -101,11 +101,11 @@ internal fun ExternalAppPractice(lesson: PhoneLesson, onFinished: (String) -> Un
                     .putExtra(ContactsContract.Intents.Insert.NAME,"연습 친구").putExtra(ContactsContract.Intents.Insert.PHONE,PRACTICE_PHONE)
                 else -> Intent(Intent.ACTION_SENDTO,Uri.parse("smsto:$PRACTICE_PHONE")).putExtra("sms_body","안녕하세요")
             }
-            if(launch(context,intent)) openedFirst=true else notice="연결할 앱이 없어요. 가상 실습으로 연습할 수 있어요."
+            if(launchPractice(context,intent)) openedFirst=true else notice="연결할 앱이 없어요. 가상 실습으로 연습할 수 있어요."
         }
         Button(colors = learningButtonColors(), onClick={firstConfirmed=true},enabled=openedFirst,modifier=Modifier.fillMaxWidth().heightIn(min=60.dp)) { Text((if(firstConfirmed) "✓ " else "")+labels[1],fontSize=21.sp, color = LocalContentColor.current) }
         if(lesson==PhoneLesson.CONTACTS) PhoneButton("연락처 목록 열기") {
-            if(launch(context,Intent(Intent.ACTION_VIEW,ContactsContract.Contacts.CONTENT_URI))) openedSecond=true else notice="연락처 앱을 직접 열고 이름을 검색해 주세요."
+            if(launchPractice(context,Intent(Intent.ACTION_VIEW,ContactsContract.Contacts.CONTENT_URI))) openedSecond=true else notice="연락처 앱을 직접 열고 이름을 검색해 주세요."
         }
         Button(colors = learningButtonColors(), onClick={secondConfirmed=true},enabled=firstConfirmed && (lesson!=PhoneLesson.CONTACTS || openedSecond),modifier=Modifier.fillMaxWidth().heightIn(min=60.dp)) { Text((if(secondConfirmed) "✓ " else "")+labels[2],fontSize=21.sp, color = LocalContentColor.current) }
         if(notice.isNotEmpty()) Text(notice,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite }, color = LocalContentColor.current)

@@ -206,6 +206,126 @@
       "related_action_ids": [
         "open_guide_home"
       ]
+    },
+    {
+      "id": "app:settings_font",
+      "title": "글자 크기 안내",
+      "summary": "갤럭시 한국어 설정에서 글자 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "content": "갤럭시 한국어 설정에서 글자 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "keywords": [
+        "글자 크기",
+        "글씨가 작아"
+      ],
+      "aliases": [
+        "글씨가 작아"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      },
+      "related_action_ids": [
+        "guide_font"
+      ]
+    },
+    {
+      "id": "app:settings_size",
+      "title": "화면 표시 크기 안내",
+      "summary": "갤럭시 한국어 설정에서 화면 표시 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "content": "갤럭시 한국어 설정에서 화면 표시 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "keywords": [
+        "화면 표시 크기",
+        "아이콘이 작아"
+      ],
+      "aliases": [
+        "아이콘이 작아"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      },
+      "related_action_ids": [
+        "guide_size"
+      ]
+    },
+    {
+      "id": "app:settings_brightness",
+      "title": "밝기 안내",
+      "summary": "갤럭시 한국어 설정에서 밝기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "content": "갤럭시 한국어 설정에서 밝기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "keywords": [
+        "화면 밝기",
+        "화면이 어두워"
+      ],
+      "aliases": [
+        "화면이 어두워"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      },
+      "related_action_ids": [
+        "guide_brightness"
+      ]
+    },
+    {
+      "id": "app:settings_sound",
+      "title": "소리와 벨소리 안내",
+      "summary": "갤럭시 한국어 설정에서 소리와 벨소리 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "content": "갤럭시 한국어 설정에서 소리와 벨소리 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "keywords": [
+        "벨소리 음량",
+        "전화 소리가 안 나"
+      ],
+      "aliases": [
+        "전화 소리가 안 나"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      },
+      "related_action_ids": [
+        "guide_sound"
+      ]
+    },
+    {
+      "id": "app:settings_timeout",
+      "title": "화면 자동 꺼짐 시간 안내",
+      "summary": "갤럭시 한국어 설정에서 화면 자동 꺼짐 시간 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "content": "갤럭시 한국어 설정에서 화면 자동 꺼짐 시간 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "keywords": [
+        "화면 자동 꺼짐 시간",
+        "화면이 자꾸 꺼져"
+      ],
+      "aliases": [
+        "화면이 자꾸 꺼져"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      },
+      "related_action_ids": [
+        "guide_timeout"
+      ]
     }
   ]
 }

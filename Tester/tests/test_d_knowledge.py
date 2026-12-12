@@ -29,7 +29,7 @@ class DKnowledgeTests(unittest.TestCase):
     def test_json_resources_load_as_complete_snapshot(self):
         """D-QA-06: 지식 스냅샷과 별도 Feature Index 파일이 통합 경로에 존재한다."""
         self.assertGreater(len(self.store.documents()), 0)
-        self.assertEqual(len(self.store.actions()), 4)
+        self.assertEqual(len(self.store.actions()), 9)
         for name in ('app_info.json', 'learning_courses.json',
                      'assistant_guides.json', 'action_catalog.json', 'feature_index.json'):
             self.assertTrue((self.knowledge_dir / name).is_file())

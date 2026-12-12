@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "notes": "Android 확인된 학습 목록·생활 가이드 화면만 활성화. 서비스 시작·접수·결제는 실행하지 않음.",
+  "notes": "등록된 화면 안내만 제공하며 설정 변경은 사용자가 직접 합니다.",
   "actions": [
     {
       "id": "open_learning_home",
@@ -72,6 +72,96 @@
         "path": "android/app/src/main/java/com/silverlingo/app/ui/screens/MainDashboardScreen.kt",
         "kind": "code",
         "commit": "0025219bc56c20a9a59d98e5cc2cfc81d348df18"
+      }
+    },
+    {
+      "id": "guide_font",
+      "kind": "navigate",
+      "target": "settings.font",
+      "label": "글자 크기 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      }
+    },
+    {
+      "id": "guide_size",
+      "kind": "navigate",
+      "target": "settings.size",
+      "label": "화면 표시 크기 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      }
+    },
+    {
+      "id": "guide_brightness",
+      "kind": "navigate",
+      "target": "settings.brightness",
+      "label": "밝기 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      }
+    },
+    {
+      "id": "guide_sound",
+      "kind": "navigate",
+      "target": "settings.sound",
+      "label": "소리와 벨소리 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      }
+    },
+    {
+      "id": "guide_timeout",
+      "kind": "navigate",
+      "target": "settings.timeout",
+      "label": "화면 자동 꺼짐 시간 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
       }
     }
   ]

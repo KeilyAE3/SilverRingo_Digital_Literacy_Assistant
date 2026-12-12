@@ -51,7 +51,7 @@ class FeatureIndexTests(unittest.TestCase):
             ActionRegistry(ROOT / 'SilverRingo_Chat-bot' / 'knowledge' / 'action_catalog.json'),
         )
 
-        self.assertEqual({'open_kiosk_course', 'open_guide_home'},
+        self.assertEqual({'guide_size', 'guide_font', 'guide_sound', 'guide_timeout', 'open_guide_home', 'guide_brightness', 'open_kiosk_course'},
                          {item.action_id for item in features})
 
     def test_duplicate_actions_and_malformed_records_are_rejected(self):

@@ -131,10 +131,114 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
             pkg.contains("permissioncontroller") || pkg.contains("inputmethod")
     }
 
+    private var goal: SettingsGuide? = null
+    private var enteredSettings = false
+    private var scrollHint: android.widget.TextView? = null
+    private var finalStep = false
+
+    private fun hideScrollHint() {
+        scrollHint?.let { runCatching { windowManager.removeView(it) } }
+        scrollHint = null
+    }
+
+    private fun showScrollHint() {
+        if (scrollHint != null) return
+        val message = "항목이 보이지 않아요. 손가락을 위로 밀어 아래쪽을 살펴보세요."
+        val hint = android.widget.TextView(this).apply {
+            text = "↓  아래쪽을 살펴보세요\n손가락을 위로 밀어 주세요"
+            textSize = 19f
+            gravity = Gravity.CENTER
+            setTextColor(android.graphics.Color.WHITE)
+            val pad = (resources.displayMetrics.density * 14).toInt()
+            setPadding(pad, pad, pad, pad)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xF0203454.toInt())
+                cornerRadius = pad.toFloat()
+            }
+        }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            y = (resources.displayMetrics.density * 48).toInt()
+        }
+        runCatching { windowManager.addView(hint, params) }.onSuccess { scrollHint = hint }
+        speak(message)
+    }
+
+    private val delayedHint = Runnable {
+        if (goal != null && trackedNode == null && rootInActiveWindow?.packageName?.toString() == "com.android.settings") {
+            showScrollHint()
+        }
+    }
+
+    private val settingsExpiry = Runnable { if (goal != null) finishSettings() }
+
+    internal fun beginSettings(next: SettingsGuide) {
+        endTour()
+        finishSettings()
+        goal = next
+        handler.postDelayed(settingsExpiry, 300_000)
+        handler.postDelayed(scrollSettled, 600)
+    }
+
+    internal fun finishSettings() {
+        handler.removeCallbacks(settingsExpiry)
+        goal = null
+        finalStep = false
+        enteredSettings = false
+        handler.removeCallbacks(delayedHint)
+        hideScrollHint()
+        trackedNode = null
+        lastTargetRect = null
+        removeSpotlightOverlay()
+    }
+
+    private fun refreshSettings(root: AccessibilityNodeInfo, current: SettingsGuide) {
+        val audio = getSystemService(android.media.AudioManager::class.java)
+        val target = current.step(root, audio.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL)
+        if (current == SettingsGuide.TIME && finalStep && target != null && !target.final) {
+            finishSettings()
+            notice("시간 선택 목록이 닫혀 안내를 마쳤어요.")
+            return
+        }
+        val rect = Rect()
+        target?.node?.getBoundsInScreen(rect)
+        if (target == null || rect.width() <= 10 || rect.height() <= 10) {
+            trackedNode = null
+            lastTargetRect = null
+            removeSpotlightOverlay()
+            handler.removeCallbacks(delayedHint)
+            handler.postDelayed(delayedHint, 650)
+            return
+        }
+        handler.removeCallbacks(delayedHint)
+        hideScrollHint()
+        trackedNode = target.node
+        finalStep = target.final
+        if (shownLabel != target.message) speak(target.message)
+        if (!rect.isNear(lastTargetRect) || shownLabel != target.message || ringView == null) {
+            lastTargetRect = rect
+            showSpotlightOverlay(rect, target.message)
+        }
+    }
+
     private fun refreshGuidance(isWindowChange: Boolean = false, isOwnEvent: Boolean = false) {
         // 똑닥 화면(및 똑닥이 띄운 시스템 권한 허용 창) 위에서만 동작. 실버링고 등 다른 앱이 맨 앞이면 정리
         val rootNode = rootInActiveWindow ?: return
         val activePkg = rootNode.packageName?.toString() ?: ""
+        goal?.let { current ->
+            if (activePkg == "com.android.settings") {
+                enteredSettings = true
+                if (!isOwnEvent) refreshSettings(rootNode, current)
+            } else if (enteredSettings || (!isOwnEvent && !isTransitPackage(activePkg))) {
+                finishSettings()
+            }
+            return
+        }
         if (activePkg == DDOCDOC_PACKAGE) {
             hasEnteredDdocdoc = true
         } else if (isWindowChange && hasEnteredDdocdoc && !isTransitPackage(activePkg) && !FloatingCompanionService.isUniversal) {
@@ -208,6 +312,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
 
     /** 범용 모드: 플로팅 로봇을 누르면 지금 화면의 공통 아이콘(전화 앱은 전화 전용 설명)을 하나씩 짚어 설명 */
     fun startUniversalTour() {
+        if (goal != null) finishSettings()
         endTour()
         val activePkg = rootInActiveWindow?.packageName?.toString() ?: ""
         // 전화가 오면 잠금 화면 위에 받기 화면이 뜨므로 그때는 예외로 설명
@@ -427,7 +532,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         nodeText: String
     ) {
         // 범용 모드는 알림창 위에도 보여야 하므로 접근성 전용 창 사용 (다른 앱 위에 그리기 권한 불필요)
-        val inTour = tourItems != null
+        val inTour = tourItems != null || goal != null
         val overlayType = if (inTour) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         if (!inTour && !Settings.canDrawOverlays(this)) {
             return
@@ -525,6 +630,15 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
                             windowManager.updateViewLayout(this@apply, newTooltipParams)
                         } catch (_: Exception) {}
                     },
+                    settingsTitle = goal?.title,
+                    onSettingsExit = if (!finalStep) null else ({
+                        handler.post {
+                            finishSettings()
+                            notice("안내를 마쳤어요.")
+                            startActivity(Intent(this@SilverAccessibilityService, com.silverlingo.app.MainActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                        }
+                    }),
                     tourProgress = tourItems?.let { "${tourIndex + 1} / ${it.size}" },
                     // 버튼을 누른 그 창을 지우게 되므로 터치 처리가 끝난 뒤 실행
                     onNext = { handler.post(::nextTourItem) },
@@ -589,6 +703,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
     private fun followTargetOnScroll() {
         handler.removeCallbacks(scrollSettled)
         handler.postDelayed(scrollSettled, 300)
+        if (scrollHint != null) hideScrollHint()
         val node = trackedNode ?: return
         val label = shownLabel ?: return
         val rect = Rect()
@@ -622,10 +737,11 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
     }
 
     override fun onInterrupt() {
-        removeSpotlightOverlay()
+        finishSettings()
     }
 
     override fun onDestroy() {
+        hideScrollHint()
         super.onDestroy()
         instance = null
         handler.removeCallbacksAndMessages(null)
@@ -666,6 +782,8 @@ fun SmartTooltipBubble(
     nodeText: String,
     onDodgeToggle: () -> Unit,
     // 범용 모드 설명 중일 때만: "2 / 5" 순서 표시와 [다음]·[그만 보기] 버튼
+    settingsTitle: String? = null,
+    onSettingsExit: (() -> Unit)? = null,
     tourProgress: String? = null,
     onNext: () -> Unit = {},
     onClose: () -> Unit = {}
@@ -688,7 +806,7 @@ fun SmartTooltipBubble(
                     Text(text = if (tourProgress != null) "🔎" else "👉", fontSize = 16.sp)
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (tourProgress != null) "이 버튼은요 ($tourProgress)" else "여기를 누르세요!",
+                        text = settingsTitle ?: if (tourProgress != null) "이 버튼은요 ($tourProgress)" else "여기를 누르세요!",
                         color = AmberAccent,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 15.sp
@@ -723,7 +841,9 @@ fun SmartTooltipBubble(
                 maxLines = 4
             )
             Spacer(modifier = Modifier.height(4.dp))
-            if (tourProgress == null) {
+            if (settingsTitle != null && onSettingsExit != null) {
+                TourButton("안내 종료", AmberAccent, NavyPrimary, onSettingsExit, Modifier.fillMaxWidth())
+            } else if (tourProgress == null) {
                 Text(
                     text = "👇 노란색으로 반짝이는 버튼을 직접 눌러주세요",
                     color = AmberAccent,
