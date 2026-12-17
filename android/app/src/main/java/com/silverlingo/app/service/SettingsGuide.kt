@@ -7,6 +7,8 @@ internal enum class SettingsGuide(val key: String, val title: String, vararg val
     SIZE("size", "화면 표시 크기", "화면 크게/작게", "화면 확대", "화면 표시 크기", "디스플레이 크기"),
     BRIGHT("brightness", "밝기", "밝기"),
     SOUND("sound", "소리와 벨소리", "음량", "볼륨"),
+    WIFI("wifi", "와이파이 연결", "Wi-Fi", "와이파이"),
+    BLUETOOTH("bluetooth", "블루투스 연결", "블루투스", "Bluetooth"),
     TIME("timeout", "화면 자동 꺼짐 시간", "화면 자동 꺼짐 시간", "화면 자동 꺼짐", "화면 시간 제한");
 
     fun matches(label: String) = menus.any { it.replace(" ", "") == label.replace(" ", "") }
@@ -21,6 +23,7 @@ internal enum class SettingsGuide(val key: String, val title: String, vararg val
             for (i in 0 until n.childCount) n.getChild(i)?.let { collect(it, depth + 1) }
         }
         collect(root, 0)
+        if (this == WIFI || this == BLUETOOTH) return ConnectionTaskGuide.step(this, nodes)
         if (nodes.any { it.isPassword }) return null
         fun AccessibilityNodeInfo.label() = (text ?: contentDescription)?.toString()?.trim().orEmpty()
         fun row(n: AccessibilityNodeInfo): AccessibilityNodeInfo? {

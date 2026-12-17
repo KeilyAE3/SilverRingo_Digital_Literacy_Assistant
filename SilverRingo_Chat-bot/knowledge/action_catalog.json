@@ -163,6 +163,42 @@
         "kind": "code",
         "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
       }
+    },
+    {
+      "id": "guide_wifi",
+      "kind": "navigate",
+      "target": "settings.wifi",
+      "label": "와이파이 연결 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SettingsGuide.kt",
+        "kind": "code",
+        "commit": "7ee444a0b74fa1559c5d1a90af91530b466017ec"
+      }
+    },
+    {
+      "id": "guide_bluetooth",
+      "kind": "navigate",
+      "target": "settings.bluetooth",
+      "label": "블루투스 연결 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SettingsGuide.kt",
+        "kind": "code",
+        "commit": "7ee444a0b74fa1559c5d1a90af91530b466017ec"
+      }
     }
   ]
 }

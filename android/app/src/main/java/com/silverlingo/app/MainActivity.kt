@@ -18,6 +18,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import com.silverlingo.app.chat.ChatActions
 import com.silverringo.app.HomeScreen
+import com.silverringo.app.MainTabs
+import com.silverringo.app.examples
 import com.silverlingo.app.chat.ChatScreen
 import kr.silverringo.learning.LearningEntry
 import com.silverlingo.app.service.FloatingCompanionService
@@ -61,11 +63,12 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
     var destination by rememberSaveable { mutableStateOf("home") }
     var chatQuestion by rememberSaveable { mutableStateOf("") }
     var returnToChat by rememberSaveable { mutableStateOf(false) }
+    val questions = rememberSaveable { examples.indices.shuffled().take(3) }
     val chatState = rememberSaveableStateHolder()
     val context = androidx.compose.ui.platform.LocalContext.current
     SideEffect {
         (context as? android.app.Activity)?.window?.let { window ->
-            window.statusBarColor = (if (destination == "home") com.silverlingo.app.ui.theme.NavyPrimary
+            window.statusBarColor = (if (destination == "home") com.silverringo.app.Navy
                 else com.silverlingo.app.ui.theme.BackgroundLight).toArgb()
             WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = destination != "home"
         }
@@ -81,6 +84,12 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
         returnToChat = false
     }
     BackHandler(enabled = destination == "guide", onBack = exitFeature)
+    val tabs: @Composable () -> Unit = {
+        MainTabs(destination, {
+            context.stopService(Intent(context, FloatingCompanionService::class.java))
+            destination = "learning"
+        }, home, { destination = "guide" })
+    }
     when (destination) {
         "chat" -> chatState.SaveableStateProvider("chat") {
             ChatScreen(onExit = home, initialMessage = chatQuestion, serverUrl = chatServerUrl, onAction = { action ->
@@ -95,7 +104,12 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
                             android.widget.Toast.makeText(context, "접근성에서 실버링고를 켠 뒤 돌아와 안내를 다시 눌러 주세요.", android.widget.Toast.LENGTH_LONG).show()
                             kr.silverringo.learning.phone.launchPractice(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                         } else {
-                            val screen = if (goal == SettingsGuide.SOUND) Settings.ACTION_SOUND_SETTINGS else Settings.ACTION_DISPLAY_SETTINGS
+                            val screen = when (goal) {
+                                SettingsGuide.WIFI -> Settings.ACTION_WIFI_SETTINGS
+                                SettingsGuide.BLUETOOTH -> Settings.ACTION_BLUETOOTH_SETTINGS
+                                SettingsGuide.SOUND -> Settings.ACTION_SOUND_SETTINGS
+                                else -> Settings.ACTION_DISPLAY_SETTINGS
+                            }
                             service.beginSettings(goal)
                             if (!kr.silverringo.learning.phone.launchPractice(context, Intent(screen))) {
                                 service.finishSettings()
@@ -107,18 +121,20 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
             })
         }
         "learning" -> Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-            LearningEntry(onExit = exitFeature, initialTopic = if (returnToChat) "kiosk" else "", onResult = { result ->
+            LearningEntry(onExit = exitFeature, bottomBar = tabs, initialTopic = if (returnToChat) "kiosk" else "", onResult = { result ->
                 context.getSharedPreferences("sr_learning", android.content.Context.MODE_PRIVATE)
                     .edit().putString("latest_result", result).apply()
             })
         }
         "guide" -> Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-            TextButton(onClick = exitFeature, modifier = Modifier.fillMaxWidth()) {
-                Text(if (returnToChat) "채팅으로 돌아가기" else "홈으로 돌아가기")
+            if (returnToChat) TextButton(onClick = exitFeature, modifier = Modifier.fillMaxWidth()) {
+                Text("채팅으로 돌아가기")
             }
-            MainDashboardScreen()
+            Column(Modifier.weight(1f)) { MainDashboardScreen() }
+            if (!returnToChat) tabs()
         }
         else -> HomeScreen(
+            questions = questions,
             onLearnClick = { destination = "learning" },
             onGuideClick = { destination = "guide" },
             onChatClick = { question ->

@@ -212,7 +212,9 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
             lastTargetRect = null
             removeSpotlightOverlay()
             handler.removeCallbacks(delayedHint)
-            handler.postDelayed(delayedHint, 650)
+            if (current == SettingsGuide.WIFI || current == SettingsGuide.BLUETOOTH) {
+                hideScrollHint()
+            } else handler.postDelayed(delayedHint, 650)
             return
         }
         handler.removeCallbacks(delayedHint)

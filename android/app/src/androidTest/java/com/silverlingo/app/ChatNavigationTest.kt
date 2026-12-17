@@ -64,13 +64,26 @@ class ChatNavigationTest {
             try {
                 val restoration = StateRestorationTester(compose)
                 restoration.setContent { SilverLingoTheme { SilverRingoApp(chatServerUrl = "http://127.0.0.1:${server.localPort}") } }
-                compose.onNodeWithText("AI 도우미와 대화하기").performScrollTo().performClick()
+                val example = if (sourceFree) {
+                    val visible = com.silverringo.app.examples.map { it.first }.filter {
+                        compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()
+                    }
+                    assertEquals(3, visible.size)
+                    visible.first().also { compose.onNodeWithText(it).performScrollTo().performClick() }
+                } else {
+                    compose.onNodeWithText("AI 도우미와 대화하기").performScrollTo().performClick()
+                    null
+                }
                 fun ask(question: String, answer: String) {
                     compose.onNodeWithText("질문 입력").performTextInput(question)
                     compose.onNodeWithText("보내기").performClick()
                     compose.waitUntil(10_000) { compose.onAllNodesWithText(answer).fetchSemanticsNodes().isNotEmpty() }
                 }
-                ask("키오스크 결제", "학습 답변")
+                if (example == null) ask("키오스크 결제", "학습 답변")
+                else {
+                    compose.waitUntil(10_000) { compose.onAllNodesWithText("학습 답변").fetchSemanticsNodes().isNotEmpty() }
+                    assertEquals(example, requests.single().getString("message"))
+                }
                 compose.onNodeWithText("키오스크 배우기 열기").performScrollTo().performClick()
                 compose.onNodeWithText("키오스크 배우기").assertIsDisplayed()
                 Espresso.pressBack()

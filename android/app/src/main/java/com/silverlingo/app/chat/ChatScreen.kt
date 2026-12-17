@@ -59,6 +59,22 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
     BackHandler(onBack = onExit)
     BackHandler(enabled = voice.listening) { voice.cancel() }
 
+    var shortcut by rememberSaveable { mutableStateOf<SearchRequest?>(null) }
+    shortcut?.let { request ->
+        SearchDialog(request, onDismiss = { shortcut = null }, onDone = {
+            shortcut = null
+            input = ""
+        })
+    }
+
+    var contact by rememberSaveable { mutableStateOf<ContactRequest?>(null) }
+    contact?.let { request ->
+        ContactDialog(request, onDismiss = { contact = null }, onOpened = {
+            input = ""
+            contact = null
+        })
+    }
+
     fun send() {
         if (sending) return
         if (voice.listening) {
@@ -70,6 +86,18 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
         val question = input.trim()
         if (question.isBlank() || question.length > 1000) {
             error = "질문은 1~1,000자로 적어 주세요."
+            return
+        }
+        contactRequest(question)?.let {
+            voice.stopReading()
+            error = null
+            contact = it
+            return
+        }
+        searchRequest(question)?.let {
+            voice.stopReading()
+            error = null
+            shortcut = it
             return
         }
         val history = messages.map { message ->

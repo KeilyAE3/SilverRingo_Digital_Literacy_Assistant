@@ -13,7 +13,7 @@ class SmartphoneLearningTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     private fun openWeekOne() {
-        compose.onAllNodesWithText("IT 기능 배우기")[0].performClick()
+        compose.onNodeWithText("배우기").performClick()
         compose.onNodeWithText("스마트폰 교육").performClick()
         compose.onNodeWithText("1주차 · 스마트폰 기본 기능 익히기").performScrollTo().performClick()
     }
@@ -55,7 +55,7 @@ class SmartphoneLearningTest {
         compose.onNodeWithText("완료 · 다시 연습하기").assertExists()
     }
     @Test fun futureWeeksAreVisibleButPracticeIsUnavailable() {
-        compose.onAllNodesWithText("IT 기능 배우기")[0].performClick()
+        compose.onNodeWithText("배우기").performClick()
         compose.onNodeWithText("스마트폰 교육").performClick()
         compose.onNodeWithText("2주차 · 카카오톡 기본 사용법").performScrollTo().performClick()
         compose.onNodeWithText("채팅방 열고 닫기").assertExists()

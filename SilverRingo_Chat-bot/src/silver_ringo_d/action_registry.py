@@ -44,6 +44,8 @@ INTEGRATED_ROUTES = {'open_kiosk_course': 'learning.kiosk', 'open_guide_home': '
     'guide_size': 'settings.size',
     'guide_brightness': 'settings.brightness',
     'guide_sound': 'settings.sound',
+    'guide_wifi': 'settings.wifi',
+    'guide_bluetooth': 'settings.bluetooth',
     'guide_timeout': 'settings.timeout',
 }
 

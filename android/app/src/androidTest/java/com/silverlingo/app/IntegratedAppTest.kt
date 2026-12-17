@@ -15,10 +15,10 @@ class IntegratedAppTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     @Test fun guideAndLearningReturnHome() {
-        compose.onAllNodesWithText("생활 가이드")[0].performClick()
+        compose.onNodeWithText("가이드").performClick()
         compose.onNodeWithText("병원 안심 당일 접수").assertExists()
-        compose.onNodeWithText("홈으로 돌아가기").performClick()
-        compose.onAllNodesWithText("IT 기능 배우기")[0].performClick()
+        compose.onNodeWithText("홈").performClick()
+        compose.onNodeWithText("배우기").performClick()
         compose.onNodeWithText("키오스크 배우기").assertIsDisplayed()
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("어떤 것을\n도와드릴까요?").assertIsDisplayed()
@@ -27,7 +27,7 @@ class IntegratedAppTest {
     @Test fun actualWebViewCompletionSurvivesRecreation() {
         val prefs = compose.activity.getSharedPreferences("sr_learning", Context.MODE_PRIVATE)
         val previous = prefs.getString("latest_result", null)
-        compose.onAllNodesWithText("IT 기능 배우기")[0].performClick()
+        compose.onNodeWithText("배우기").performClick()
         compose.onNodeWithText("키오스크 배우기").performClick()
         compose.onNodeWithText("매장식사·포장주문 선택", substring = true).performClick()
         val ready = AtomicBoolean(false)

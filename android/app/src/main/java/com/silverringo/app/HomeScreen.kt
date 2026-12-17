@@ -22,11 +22,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.silverringo.app.ui.theme.SilverRingoTheme
 import kotlinx.coroutines.launch
-import com.silverlingo.app.ui.RingoMascot
-import com.silverlingo.app.ui.theme.NavyPrimary
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import com.silverlingo.app.R
+
 import com.silverlingo.app.ui.theme.AmberAccent
 
-private val Navy = NavyPrimary
+internal val Navy = Color(0xFF061641)
+internal val examples = listOf(
+    "글씨가 너무 작아요" to "가", "전화 소리가 안 나요" to "🔊",
+    "키오스크를 배우고 싶어요" to "🛍️", "화면이 너무 어두워요" to "☀️",
+    "병원 접수를 도와주세요" to "🏥",
+    "화면이 자꾸 꺼져요" to "⏱️", "아이콘이 너무 작아요" to "🔍"
+)
 private val Yellow = AmberAccent
 
 /** 호스트 화면에서 두 콜백에 각 시스템의 진입 동작을 연결합니다. */
@@ -36,6 +48,7 @@ fun HomeScreen(
     onLearnClick: () -> Unit,
     onGuideClick: () -> Unit,
     modifier: Modifier = Modifier,
+    questions: List<Int> = examples.indices.take(3),
     onChatClick: (String) -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -62,85 +75,125 @@ fun HomeScreen(
             }
         }
     ) {
+
         Scaffold(
             modifier = modifier,
+            containerColor = Navy,
+            bottomBar = { MainTabs("home", onLearnClick, {}, onGuideClick) },
             topBar = {
-                TopAppBar(
-                    title = { Text("Silver Ringo", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Yellow) },
+                CenterAlignedTopAppBar(
+                    title = { Text("Silver Ringo", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Color.White) },
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            LineIcon("menu", "전체 메뉴", Color.White)
+                            Canvas(Modifier.size(26.dp).semantics { contentDescription = "전체 메뉴" }) {
+                                for (y in listOf(.2f, .5f, .8f))
+                                    drawLine(Color.White, Offset(0f, size.height*y), Offset(size.width, size.height*y), 3.dp.toPx(), StrokeCap.Round)
+                            }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Navy)
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Navy)
                 )
             }
         ) { padding ->
-            Column(
-                Modifier.fillMaxSize().padding(padding)
-                    .verticalScroll(rememberScrollState()).widthIn(max = 640.dp)
-                    .padding(horizontal = 20.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White, contentColor = Navy), shape = RoundedCornerShape(24.dp)) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Column(Modifier.weight(1f)) {
-                                Text("당신 곁의 디지털 도우미", color = MaterialTheme.colorScheme.secondary, fontSize = 18.sp)
-                                Spacer(Modifier.height(8.dp))
-                                Text("어떤 것을\n도와드릴까요?", color = Navy, fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
-                            }
-                            RingoMascot(Modifier.size(80.dp))
+            Column(Modifier.fillMaxSize().padding(padding).background(Color.White).verticalScroll(rememberScrollState())) {
+                Box(Modifier.fillMaxWidth()) {
+                    Canvas(Modifier.matchParentSize()) {
+                        val w = size.width
+                        val h = size.height
+                        drawRect(Brush.verticalGradient(listOf(Navy, Color(0xFF0B3984), Navy)))
+                        for (i in 1..26) {
+                            val x = w * ((i*37)%100)/100
+                            val y = h * ((i*13)%64)/100
+                            if (x < .56f*w && y > .12f*h && y < .48f*h) continue
+                            drawCircle(if(i%3==0) Yellow else Color.White, (if(i%4==0) 2.dp else 1.dp).toPx(), Offset(x,y))
                         }
-                        Button(onClick = { onChatClick("") }, colors = com.silverlingo.app.ui.theme.silverButtonColors(), modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
-                            Text("AI 도우미와 대화하기", color = LocalContentColor.current, fontSize = 20.sp)
+                        drawPath(Path().apply {
+                            moveTo(0f,h*.62f)
+                            cubicTo(w*.25f,h*.38f,w*.32f,h*.9f,w*.69f,h*.55f)
+                            lineTo(w,h*.63f); lineTo(w,h); lineTo(0f,h); close()
+                        }, Brush.verticalGradient(listOf(Color(0xFF236AC5), Navy), h*.48f,h*.84f))
+                    }
+                    Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("무엇을\n도와드릴까요?", Modifier.weight(1.15f), color = Color.White,
+                                fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+                            Image(painterResource(R.drawable.home_ringo), "링고 도우미 마스코트",
+                                Modifier.weight(1f).aspectRatio(1f))
+                        }
+                        Button(onClick = { onChatClick("") }, modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Yellow, contentColor = Navy),
+                            contentPadding = PaddingValues(10.dp)) {
+                            Canvas(Modifier.size(30.dp)) {
+                                drawOval(Navy, size = size.copy(height = size.height*.85f))
+                                drawPath(Path().apply { moveTo(4.dp.toPx(),size.height); lineTo(size.width*.23f,size.height*.56f); lineTo(size.width*.55f,size.height*.7f); close() },Navy)
+                                for (x in listOf(.28f,.5f,.72f)) drawCircle(Yellow,2.dp.toPx(),Offset(size.width*x,size.height*.42f))
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Text("AI 도우미와 대화하기", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         }
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("디지털 생활, 함께 해요", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Text("원하는 기능을 선택해 주세요.", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(Modifier.fillMaxWidth().background(Navy).background(Color.White, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp))
+                    .padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("이런 것도 물어보세요", Modifier.padding(vertical = 6.dp), color = Navy, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    questions.forEachIndexed { index, id ->
+                        val (question, icon) = examples[id]
+                        Surface(onClick = { onChatClick(question) }, color = Color.White, contentColor = Navy,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD4DBE7)), shape = RoundedCornerShape(18.dp)) {
+                            Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                val tint = listOf(Color(0xFFC8ECFF), Color(0xFFFFDFE7), Color(0xFFC9F7E7))[index]
+                                Box(Modifier.size(48.dp).background(tint, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                                    Text(icon, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                                }
+                                Text(question, Modifier.weight(1f), fontSize = 19.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold)
+                                Text("〉", fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
                 }
-                FeatureCard("IT 기능 배우기", "스마트폰·디지털 기기\n사용법을 배워요.", "learn", Color(0xFFEAF5FB), onLearnClick)
-                FeatureCard("생활 가이드", "하고 싶은 디지털 작업을\n한 단계씩 안내받아요.", "guide", Color(0xFFFFF6CF), onGuideClick)
             }
         }
     }
 }
 
 @Composable
-private fun FeatureCard(title: String, description: String, icon: String, tint: Color, onClick: () -> Unit) {
-    Card(onClick = onClick, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
-        Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Surface(shape = RoundedCornerShape(18.dp), color = tint) {
-                Box(Modifier.size(60.dp), contentAlignment = Alignment.Center) { LineIcon(icon, null, Navy) }
+internal fun MainTabs(active: String, learn: () -> Unit, home: () -> Unit, guide: () -> Unit) {
+    Column(Modifier.background(Color.White).navigationBarsPadding()) {
+        HorizontalDivider()
+        Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+            listOf(Triple("learning","배우기",learn), Triple("home","홈",home), Triple("guide","가이드",guide)).forEach { (key,label,click) ->
+                val selected = key == active
+                Box(Modifier.weight(1f).selectable(selected, role = Role.Tab, onClick = click), contentAlignment = Alignment.Center) {
+                    Column(Modifier.background(if (selected) Yellow else Color.Transparent, RoundedCornerShape(32.dp))
+                        .padding(horizontal = 18.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Canvas(Modifier.size(30.dp)) {
+                            val w = size.width
+                            val stroke = Stroke(2.4.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round)
+                            when(key) {
+                                "home" -> drawPath(Path().apply {
+                                    moveTo(.04f*w,.45f*w); lineTo(.5f*w,.04f*w); lineTo(.96f*w,.45f*w)
+                                    lineTo(.85f*w,.45f*w); lineTo(.85f*w,.94f*w); lineTo(.6f*w,.94f*w)
+                                    lineTo(.6f*w,.63f*w); lineTo(.4f*w,.63f*w); lineTo(.4f*w,.94f*w)
+                                    lineTo(.15f*w,.94f*w); lineTo(.15f*w,.45f*w); close()
+                                }, Navy)
+                                "learning" -> for (side in listOf(-1,1)) drawPath(Path().apply {
+                                    val edge = w*(.5f+.44f*side)
+                                    moveTo(.5f*w,.22f*w); quadraticBezierTo(w*(.5f+.2f*side),.04f*w,edge,.15f*w)
+                                    lineTo(edge,.83f*w); quadraticBezierTo(w*(.5f+.2f*side),.73f*w,.5f*w,.92f*w); close()
+                                },Navy,style=stroke)
+                                else -> {
+                                    drawCircle(Navy,w*.44f,style=stroke)
+                                    drawPath(Path().apply {
+                                        moveTo(.74f*w,.26f*w); lineTo(.58f*w,.58f*w); lineTo(.26f*w,.74f*w); lineTo(.42f*w,.42f*w); close()
+                                    },Navy)
+                                }
+                            }
+                        }
+                        Text(label, color = Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    }
+                }
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(title, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text(description, fontSize = 17.sp, lineHeight = 25.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            LineIcon("next", null, MaterialTheme.colorScheme.secondary)
         }
     }
 }
-
-@Composable
-private fun LineIcon(kind: String, description: String?, color: Color = Navy) {
-    Canvas(Modifier.size(26.dp).semantics { if (description != null) contentDescription = description }) {
-        val s = size.width
-        fun line(x: Float, y: Float, x2: Float, y2: Float) = drawLine(color, Offset(s*x, s*y), Offset(s*x2, s*y2), s*.075f, StrokeCap.Round)
-        when (kind) {
-            "menu" -> { line(.15f,.25f,.85f,.25f); line(.15f,.5f,.85f,.5f); line(.15f,.75f,.85f,.75f) }
-            "learn" -> {
-                drawRoundRect(color, Offset(s*.25f,s*.06f), androidx.compose.ui.geometry.Size(s*.5f,s*.88f), androidx.compose.ui.geometry.CornerRadius(s*.07f), style = Stroke(s*.07f))
-                line(.44f,.8f,.56f,.8f)
-            }
-            "guide" -> { line(.25f,.15f,.25f,.9f); line(.25f,.2f,.8f,.2f); line(.8f,.2f,.65f,.4f); line(.65f,.4f,.25f,.4f); line(.25f,.6f,.8f,.6f); line(.8f,.6f,.65f,.8f); line(.65f,.8f,.25f,.8f) }
-            else -> { line(.38f,.22f,.66f,.5f); line(.66f,.5f,.38f,.78f) }
-        }
-    }
-}
-
-@Preview(showBackground = true, widthDp = 412, heightDp = 915)
-@Composable
-private fun HomePreview() { SilverRingoTheme { HomeScreen({}, {}) } }

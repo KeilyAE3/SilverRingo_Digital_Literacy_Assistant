@@ -46,7 +46,7 @@ class UiDesignTest {
         compose.setContent { SilverLingoTheme { SilverRingoApp(chatServerUrl = "") } }
         compose.onNodeWithContentDescription("링고 도우미 마스코트").assertExists()
         snapshot("home")
-        compose.onAllNodesWithText("IT 기능 배우기")[0].performScrollTo().performClick()
+        compose.onNodeWithText("배우기").performClick()
         compose.onNodeWithText("스마트폰 교육").assertIsDisplayed()
         snapshot("learning-hub")
         compose.onNodeWithText("스마트폰 교육").performClick()
@@ -57,14 +57,14 @@ class UiDesignTest {
         compose.onNodeWithText("다음 설명").performScrollTo().assertIsDisplayed()
         snapshot("phone-teaching")
         repeat(4) { Espresso.pressBack() }
-        compose.onAllNodesWithText("생활 가이드")[0].performScrollTo().performClick()
+        compose.onNodeWithText("가이드").performClick()
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("병원 안심 당일 접수"))
         compose.onNodeWithText("병원 안심 당일 접수").assertIsDisplayed()
         snapshot("guide")
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("모든 앱 도우미"))
         compose.onNodeWithText("모든 앱 도우미").assertIsDisplayed()
         snapshot("universal-guide-entry")
-        compose.onNodeWithText("홈으로 돌아가기").performClick()
+        compose.onNodeWithText("홈").performClick()
         compose.onNodeWithText("AI 도우미와 대화하기").performScrollTo().assertIsDisplayed()
     }
 

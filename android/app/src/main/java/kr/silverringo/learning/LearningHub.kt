@@ -18,12 +18,12 @@ import org.json.JSONObject
 
 /** Stable host interface. Routes are owned by C, root navigation remains unchanged. */
 @Composable
-fun LearningEntry(onExit: () -> Unit, onResult: (String) -> Unit = {}, initialTopic: String = "") {
-    LearningTheme { LearningHubContent(onExit, onResult, initialTopic) }
+fun LearningEntry(onExit: () -> Unit, onResult: (String) -> Unit = {}, initialTopic: String = "", bottomBar: @Composable () -> Unit = {}) {
+    LearningTheme { LearningHubContent(onExit, onResult, initialTopic, bottomBar) }
 }
 
 @Composable
-private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, initialTopic: String) {
+private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, initialTopic: String, bottomBar: @Composable () -> Unit) {
     var topic by rememberSaveable { mutableStateOf(if (initialTopic == "kiosk") "kiosk" else "") }
     var week by rememberSaveable { mutableIntStateOf(0) }
     var lessonId by rememberSaveable { mutableStateOf("") }
@@ -52,27 +52,30 @@ private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, i
         return
     }
     key(revision) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            item { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                RingoMascot(Modifier.size(48.dp))
-                Text("Silver Ringo · 배움터", modifier = Modifier.weight(1f), fontSize = 26.sp, color = LocalContentColor.current)
-            } }
-            item { Text(when { topic.isEmpty() -> "무엇을 배워 볼까요?"; week == 0 -> "스마트폰 교육"; else -> "${week}주차 · ${phoneWeeks[week - 1].title}" }, fontSize = 25.sp, color = LocalContentColor.current) }
-            item { Text("원하는 학습을 골라 천천히 연습해요. 시간제한은 없어요.", fontSize = 20.sp, color = LocalContentColor.current) }
-            if (topic.isEmpty()) {
-                item { HubButton("스마트폰 교육", "6개 주차 · 1주차 실습 4개", { topic = "phone" }) }
-                item { HubButton("키오스크 배우기", "기존 햄버거 주문 연습", { topic = "kiosk" }) }
-            } else if (week == 0) {
-                phoneWeeks.forEach { w -> item { HubButton("${w.number}주차 · ${w.title}", if(w.number == 1) "4개 실습 시작 가능" else "교육 내용 보기 · 실습 준비 중", { week = w.number }) } }
-                item { Text("피플에듀 스마트폰·SNS 교육의 6차시 구성을 참고했어요. 주차는 학습 분류이며 날짜 제한은 없어요.", fontSize = 16.sp, color = LocalContentColor.current) }
-            } else {
-                phoneWeeks[week - 1].lessons.forEachIndexed { i, title -> item {
-                    val lesson = if(week == 1) PhoneLesson.entries[i] else null
-                    val done = lesson != null && prefs.getBoolean("smartphone.week1.${lesson.id}.done", false)
-                    HubButton(title, if(done) "완료 · 다시 연습하기" else if(lesson != null) "설명 → 직접 조작 → 결과 확인" else "실습 준비 중", { if(lesson != null) lessonId = lesson.id }, lesson != null)
+        Column(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                item { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    RingoMascot(Modifier.size(48.dp))
+                    Text("Silver Ringo · 배움터", modifier = Modifier.weight(1f), fontSize = 26.sp, color = LocalContentColor.current)
                 } }
+                item { Text(when { topic.isEmpty() -> "무엇을 배워 볼까요?"; week == 0 -> "스마트폰 교육"; else -> "${week}주차 · ${phoneWeeks[week - 1].title}" }, fontSize = 25.sp, color = LocalContentColor.current) }
+                item { Text("원하는 학습을 골라 천천히 연습해요. 시간제한은 없어요.", fontSize = 20.sp, color = LocalContentColor.current) }
+                if (topic.isEmpty()) {
+                    item { HubButton("스마트폰 교육", "6개 주차 · 1주차 실습 4개", { topic = "phone" }) }
+                    item { HubButton("키오스크 배우기", "기존 햄버거 주문 연습", { topic = "kiosk" }) }
+                } else if (week == 0) {
+                    phoneWeeks.forEach { w -> item { HubButton("${w.number}주차 · ${w.title}", if(w.number == 1) "4개 실습 시작 가능" else "교육 내용 보기 · 실습 준비 중", { week = w.number }) } }
+                    item { Text("피플에듀 스마트폰·SNS 교육의 6차시 구성을 참고했어요. 주차는 학습 분류이며 날짜 제한은 없어요.", fontSize = 16.sp, color = LocalContentColor.current) }
+                } else {
+                    phoneWeeks[week - 1].lessons.forEachIndexed { i, title -> item {
+                        val lesson = if(week == 1) PhoneLesson.entries[i] else null
+                        val done = lesson != null && prefs.getBoolean("smartphone.week1.${lesson.id}.done", false)
+                        HubButton(title, if(done) "완료 · 다시 연습하기" else if(lesson != null) "설명 → 직접 조작 → 결과 확인" else "실습 준비 중", { if(lesson != null) lessonId = lesson.id }, lesson != null)
+                    } }
+                }
+                item { OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(if(topic.isEmpty()) "학습 나가기" else "이전 목록", fontSize = 20.sp, color = LocalContentColor.current) } }
             }
-            item { OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(if(topic.isEmpty()) "학습 나가기" else "이전 목록", fontSize = 20.sp, color = LocalContentColor.current) } }
+            if (topic.isEmpty()) bottomBar()
         }
     }
 }

@@ -34,7 +34,7 @@ internal class ChatVoice(private val context: Context) {
         if (!enabled) stopReading()
     }
 
-    private fun stopReading() {
+    fun stopReading() {
         pending = null
         engine?.stop()
     }

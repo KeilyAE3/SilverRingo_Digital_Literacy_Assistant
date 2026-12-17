@@ -56,6 +56,22 @@
       "recommend_when": "읽는 중 화면이 너무 빨리 꺼져 시간을 변경하고 싶음",
       "exclude_when": "전원 꺼짐, 잠금 해제",
       "action_id": "guide_timeout"
+    },
+    {
+      "id": "settings_wifi",
+      "name": "와이파이 연결 안내",
+      "description": "갤럭시 설정에서 와이파이 연결을 안내합니다. 와이파이를 켜고 사용 가능한 네트워크에서 아는 이름을 선택하세요. 암호가 필요하면 휴대폰 설정에서만 직접 입력하고 연결을 누르세요.",
+      "recommend_when": "휴대폰에서 와이파이 연결 또는 무선 인터넷 연결 방법을 원하는 경우",
+      "exclude_when": "공유기 고장, 비밀번호 조회, 아이콘 뜻, 연결 해제",
+      "action_id": "guide_wifi"
+    },
+    {
+      "id": "settings_bluetooth",
+      "name": "블루투스 연결 안내",
+      "description": "갤럭시 설정에서 블루투스 연결을 안내합니다. 블루투스를 켜세요. 새 기기는 연결 대기 상태로 두고 목록에서 내 기기를 선택하세요. 상대 기기를 확인하고 직접 연결을 승인하세요.",
+      "recommend_when": "휴대폰에서 블루투스 연결 또는 페어링 방법을 원하는 경우",
+      "exclude_when": "연결 해제, 기기 삭제, 아이콘 뜻, 소리 문제",
+      "action_id": "guide_bluetooth"
     }
   ]
 }
