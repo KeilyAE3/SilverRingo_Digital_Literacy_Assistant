@@ -141,12 +141,23 @@ object UniversalGuide {
         digits: MutableList<Pair<AccessibilityNodeInfo, Rect>>
     ) {
         if (node == null || !node.isVisibleToUser) return
-        if (node.isClickable) {
+        val pkg = node.packageName?.toString() ?: ""
+        val isSettings = pkg in SettingsIconGuide.PACKAGES
+        // 조절 막대(밝기·음량)는 누르는 버튼이 아니라서 isClickable이 아님
+        val isSlider = isSettings && (node.rangeInfo != null || node.className?.contains("SeekBar") == true)
+        if (node.isClickable || isSlider) {
             val rect = Rect().also { node.getBoundsInScreen(it) }
             if (rect.width() > 10 && rect.height() > 10 && rect.top >= 0) {
-                val message = phoneMessage(node, rect, digits) ?: run {
+                val message = when {
+                    isSlider -> SettingsIconGuide.sliderMessage(deepLabel(node, 1) + " " + deepLabel(node.parent, 2))
+                    // 설정 메뉴는 "제목 + 요약" 글자가 안쪽 여러 칸에 있어 모아서 판별
+                    isSettings -> SettingsIconGuide.match(deepLabel(node, 4))
+                    else -> phoneMessage(node, rect, digits)
+                } ?: run {
                     val isInputBox = node.isEditable || rect.width() > rect.height() * 4
-                    if (isInputBox && isGoogleSearchBar(node)) GOOGLE_BOX_MESSAGE else matchIcon(buttonLabel(node), isInputBox)
+                    // 설정의 "알림"·"홈 화면" 같은 메뉴 글자가 범용 [알림]·[홈] 버튼으로 잡히지 않도록, 설정에서는 아이콘 설명만 범용 사전에 넘김
+                    val label = if (isSettings) node.contentDescription?.toString() ?: "" else buttonLabel(node)
+                    if (isInputBox && isGoogleSearchBar(node)) GOOGLE_BOX_MESSAGE else matchIcon(label, isInputBox)
                 }
                 if (message == DIGIT_TAKEN) return
                 if (message != null) {
@@ -160,7 +171,7 @@ object UniversalGuide {
 
     private const val DIGIT_TAKEN = "digit"
 
-    // 2층: 전화 앱이면 전화 사전 먼저 (숫자 버튼은 모아 두었다가 숫자판 하나로)
+    // 2층(전화): 전화 앱이면 전화 사전 먼저 (숫자 버튼은 모아 두었다가 숫자판 하나로)
     private fun phoneMessage(node: AccessibilityNodeInfo, rect: Rect, digits: MutableList<Pair<AccessibilityNodeInfo, Rect>>): String? {
         val pkg = node.packageName?.toString() ?: return null
         if (pkg !in PhoneGuide.PACKAGES) return null
