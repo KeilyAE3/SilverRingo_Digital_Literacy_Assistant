@@ -71,7 +71,7 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
     val openSettings: (SettingsGuide) -> Unit = { goal ->
         val service = SilverAccessibilityService.instance
         if (service == null) {
-            android.widget.Toast.makeText(context, "접근성에서 실버링고를 켠 뒤 돌아와 안내를 다시 눌러 주세요.", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(context, "접근성에서 춘식이를 켠 뒤 돌아와 안내를 다시 눌러 주세요.", android.widget.Toast.LENGTH_LONG).show()
             kr.silverringo.learning.phone.launchPractice(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         } else {
             val screen = when (goal) {

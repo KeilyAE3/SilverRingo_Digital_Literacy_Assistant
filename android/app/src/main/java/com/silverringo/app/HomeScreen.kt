@@ -59,7 +59,7 @@ fun HomeScreen(
         drawerContent = {
             ModalDrawerSheet(Modifier.widthIn(max = 340.dp)) {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Silver Ringo", Modifier.padding(24.dp), fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Text("춘식이", Modifier.padding(24.dp), fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 HorizontalDivider()
                 listOf("홈", "IT 기능 배우기", "생활 가이드", "AI 도우미").forEachIndexed { index, label ->
                     NavigationDrawerItem(
@@ -88,7 +88,7 @@ fun HomeScreen(
             bottomBar = { MainTabs("home", onLearnClick, {}, onGuideClick) },
             topBar = {
                 CenterAlignedTopAppBar(
-                    title = { Text("실버 링고", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = c.onBackground) },
+                    title = { Text("춘식이", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = c.onBackground) },
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Canvas(Modifier.size(26.dp).semantics { contentDescription = "전체 메뉴" }) {
@@ -123,7 +123,7 @@ fun HomeScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("무엇을\n도와드릴까요?", Modifier.weight(1.15f), color = c.onBackground,
                                 fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
-                            Image(painterResource(R.drawable.home_ringo), "링고 도우미 마스코트",
+                            Image(painterResource(R.drawable.home_chunsik), "춘식이 도우미 마스코트",
                                 Modifier.weight(1f).aspectRatio(1f))
                         }
                         Button(onClick = { onChatClick("") }, modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp),

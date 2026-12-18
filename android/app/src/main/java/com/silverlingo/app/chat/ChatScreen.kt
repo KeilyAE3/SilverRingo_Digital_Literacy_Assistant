@@ -20,7 +20,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.silverlingo.app.BuildConfig
-import com.silverlingo.app.ui.RingoMascot
+import com.silverlingo.app.ui.ChunsikMascot
 import com.silverlingo.app.ui.theme.SkyContainer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -159,7 +159,7 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
     )) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onExit) { Text("‹ 홈", fontSize = 19.sp) }
-            Text("링고와 대화", Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Text("춘식이와 대화", Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.Bold)
             Text("자동 읽기", fontSize = 16.sp)
             Switch(checked = voice.enabled, onCheckedChange = { voice.toggle() }, modifier = Modifier.padding(horizontal = 8.dp))
         }
@@ -168,7 +168,7 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
             if (messages.isEmpty() && !typing) {
                 Column(Modifier.fillMaxWidth().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    RingoMascot(Modifier.size(118.dp))
+                    ChunsikMascot(Modifier.size(118.dp))
                     Text("무엇이 불편하세요?", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     Text("휴대폰 사용이 어려울 때\n편하게 물어보세요.", fontSize = 20.sp, lineHeight = 30.sp,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -178,8 +178,8 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
             if (!serviceReady) Text("챗봇 서비스 준비 중", fontSize = 22.sp)
             messages.forEachIndexed { index, message ->
                 if (message.role != "user") Row(verticalAlignment = Alignment.CenterVertically) {
-                    RingoMascot(Modifier.size(38.dp))
-                    Text(" 링고", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    ChunsikMascot(Modifier.size(38.dp))
+                    Text(" 춘식이", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
                 Card(modifier = Modifier.testTag("chat-message-$index")
                     .fillMaxWidth(if (message.role == "user") .86f else 1f)

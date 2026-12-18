@@ -38,7 +38,7 @@ import com.silverlingo.app.data.UserProfile
 import com.silverlingo.app.data.UserProfileManager
 import com.silverlingo.app.service.FloatingCompanionService
 import com.silverlingo.app.ui.theme.*
-import com.silverlingo.app.ui.RingoMascot
+import com.silverlingo.app.ui.ChunsikMascot
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,7 +132,7 @@ internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}) {
                     item { MenuRow("아이콘 설명", "다른 앱 화면에서 사용하기", 3) {
                         // 범용 모드 창은 접근성 서비스가 띄우므로 [다른 앱 위에 그리기] 없이 접근성만 필요
                         if (!checkAccessibilityPermissionState(context)) {
-                            Toast.makeText(context, "설정의 [접근성]에서 실버링고를 먼저 켜주세요.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, "설정의 [접근성]에서 춘식이를 먼저 켜주세요.", Toast.LENGTH_LONG).show()
                             context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                         } else {
                             startFloatingService(context, universal = true)
@@ -402,7 +402,7 @@ fun AppInstallOrWebDialog(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "공식 앱을 설치하시면 실버링고가 그 앱 화면 위에서 버튼 위치를 계속 짚어드립니다.\n어떻게 진행하시겠습니까?",
+                        text = "공식 앱을 설치하시면 춘식이가 그 앱 화면 위에서 버튼 위치를 계속 짚어드립니다.\n어떻게 진행하시겠습니까?",
                         fontSize = 17.sp,
                         lineHeight = 26.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -512,7 +512,7 @@ fun PermissionRequiredDialog(
                     )
                 ) {
                     Text(
-                        text = if (hasAccessibilityPermission) "✅ 2. [접근성] 실버링고 켜짐" else "👉 2. [접근성] 실버링고 켜기 (필수)",
+                        text = if (hasAccessibilityPermission) "✅ 2. [접근성] 춘식이 켜짐" else "👉 2. [접근성] 춘식이 켜기 (필수)",
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp
                     )
@@ -537,7 +537,7 @@ fun PermissionRequiredDialog(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "[접근성]에서 실버링고가 회색으로 비활성화(제한된 설정)되어 있는 경우:\n태블릿 설정 ➔ 애플리케이션 ➔ SilverLingo ➔ 우측 상단 점 3개(⋮) ➔ [제한된 설정 허용]을 먼저 눌러주세요.",
+                            text = "[접근성]에서 춘식이가 회색으로 비활성화(제한된 설정)되어 있는 경우:\n태블릿 설정 ➔ 애플리케이션 ➔ 춘식이 ➔ 우측 상단 점 3개(⋮) ➔ [제한된 설정 허용]을 먼저 눌러주세요.",
                             fontSize = 16.sp,
                             lineHeight = 17.sp,
                             color = Color(0xFF78350F)
@@ -686,7 +686,7 @@ fun CompanionStatusCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                RingoMascot(Modifier.size(56.dp))
+                ChunsikMascot(Modifier.size(56.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -770,7 +770,7 @@ fun CompanionStatusCard(
                     )
                 ) {
                     Text(
-                        text = "⚙️ 2. [접근성 서비스] 실버링고 켜기 (필수)",
+                        text = "⚙️ 2. [접근성 서비스] 춘식이 켜기 (필수)",
                         color = AmberAccent,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -778,7 +778,7 @@ fun CompanionStatusCard(
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "💡 삼성 갤럭시: 설정 화면 ➔ [설치된 앱] ➔ [SilverLingo 도우미] ➔ [사용 중] 켜기",
+                    text = "💡 삼성 갤럭시: 설정 화면 ➔ [설치된 앱] ➔ [춘식이 도우미] ➔ [사용 중] 켜기",
                     color = Color.White.copy(alpha = 0.8f),
                     fontSize = 16.sp,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)

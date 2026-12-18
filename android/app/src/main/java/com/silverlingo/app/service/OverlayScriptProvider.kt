@@ -8,7 +8,7 @@ object OverlayScriptProvider {
 
     fun getOverlayCss(): String {
         return """
-            /* SilverLingo - 모바일 최적화 오버레이 스타일 v2.2 */
+            /* 춘식이 - 모바일 최적화 오버레이 스타일 v2.2 */
             .silverlingo-spotlight-ring {
                 position: absolute !important;
                 pointer-events: none !important;
@@ -183,7 +183,7 @@ object OverlayScriptProvider {
     fun getOverlayJs(serviceKey: String): String {
         return """
             (function() {
-                console.log("[SilverLingo-Android] 스마트 로그인 감지 & 실시간 오버레이 엔진 로드: " + window.location.href);
+                console.log("[춘식이-Android] 스마트 로그인 감지 & 실시간 오버레이 엔진 로드: " + window.location.href);
 
                 function speak(text) {
                     if (window.SilverLingoAndroid && window.SilverLingoAndroid.speak) {

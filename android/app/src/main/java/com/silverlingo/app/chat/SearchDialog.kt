@@ -24,7 +24,7 @@ internal fun SearchDialog(request: SearchRequest, onDismiss: () -> Unit, onDone:
     fun copy() {
         runCatching {
             context.getSystemService(ClipboardManager::class.java)
-                .setPrimaryClip(ClipData.newPlainText("Silver Ringo", query))
+                .setPrimaryClip(ClipData.newPlainText("춘식이", query))
         }.onSuccess {
             if (android.os.Build.VERSION.SDK_INT < 33)
                 Toast.makeText(context, "복사했어요. 입력칸을 길게 눌러 붙여넣으세요.", Toast.LENGTH_LONG).show()

@@ -67,7 +67,7 @@
             android:name=".ui.screens.CompanionBrowserActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="실버링고 안심 동행"
+            android:label="춘식이 안심 동행"
             android:theme="@style/Theme.SilverLingo" />
 
         <!-- 2. 화면 상시 상주 플로팅 도우미 포그라운드 서비스 -->

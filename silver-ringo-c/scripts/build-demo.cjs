@@ -36,5 +36,5 @@ for (const f of ["content.js", "engine.js", "app.js"]) {
 if (/<script\s+src=|<link[^>]+href="styles\.css"/.test(html)) {
   throw new Error("Demo still contains external source references");
 }
-fs.writeFileSync(path.join(root, "silver-ringo-demo.html"), html);
+fs.writeFileSync(path.join(root, "chunsik-demo.html"), html);
 console.log("Standalone demo built.");

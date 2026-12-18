@@ -46,7 +46,7 @@ fun KioskLearningEntry(onExit: () -> Unit, onResult: (String) -> Unit = {}) {
         LazyColumn(modifier = Modifier.fillMaxSize().background(Color(0xFFF3F5F9)), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item {
                 Column(Modifier.fillMaxWidth().background(Color(0xFF211C50), RoundedCornerShape(24.dp)).padding(24.dp)) {
-                    Text("Silver Ringo", color = Color(0xFFFFD337), fontSize = 30.sp)
+                    Text("춘식이", color = Color(0xFFFFD337), fontSize = 30.sp)
                     Spacer(Modifier.height(12.dp))
                     Text("키오스크 배우기", color = Color.White, fontSize = 28.sp)
                     Text("한 단계씩, 천천히 연습해요.", color = Color.White, fontSize = 21.sp)

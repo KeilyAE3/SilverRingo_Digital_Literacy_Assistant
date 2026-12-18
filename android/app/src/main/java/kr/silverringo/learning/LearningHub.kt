@@ -235,7 +235,7 @@ private fun LearningRoot(
                                 Text("스마트폰 ${course.number}주차", fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                                 Text("실습 " + done + " / " + lessons.size + " 완료", fontSize = 18.sp)
                             }
-                            com.silverlingo.app.ui.RingoMascot(Modifier.size(82.dp))
+                            com.silverlingo.app.ui.ChunsikMascot(Modifier.size(82.dp))
                         }
                         LinearProgressIndicator(progress = done.toFloat()/lessons.size, modifier = Modifier.fillMaxWidth())
                         Button(onClick = {

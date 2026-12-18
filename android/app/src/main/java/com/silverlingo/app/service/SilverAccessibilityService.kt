@@ -43,7 +43,7 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * 실버링고 똑닥(DDocDoc) 병원 안심 당일 접수 전용 동행 접근성 서비스
+ * 춘식이 똑닥(DDocDoc) 병원 안심 당일 접수 전용 동행 접근성 서비스
  *
  * - 태블릿 대형 화면 및 가로/세로 모드 완벽 대응
  * - 분리형 듀얼 윈도우:
@@ -124,7 +124,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         )
     }
 
-    // 똑닥 이용 중 잠시 거쳐 갈 수 있는 화면 (실버링고, 권한 창, 시스템 UI, 키보드, 카카오/네이버 로그인)
+    // 똑닥 이용 중 잠시 거쳐 갈 수 있는 화면 (춘식이, 권한 창, 시스템 UI, 키보드, 카카오/네이버 로그인)
     private fun isTransitPackage(pkg: String): Boolean {
         val imePkg = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)?.substringBefore('/')
         return pkg.isEmpty() || pkg == packageName || pkg == imePkg || pkg in TRANSIT_PACKAGES ||
@@ -229,7 +229,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
     }
 
     private fun refreshGuidance(isWindowChange: Boolean = false, isOwnEvent: Boolean = false) {
-        // 똑닥 화면(및 똑닥이 띄운 시스템 권한 허용 창) 위에서만 동작. 실버링고 등 다른 앱이 맨 앞이면 정리
+        // 똑닥 화면(및 똑닥이 띄운 시스템 권한 허용 창) 위에서만 동작. 춘식이 등 다른 앱이 맨 앞이면 정리
         val rootNode = rootInActiveWindow ?: return
         val activePkg = rootNode.packageName?.toString() ?: ""
         goal?.let { current ->

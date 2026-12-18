@@ -36,7 +36,7 @@ import java.util.Locale
 class CompanionBrowserActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     private var tts: TextToSpeech? = null
-    private var lastSpeechText = "실버링고입니다. 화면에 노란색으로 반짝이는 버튼을 눌러주세요."
+    private var lastSpeechText = "춘식이입니다. 화면에 노란색으로 반짝이는 버튼을 눌러주세요."
     private var webView: WebView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -9,6 +9,6 @@ import com.silverlingo.app.R
 
 /** Original team asset, fitted without cropping or changing the character. */
 @Composable
-fun RingoMascot(modifier: Modifier = Modifier, description: String? = "링고 도우미 마스코트") {
-    Image(painterResource(R.drawable.ringo_mascot), description, modifier, contentScale = ContentScale.Fit)
+fun ChunsikMascot(modifier: Modifier = Modifier, description: String? = "춘식이 도우미 마스코트") {
+    Image(painterResource(R.drawable.chunsik_mascot), description, modifier, contentScale = ContentScale.Fit)
 }

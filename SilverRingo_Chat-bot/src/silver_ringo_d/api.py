@@ -92,7 +92,7 @@ def create_app(service: ChatService | None = None, *, knowledge_loaded: bool | N
     limiter = SlidingWindowRateLimiter(rate_limit_per_minute, rate_limit_window_seconds,
                                       global_rate_limit_per_minute)
 
-    app = FastAPI(title='SilverRingo D Chat API', version='0.1.0')
+    app = FastAPI(title='춘식이 D Chat API', version='0.1.0')
 
     @app.middleware('http')
     async def request_size_limit(request: Request, call_next):

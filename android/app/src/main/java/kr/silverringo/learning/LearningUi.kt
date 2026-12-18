@@ -83,8 +83,8 @@ internal fun Action(text:String,mod:Modifier=Modifier,main:Boolean=true,click:()
 internal fun Top(previous:String,back:()->Unit,read:()->Unit) {
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
         if(previous.isBlank()) Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) {
-            com.silverlingo.app.ui.RingoMascot(Modifier.size(42.dp))
-            Spacer(Modifier.width(8.dp));Label("실버링고",23,Navy,true)
+            com.silverlingo.app.ui.ChunsikMascot(Modifier.size(42.dp))
+            Spacer(Modifier.width(8.dp));Label("춘식이",23,Navy,true)
         } else TextButton(back,modifier=Modifier.weight(1f,fill=false).heightIn(min=50.dp),contentPadding=PaddingValues(0.dp)) {
             Icon(Icons.Default.ChevronLeft,null,Modifier.size(28.dp),tint=Navy)
             Label(previous,18,Navy,true)

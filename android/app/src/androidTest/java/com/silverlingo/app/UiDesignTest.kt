@@ -44,7 +44,7 @@ class UiDesignTest {
 
     @Test fun homeLearningAndGuideRemainReadableAndNavigable() {
         compose.setContent { SilverLingoTheme { SilverRingoApp(chatServerUrl = "") } }
-        compose.onNodeWithContentDescription("링고 도우미 마스코트").assertExists()
+        compose.onNodeWithContentDescription("춘식이 도우미 마스코트").assertExists()
         snapshot("home")
         compose.onNodeWithText("배우기").performClick()
         compose.onNodeWithText("스마트폰 교육").assertIsDisplayed()

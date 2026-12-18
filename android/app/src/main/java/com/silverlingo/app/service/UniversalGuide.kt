@@ -100,7 +100,7 @@ object UniversalGuide {
             if (window.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY ||
                 window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) continue
             val root = window.root ?: continue
-            // 실버링고가 띄운 플로팅 창은 제외 (실버링고 앱 화면 자체는 TYPE_APPLICATION이라 해석 대상)
+            // 춘식이가 띄운 플로팅 창은 제외 (춘식이 앱 화면 자체는 TYPE_APPLICATION이라 해석 대상)
             if (window.type == AccessibilityWindowInfo.TYPE_SYSTEM && root.packageName == ownPackage) continue
             roots += root
             window.getBoundsInScreen(bounds)
@@ -141,12 +141,31 @@ object UniversalGuide {
         digits: MutableList<Pair<AccessibilityNodeInfo, Rect>>
     ) {
         if (node == null || !node.isVisibleToUser) return
-        if (node.isClickable) {
+        val pkg = node.packageName?.toString() ?: ""
+        val isSettings = pkg in SettingsIconGuide.PACKAGES
+        // 조절 막대(밝기·음량)는 누르는 버튼이 아니라서 isClickable이 아님
+        val isSlider = isSettings && (node.rangeInfo != null || node.className?.contains("SeekBar") == true)
+        val isMessage = pkg in MessageIconGuide.PACKAGES
+        // 메시지의 문자 쓰는 칸은 누르기 표시가 없을 수 있어 입력칸도 수집
+        if (node.isClickable || isSlider || (isMessage && node.isEditable)) {
             val rect = Rect().also { node.getBoundsInScreen(it) }
             if (rect.width() > 10 && rect.height() > 10 && rect.top >= 0) {
-                val message = phoneMessage(node, rect, digits) ?: run {
+                val message = when {
+                    isSlider -> SettingsIconGuide.sliderMessage(deepLabel(node, 1) + " " + deepLabel(node.parent, 2))
+                    // 설정 메뉴는 "제목 + 요약" 글자가 안쪽 여러 칸에 있어 모아서 판별
+                    isSettings -> SettingsIconGuide.match(deepLabel(node, 4))
+                    isMessage -> MessageIconGuide.match(node, rect, deepLabel(node, 2))
+                    else -> phoneMessage(node, rect, digits)
+                } ?: run {
                     val isInputBox = node.isEditable || rect.width() > rect.height() * 4
-                    if (isInputBox && isGoogleSearchBar(node)) GOOGLE_BOX_MESSAGE else matchIcon(buttonLabel(node), isInputBox)
+                    // 설정의 "알림"·"홈 화면" 같은 메뉴 글자가 범용 [알림]·[홈] 버튼으로 잡히지 않도록, 설정에서는 아이콘 설명만 범용 사전에 넘김
+                    // 메시지 목록 안(대화방·말풍선)의 글자는 개인 내용 → "홈", "검색" 같은 단어가 있어도 범용 설명 안 함
+                    val label = when {
+                        isMessage && MessageIconGuide.inList(node) -> ""
+                        isSettings || isMessage -> node.contentDescription?.toString() ?: ""
+                        else -> buttonLabel(node)
+                    }
+                    if (isInputBox && isGoogleSearchBar(node)) GOOGLE_BOX_MESSAGE else matchIcon(label, isInputBox)
                 }
                 if (message == DIGIT_TAKEN) return
                 if (message != null) {
@@ -160,7 +179,7 @@ object UniversalGuide {
 
     private const val DIGIT_TAKEN = "digit"
 
-    // 2층: 전화 앱이면 전화 사전 먼저 (숫자 버튼은 모아 두었다가 숫자판 하나로)
+    // 2층(전화): 전화 앱이면 전화 사전 먼저 (숫자 버튼은 모아 두었다가 숫자판 하나로)
     private fun phoneMessage(node: AccessibilityNodeInfo, rect: Rect, digits: MutableList<Pair<AccessibilityNodeInfo, Rect>>): String? {
         val pkg = node.packageName?.toString() ?: return null
         if (pkg !in PhoneGuide.PACKAGES) return null

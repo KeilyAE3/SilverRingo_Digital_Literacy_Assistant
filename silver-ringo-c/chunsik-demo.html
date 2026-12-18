@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#211c50" />
-    <title>Silver Ringo · 키오스크 배우기</title>
+    <title>춘식이 · 키오스크 배우기</title>
     <style>:root {
   font-family: system-ui, "Malgun Gothic", sans-serif;
   color: #191d32;
@@ -624,7 +624,7 @@ main {
   </head>
   <body>
     <header class="brand">
-      <span class="brand-mark" aria-hidden="true">☺</span> Silver Ringo
+      <span class="brand-mark" aria-hidden="true">☺</span> 춘식이
       <span class="part">디지털 배움터</span>
     </header>
     <main id="app"></main>
@@ -1168,7 +1168,7 @@ main {
     const s = state;
     switch (s.screen) {
       case "start":
-        return `<div class="splash"><span class="pill">직접 눌러 보는 가상 매장</span><img src="${SRImages['burger.svg']}" alt="햄버거 그림"><strong>링고 버거</strong><p>맛있는 한 끼,<br>천천히 골라 보세요.</p></div>${heading("화면을 눌러 주문을 시작하세요")}${choice("주문 시작하기", "start", "", "primary wide")}`;
+        return `<div class="splash"><span class="pill">직접 눌러 보는 가상 매장</span><img src="${SRImages['burger.svg']}" alt="햄버거 그림"><strong>춘식이 버거</strong><p>맛있는 한 끼,<br>천천히 골라 보세요.</p></div>${heading("화면을 눌러 주문을 시작하세요")}${choice("주문 시작하기", "start", "", "primary wide")}`;
       case "dining":
         return (
           heading("어디에서 드시나요?") +

@@ -85,7 +85,8 @@ class ChatClient(private val allowHttp: Boolean = false, private val readTimeout
     }
 
     private fun parseReply(json: JSONObject): ChatReply {
-        val reply = json.getString("reply")
+        // Older server versions may still use the previous display name.
+        val reply = json.getString("reply").replace(Regex("실버 *링고|Silver *[RL]ingo", RegexOption.IGNORE_CASE), "춘식이")
         val requestId = json.getString("request_id")
         require(reply.isNotBlank() && reply.length <= 10_000 && requestId.isNotBlank())
         val sources = json.getJSONArray("sources")
