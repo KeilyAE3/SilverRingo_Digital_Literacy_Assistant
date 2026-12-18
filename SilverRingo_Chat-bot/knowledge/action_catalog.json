@@ -199,6 +199,150 @@
         "kind": "code",
         "commit": "7ee444a0b74fa1559c5d1a90af91530b466017ec"
       }
+    },
+    {
+      "id": "open_screen_help",
+      "kind": "navigate",
+      "target": "guides.screen",
+      "label": "다른 앱 화면 설명받기",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/ui/screens/MainDashboardScreen.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_phone_basics",
+      "kind": "navigate",
+      "target": "learning.basics",
+      "label": "스마트폰 기초 실습",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_camera_course",
+      "kind": "navigate",
+      "target": "learning.camera",
+      "label": "카메라 실습",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_chat_basics",
+      "kind": "navigate",
+      "target": "learning.chat",
+      "label": "카카오톡 기초 실습",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_chat_advanced",
+      "kind": "navigate",
+      "target": "learning.sharing",
+      "label": "카카오톡 활용 실습",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_video_course",
+      "kind": "navigate",
+      "target": "learning.video",
+      "label": "유튜브 실습",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_sign_course",
+      "kind": "navigate",
+      "target": "learning.icons",
+      "label": "화면 기호 익히기",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_sign_quiz",
+      "kind": "navigate",
+      "target": "learning.quiz",
+      "label": "화면 기호 퀴즈",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
     }
   ]
 }

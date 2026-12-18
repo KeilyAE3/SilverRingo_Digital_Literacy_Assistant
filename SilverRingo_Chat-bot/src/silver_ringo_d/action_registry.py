@@ -40,6 +40,14 @@ class Action:
 
 _ROUTE = re.compile(r'^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+$')
 INTEGRATED_ROUTES = {'open_kiosk_course': 'learning.kiosk', 'open_guide_home': 'guides.home',
+    'open_screen_help': 'guides.screen',
+    'open_phone_basics': 'learning.basics',
+    'open_camera_course': 'learning.camera',
+    'open_chat_basics': 'learning.chat',
+    'open_chat_advanced': 'learning.sharing',
+    'open_video_course': 'learning.video',
+    'open_sign_course': 'learning.icons',
+    'open_sign_quiz': 'learning.quiz',
     'guide_font': 'settings.font',
     'guide_size': 'settings.size',
     'guide_brightness': 'settings.brightness',

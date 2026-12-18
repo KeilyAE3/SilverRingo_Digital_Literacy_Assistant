@@ -11,10 +11,10 @@
     },
     {
       "id": "hospital_guide",
-      "name": "생활 가이드와 전화·기본앱 도우미",
-      "description": "똑닥 병원 접수 순서 안내, 삼성 전화·연락처·통화 화면의 버튼 뜻 설명, 설정 등 다른 앱의 공통 아이콘 안내. 모든 앱 도우미를 켜고 해당 앱을 연 뒤 링고를 누르면 설명한다.",
-      "recommend_when": "병원 접수·똑닥 사용법 또는 삼성 전화 앱의 키패드·부재중 전화·스피커·음소거 등 버튼 뜻을 묻거나, 설정 등 기본 앱의 아이콘을 화면에서 짚어 설명받고 싶은 경우. 일반 설정 방법만 묻는 질문에는 버튼을 강제하지 않는다.",
-      "exclude_when": "의학적 진단·치료 판단, 전화·예약·접수 대행, 모든 화면 인식 보장, 설정 앱 전체의 전용 단계 안내, 개인정보 입력·보안 앱 안내를 원하는 경우",
+      "name": "생활 가이드",
+      "description": "생활 가이드 메뉴와 똑닥 병원 접수 안내",
+      "recommend_when": "생활 가이드 메뉴나 병원 접수·똑닥 사용법을 찾을 때",
+      "exclude_when": "현재 화면 아이콘 설명, 의료 판단, 접수 대행",
       "action_id": "open_guide_home"
     },
     {
@@ -72,6 +72,70 @@
       "recommend_when": "휴대폰에서 블루투스 연결 또는 페어링 방법을 원하는 경우",
       "exclude_when": "연결 해제, 기기 삭제, 아이콘 뜻, 소리 문제",
       "action_id": "guide_bluetooth"
+    },
+    {
+      "id": "screen_help",
+      "name": "다른 앱 화면 설명받기",
+      "description": "지금 보이는 버튼을 짚어 뜻을 알려 줍니다. 접근성을 켜고 설명을 시작한 뒤 다른 앱을 열어 떠 있는 춘식이를 누릅니다. 삼성 설정·전화·메시지와 공통 아이콘을 지원합니다.",
+      "recommend_when": "이 버튼이 뭔지 모르겠어, 문자 앱 표시, 설정 메뉴나 전화 아이콘 뜻, 화면 설명 요청",
+      "exclude_when": "기호 공부·퀴즈, 설정 변경, 연락·문자 발송, 보안 화면",
+      "action_id": "open_screen_help"
+    },
+    {
+      "id": "phone_basics",
+      "name": "스마트폰 기초 실습",
+      "description": "1주차 설정·전화·연락처·문자 연습 목록",
+      "recommend_when": "전화 걸기나 문자 쓰기를 연습하고 싶음",
+      "exclude_when": "실제 전화·문자 요청 또는 설정 변경",
+      "action_id": "open_phone_basics"
+    },
+    {
+      "id": "camera_course",
+      "name": "카메라 실습",
+      "description": "2주차 사진과 동영상 찍기, 셀카, 찍은 사진 보기 연습",
+      "recommend_when": "사진 찍는 법 배우기, 카메라 사용법",
+      "exclude_when": "사진 보내기, 실제 촬영 대행",
+      "action_id": "open_camera_course"
+    },
+    {
+      "id": "chat_basics",
+      "name": "카카오톡 기초 실습",
+      "description": "3주차 채팅방, 안부 메시지, 이모티콘, 친구 추가, 단체 대화 연습",
+      "recommend_when": "카톡 사용법, 카카오톡 시작과 기본 대화 연습",
+      "exclude_when": "사진 공유, 파일 보내기, 실제 메시지 전송",
+      "action_id": "open_chat_basics"
+    },
+    {
+      "id": "chat_advanced",
+      "name": "카카오톡 활용 실습",
+      "description": "4주차 단체방 초대, 사진·파일 보내기, 차단, 프로필 사진 바꾸기 연습",
+      "recommend_when": "카톡 사진·파일 공유, 친구 초대나 차단, 프로필 변경 방법",
+      "exclude_when": "실제 전송, 카메라 촬영법",
+      "action_id": "open_chat_advanced"
+    },
+    {
+      "id": "video_course",
+      "name": "유튜브 실습",
+      "description": "5주차 영상 찾기, 재생, 구독, 광고 구별, 출처 확인 연습",
+      "recommend_when": "유튜브 사용법 또는 영상 검색 방법 배우기",
+      "exclude_when": "실제 동영상 검색·추천 요청",
+      "action_id": "open_video_course"
+    },
+    {
+      "id": "sign_course",
+      "name": "화면 기호 익히기",
+      "description": "기호를 세 개씩 보고 뜻을 배우는 수업",
+      "recommend_when": "아이콘 뜻을 공부하거나 기호를 배우려는 경우",
+      "exclude_when": "지금 보는 화면 버튼 설명, 퀴즈 시작, 아이콘 크기 변경",
+      "action_id": "open_sign_course"
+    },
+    {
+      "id": "sign_quiz",
+      "name": "화면 기호 퀴즈",
+      "description": "기호 맞히기 6문제와 오답 복습",
+      "recommend_when": "아이콘 퀴즈, 기호 문제 풀기",
+      "exclude_when": "다른 주제 퀴즈, 현재 화면 설명",
+      "action_id": "open_sign_quiz"
     }
   ]
 }

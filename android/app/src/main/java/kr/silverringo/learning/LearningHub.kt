@@ -39,13 +39,18 @@ fun LearningEntry(onExit: () -> Unit, onResult: (String) -> Unit = {}, initialTo
 
 @Composable
 private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, initialTopic: String, bottomBar: @Composable () -> Unit) {
-    var topic by rememberSaveable { mutableStateOf(if (initialTopic == "kiosk") "kiosk" else "") }
-    var week by rememberSaveable { mutableIntStateOf(0) }
+    val entryWeek = initialTopic.removePrefix("week").toIntOrNull()?.takeIf { it in 1..phoneWeeks.size }
+    var topic by rememberSaveable { mutableStateOf(when {
+        entryWeek != null -> "phone"
+        initialTopic in setOf("icons", "quick", "kiosk") -> initialTopic
+        else -> ""
+    }) }
+    var week by rememberSaveable { mutableIntStateOf(entryWeek ?: 0) }
     var lessonId by rememberSaveable { mutableStateOf("") }
     val prefs = LocalContext.current.getSharedPreferences("sr_learning", Context.MODE_PRIVATE)
     var revision by remember { mutableIntStateOf(0) }
     val back: () -> Unit = {
-        when { lessonId.isNotEmpty() -> lessonId = ""; week != 0 -> week = 0; topic.isNotEmpty() -> topic = ""; else -> onExit() }
+        when { lessonId.isNotEmpty() -> lessonId = ""; entryWeek != null -> onExit(); week != 0 -> week = 0; topic.isNotEmpty() -> topic = ""; else -> onExit() }
     }
     BackHandler(onBack = back)
     if (topic.isEmpty()) {
@@ -55,7 +60,7 @@ private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, i
         return
     }
     LearningTheme {
-        if (topic == "icons" || topic=="quick") { IconCourse(startNow=topic=="quick") { topic = "" }; return@LearningTheme }
+        if (topic == "icons" || topic=="quick") { IconCourse(startNow=topic=="quick", fromChat=initialTopic == topic) { if (initialTopic == topic) onExit() else topic = "" }; return@LearningTheme }
         if (topic == "kiosk") { KioskLearningEntry(onExit = { if (initialTopic == "kiosk") onExit() else topic = "" }, onResult = onResult); return@LearningTheme }
         if (lessonId.isNotEmpty()) {
             if (week > 1) {
@@ -104,7 +109,7 @@ private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, i
             Column(Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(18.dp,12.dp),
                     verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                    item { Top(if(week==0) "배움터" else "주차 선택",back) {
+                    item { Top(if(entryWeek != null) "채팅" else if(week==0) "배움터" else "주차 선택",back) {
                         speak(name+". "+when {
                             selectedWeek!=null -> selectedWeek.lessons.joinToString(". ")
                             else -> phoneWeeks.joinToString(". ") { "${it.number}주차, ${it.title}" }
@@ -131,14 +136,15 @@ private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, i
                             item {
                                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),verticalAlignment=Alignment.CenterVertically,
                                     horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                                    val connector = Line
                                     Box(Modifier.width(47.dp).fillMaxHeight().drawBehind {
                                         val mid=size.height/2
-                                        drawLine(Line,androidx.compose.ui.geometry.Offset(size.width/2,if(index==0) mid else -9.dp.toPx()),
+                                        drawLine(connector,androidx.compose.ui.geometry.Offset(size.width/2,if(index==0) mid else -9.dp.toPx()),
                                             androidx.compose.ui.geometry.Offset(size.width/2,if(index==selectedWeek.ids.lastIndex) mid else size.height+9.dp.toPx()),4.dp.toPx())
                                     },contentAlignment=Alignment.Center) {
-                                        Box(Modifier.size(46.dp).background(if(finished) Green else if(active) Bright else Color.White,CircleShape)
+                                        Box(Modifier.size(46.dp).background(if(finished) Green else if(active) Lilac else MaterialTheme.colorScheme.surface,CircleShape)
                                             .border(2.dp,if(finished) Green else if(active) Navy else Line,CircleShape),contentAlignment=Alignment.Center) {
-                                            if(finished) Icon(Icons.Default.Check,null,tint=Color.White) else Label((index+1).toString(),20,Navy,true)
+                                            if(finished) Icon(Icons.Default.Check,null,tint=Paper) else Label((index+1).toString(),20,Navy,true)
                                         }
                                     }
                                     HubCard(-1,title,when {
@@ -149,7 +155,7 @@ private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, i
                                 }
                             }
                         }
-                    item { Action("이전 목록",main=false,click=back) }
+                    item { Action(if(entryWeek != null) "채팅으로 돌아가기" else "이전 목록",main=false,click=back) }
                 }
             }
         }
@@ -159,13 +165,13 @@ private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, i
 @Composable
 internal fun Feature(label:String,title:String,sub:String,action:String,go:()->Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp))
-        .background(Brush.horizontalGradient(listOf(Navy,Color(0xff423b93)))).padding(18.dp),
+        .background(Brush.horizontalGradient(listOf(Color(0xff263e60),Color(0xff365f91)))).padding(18.dp),
         verticalArrangement=Arrangement.spacedBy(13.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                Label(label,17,Bright,true);Label(title,24,Color.White,true);Label(sub,17,Lilac)
+                Label(label,17,Bright,true);Label(title,24,Color.White,true);Label(sub,17,Color.White)
             }
-            Image(painterResource(R.drawable.learn_smile),null,Modifier.size(94.dp))
+            com.silverlingo.app.ui.ChunsikMascot(Modifier.size(94.dp))
         }
         Action(action,click=go)
     }
@@ -173,7 +179,7 @@ internal fun Feature(label:String,title:String,sub:String,action:String,go:()->U
 
 @Composable
 private fun HubCard(icon:Int,title:String,sub:String,n:Int=0,total:Int=0,active:Boolean=false,finished:Boolean=false,click:()->Unit) {
-    Tile(Modifier.fillMaxWidth(),if(active) Color(0xfffff9de) else Color.White,if(active) Bright else Line,onTap=click) {
+    Tile(Modifier.fillMaxWidth(),if(active) Lilac else MaterialTheme.colorScheme.surface,if(active) MaterialTheme.colorScheme.primary else Line,onTap=click) {
         Row(Modifier.fillMaxWidth().heightIn(min=84.dp).padding(13.dp),
             horizontalArrangement=Arrangement.spacedBy(11.dp),verticalAlignment=Alignment.CenterVertically) {
             if(icon>=0) {
@@ -187,7 +193,7 @@ private fun HubCard(icon:Int,title:String,sub:String,n:Int=0,total:Int=0,active:
                     Label(title.substringBefore(" · "),17,Muted,true)
                     Label(title.substringAfter(" · "),20,Navy,true)
                 } else Label(title,20,Navy,true)
-                Label(sub,17,if(finished) Green else if(active) Color(0xff754009) else Muted,active)
+                Label(sub,17,if(finished) Green else if(active) MaterialTheme.colorScheme.primary else Muted,active)
                 if(total>0) Meter(n,total,if(active) Navy else Green)
             }
             Icon(if(active) Icons.Default.ArrowCircleRight else Icons.Default.ChevronRight,null,

@@ -63,6 +63,7 @@ class MainActivity : ComponentActivity() {
 fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
     var destination by rememberSaveable { mutableStateOf("home") }
     var chatQuestion by rememberSaveable { mutableStateOf("") }
+    var entryTopic by rememberSaveable { mutableStateOf("") }
     var returnToChat by rememberSaveable { mutableStateOf(false) }
     val questions = rememberSaveable { examples.indices.shuffled().take(3) }
     var chatEntry by rememberSaveable { mutableIntStateOf(0) }
@@ -111,7 +112,8 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
                     val goal = SettingsGuide.values().find { it.key == target }
                     if (goal == null) {
                         returnToChat = true
-                        destination = target
+                        entryTopic = target
+                        destination = if (target == "guide" || target == "screenHelp") "guide" else "learning"
                     } else {
                         openSettings(goal)
                     }
@@ -119,7 +121,7 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
             })
         }
         "learning" -> Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-            LearningEntry(onExit = exitFeature, bottomBar = tabs, initialTopic = if (returnToChat) "kiosk" else "", onResult = { result ->
+            LearningEntry(onExit = exitFeature, bottomBar = tabs, initialTopic = if (!returnToChat) "" else if (entryTopic == "learning") "kiosk" else entryTopic, onResult = { result ->
                 context.getSharedPreferences("sr_learning", android.content.Context.MODE_PRIVATE)
                     .edit().putString("latest_result", result).apply()
             })
@@ -128,7 +130,7 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
             if (returnToChat) TextButton(onClick = exitFeature, modifier = Modifier.fillMaxWidth()) {
                 Text("채팅으로 돌아가기")
             }
-            Column(Modifier.weight(1f)) { MainDashboardScreen(openSettings) }
+            Column(Modifier.weight(1f)) { MainDashboardScreen(openSettings, returnToChat && entryTopic == "screenHelp") }
             if (!returnToChat) tabs()
         }
         else -> HomeScreen(

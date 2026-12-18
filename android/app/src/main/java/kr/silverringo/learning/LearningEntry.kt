@@ -43,10 +43,10 @@ fun KioskLearningEntry(onExit: () -> Unit, onResult: (String) -> Unit = {}) {
     }
     // revision makes the list recompute after a WebView completion callback.
     key(revision) {
-        LazyColumn(modifier = Modifier.fillMaxSize().background(Color(0xFFF3F5F9)), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        LazyColumn(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item {
-                Column(Modifier.fillMaxWidth().background(Color(0xFF211C50), RoundedCornerShape(24.dp)).padding(24.dp)) {
-                    Text("춘식이", color = Color(0xFFFFD337), fontSize = 30.sp)
+                Column(Modifier.fillMaxWidth().background(Color(0xff263e60), RoundedCornerShape(24.dp)).padding(24.dp)) {
+                    Text("춘식이", color = Bright, fontSize = 30.sp)
                     Spacer(Modifier.height(12.dp))
                     Text("키오스크 배우기", color = Color.White, fontSize = 28.sp)
                     Text("한 단계씩, 천천히 연습해요.", color = Color.White, fontSize = 21.sp)
@@ -57,7 +57,11 @@ fun KioskLearningEntry(onExit: () -> Unit, onResult: (String) -> Unit = {}) {
                 val done = prefs.getBoolean("kiosk4_done_$id", false)
                 val unlocked = id == 1 || prefs.getBoolean("kiosk4_done_${id - 1}", false)
                 Button(onClick = { level = id }, enabled = unlocked,
-                    colors = learningButtonColors(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (done) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primary,
+                        contentColor = if (done) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimary,
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant),
                     shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp)) {
                     Column(Modifier.fillMaxWidth().padding(8.dp)) {
                         Text("${if (done) "✓" else if (unlocked) "$id" else "잠김"}  ${lesson.getString("title")}", fontSize = 23.sp, color = LocalContentColor.current)

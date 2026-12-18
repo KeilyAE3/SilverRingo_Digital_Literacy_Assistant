@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 internal fun LearningTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = com.silverlingo.app.ui.theme.SilverColorScheme,
+        colorScheme = MaterialTheme.colorScheme,
         typography = com.silverlingo.app.ui.theme.Typography,
         shapes = com.silverlingo.app.ui.theme.SilverShapes,
     ) {

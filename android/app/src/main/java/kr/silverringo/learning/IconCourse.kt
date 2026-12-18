@@ -58,7 +58,7 @@ private val scoreSaver=Saver<RoundScore,IntArray>(
 )
 
 @Composable
-internal fun IconCourse(startNow:Boolean=false,initialSeed:Int?=null,exit:()->Unit) {
+internal fun IconCourse(startNow:Boolean=false,initialSeed:Int?=null,fromChat:Boolean=false,exit:()->Unit) {
     val prefs=LocalContext.current.getSharedPreferences("sr_learning",0)
     val speak=rememberPhoneSpeaker()
     var page by rememberSaveable { mutableStateOf(if(startNow) Page.PLAY else Page.LIST) }
@@ -105,7 +105,7 @@ internal fun IconCourse(startNow:Boolean=false,initialSeed:Int?=null,exit:()->Un
             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)) {
             when(page) {
                 Page.LIST -> {
-                    Top("배움터",exit) { speak("화면 기호 익히기. 바로 퀴즈를 풀거나, 세 개씩 먼저 배워 보세요.") }
+                    Top(if (fromChat) "채팅" else "배움터",exit) { speak("화면 기호 익히기. 바로 퀴즈를 풀거나, 세 개씩 먼저 배워 보세요.") }
                     Label("화면 기호 익히기",28,Navy,true,Modifier.fillMaxWidth())
                     Feature("한 판에 6문제","기호 맞히기","최고 기록  별 ${prefs.getInt("signs.best.mixed",0)}개","퀴즈 시작하기"){play(MIXED)}
                     if(pending.isNotEmpty()) Action("헷갈린 기호 ${pending.size}개 다시 풀기",main=false){ play(REVIEW) }
@@ -172,8 +172,8 @@ internal fun IconCourse(startNow:Boolean=false,initialSeed:Int?=null,exit:()->Un
                     if(names) Icon(target.image,target.shape,Modifier.size(100.dp),tint=Navy)
                     q.choices.forEachIndexed { i,n ->
                         val chosen=score.picked==n
-                        val ink=when { !chosen -> Navy;score.solved -> Green;else -> Color(0xff884000) }
-                        val bg=when { !chosen -> Color.White;score.solved -> Color(0xffdaf6e8);else -> Color(0xffffedd8) }
+                        val ink=when { !chosen -> Navy;score.solved -> Color(0xff116949);else -> Color(0xff884000) }
+                        val bg=when { !chosen -> androidx.compose.material3.MaterialTheme.colorScheme.surface;score.solved -> Color(0xffdaf6e8);else -> Color(0xffffedd8) }
                         Tile(Modifier.fillMaxWidth().testTag("choice:$n").semantics { selected=chosen },bg,
                             if(chosen) ink else Line,onTap=if(score.solved) null else ({ score=score.answer(q,n) })) {
                             Row(Modifier.fillMaxWidth().heightIn(min=65.dp).padding(10.dp,6.dp),
@@ -221,10 +221,10 @@ private fun Stars(score:RoundScore,total:Int) {
             bounce.animateTo(1f,tween(220))
         }
     }
-    Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Navy,Color(0xff403993))),
+    Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xff263e60),Color(0xff365f91))),
         RoundedCornerShape(20.dp)).padding(12.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        Image(painterResource(R.drawable.learn_smile),null,Modifier.size(66.dp))
+        com.silverlingo.app.ui.ChunsikMascot(Modifier.size(66.dp))
         Column(Modifier.weight(1f)) {
             Label(if(score.stars==0) "한 번에 맞히면 별 하나!" else "모은 별  ${score.stars}개",18,Bright,true)
             Row(Modifier.fillMaxWidth().padding(top=4.dp),horizontalArrangement=Arrangement.spacedBy(3.dp)) {
@@ -233,7 +233,7 @@ private fun Stars(score:RoundScore,total:Int) {
                     Icon(if(earned) Icons.Default.Star else Icons.Default.StarBorder,null,
                         Modifier.weight(1f,fill=false).size(34.dp).graphicsLayer {
                             if(i==score.stars-1 && earned) { scaleX=bounce.value;scaleY=bounce.value }
-                        },tint=if(earned) Bright else Lilac)
+                        },tint=if(earned) Bright else Color.White)
                 }
             }
         }

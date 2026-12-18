@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.*
@@ -42,7 +43,7 @@ import com.silverlingo.app.ui.ChunsikMascot
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}) {
+internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}, showScreenHelp: Boolean = false) {
     val context = LocalContext.current
     val profileManager = remember { UserProfileManager(context) }
     var userProfile by remember { mutableStateOf(profileManager.getProfile()) }
@@ -82,6 +83,41 @@ internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}) {
 
     val sections = listOf("화면과 소리", "기기 연결", "전화와 문자", "생활 속 검색", "앱 사용 안내")
     val hints = listOf("글자 크기, 밝기, 벨소리", "와이파이, 블루투스", "연락처 찾기, 문자 작성", "지도, 동영상, 앱 찾기", "병원 접수, 화면 아이콘 설명")
+    var help by rememberSaveable { mutableStateOf(showScreenHelp) }
+    if (help) {
+        AlertDialog(
+            onDismissRequest = { help = false },
+            title = { Text("다른 앱 화면 설명받기", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    if (!hasAccessibilityPermission) Text("먼저 접근성 설정에서 춘식이를 켠 뒤 여기로 돌아오세요.",
+                        color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    Text("1. 설명 시작을 누르면 홈 화면으로 이동해요.")
+                    Text("2. 궁금한 앱을 열고 화면에 떠 있는 춘식이를 누르세요.")
+                    Text("3. 다음을 누르면 다른 버튼도 설명해 드려요.")
+                    Text("삼성 설정·전화·메시지와 여러 앱의 공통 아이콘을 설명해요. 보안 화면 등에서는 사용할 수 없어요.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    when {
+                        !hasAccessibilityPermission -> context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        com.silverlingo.app.service.SilverAccessibilityService.instance == null ->
+                            Toast.makeText(context, "접근성 연결을 기다린 뒤 다시 눌러 주세요.", Toast.LENGTH_LONG).show()
+                        startFloatingService(context, universal = true) -> {
+                            help = false
+                            context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                        else -> Toast.makeText(context, "설명을 시작하지 못했어요. 다시 시도해 주세요.", Toast.LENGTH_LONG).show()
+                    }
+                }, modifier = Modifier.heightIn(min = 54.dp)) {
+                    Text(if (hasAccessibilityPermission) "설명 시작" else "접근성 설정 열기", fontSize = 18.sp)
+                }
+            },
+            dismissButton = { TextButton(onClick = { help = false }) { Text("닫기", fontSize = 18.sp) } }
+        )
+    }
     var section by rememberSaveable { mutableIntStateOf(-1) }
     var contact by remember { mutableStateOf<ContactRequest?>(null) }
     var search by remember { mutableStateOf<SearchRequest?>(null) }
@@ -101,6 +137,23 @@ internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}) {
             when (section) {
                 -1 -> {
                     item { Text("무엇을 하실래요?", fontSize = 23.sp, fontWeight = FontWeight.Bold) }
+                    item {
+                        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
+                            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Search, contentDescription = "검색 아이콘 예시",
+                                        modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("이 버튼이 궁금하세요?", Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                                    ChunsikMascot(Modifier.size(58.dp))
+                                }
+                                Text("설정·전화·메시지 등에서 버튼을 하나씩 짚어 드려요.", fontSize = 18.sp, lineHeight = 26.sp)
+                                Button(onClick = { help = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
+                                    Text("다른 앱 화면 설명받기", fontSize = 19.sp)
+                                }
+                            }
+                        }
+                    }
                     sections.forEachIndexed { i, title -> item { MenuRow(title, hints[i], i) { section = i } } }
                 }
                 0, 1 -> SettingsGuide.values().filter {
@@ -129,17 +182,7 @@ internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}) {
                             onShowPrompt = { pendingAppPrompt = it }
                         )
                     } }
-                    item { MenuRow("아이콘 설명", "다른 앱 화면에서 사용하기", 3) {
-                        // 범용 모드 창은 접근성 서비스가 띄우므로 [다른 앱 위에 그리기] 없이 접근성만 필요
-                        if (!checkAccessibilityPermissionState(context)) {
-                            Toast.makeText(context, "설정의 [접근성]에서 춘식이를 먼저 켜주세요.", Toast.LENGTH_LONG).show()
-                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                        } else {
-                            startFloatingService(context, universal = true)
-                            // 바탕화면으로 나가 바로 써보실 수 있게
-                            context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        }
-                    } }
+                    item { MenuRow("다른 앱 화면 설명받기", "설정·전화·메시지와 공통 아이콘", 3) { help = true } }
                     item {
                 CompanionStatusCard(
                     hasOverlayPermission = hasOverlayPermission,
@@ -314,8 +357,8 @@ private fun isPackageInstalled(context: Context, packageName: String): Boolean {
     }
 }
 
-private fun startFloatingService(context: Context, universal: Boolean = false) {
-    try {
+private fun startFloatingService(context: Context, universal: Boolean = false): Boolean {
+    return try {
         val serviceIntent = Intent(context, FloatingCompanionService::class.java)
             .putExtra(FloatingCompanionService.EXTRA_UNIVERSAL, universal)
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
@@ -323,7 +366,8 @@ private fun startFloatingService(context: Context, universal: Boolean = false) {
         } else {
             context.startService(serviceIntent)
         }
-    } catch (_: Exception) {}
+        true
+    } catch (_: Exception) { false }
 }
 
 private fun handleServiceClick(

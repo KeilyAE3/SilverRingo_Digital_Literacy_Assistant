@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -29,13 +30,14 @@ import kr.silverringo.learning.phone.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 
-internal val Navy = Color(0xff211e4d)
-internal val Muted = Color(0xff555b75)
-internal val Green = Color(0xff116949)
-internal val Lilac = Color(0xffe8ebff)
-internal val Line = Color(0xffd9ddeb)
-internal val Bright = Color(0xffffda3a)
-internal val Paper = Color(0xfff5f6fb)
+internal val Navy: Color @Composable get() = MaterialTheme.colorScheme.onSurface
+internal val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+internal val Green: Color @Composable get() =
+    if (MaterialTheme.colorScheme.surface.luminance() < .5f) Color(0xff85e3bb) else Color(0xff116949)
+internal val Lilac: Color @Composable get() = MaterialTheme.colorScheme.secondaryContainer
+internal val Line: Color @Composable get() = MaterialTheme.colorScheme.outlineVariant
+internal val Bright = Color(0xffffe5a0)
+internal val Paper: Color @Composable get() = MaterialTheme.colorScheme.background
 
 @Composable
 internal fun Label(text:String, size:Int=20, color:Color=Navy, bold:Boolean=false, mod:Modifier=Modifier) {
@@ -45,7 +47,7 @@ internal fun Label(text:String, size:Int=20, color:Color=Navy, bold:Boolean=fals
 
 @Composable
 internal fun Tile(
-    mod:Modifier=Modifier, bg:Color=Color.White, border:Color=Line, round:Int=19,
+    mod:Modifier=Modifier, bg:Color=MaterialTheme.colorScheme.surface, border:Color=Line, round:Int=19,
     onTap:(()->Unit)?=null, content:@Composable BoxScope.()->Unit
 ) {
     val shape=RoundedCornerShape(round.dp)
@@ -70,12 +72,14 @@ internal fun Tile(
 
 @Composable
 internal fun Action(text:String,mod:Modifier=Modifier,main:Boolean=true,click:()->Unit) {
-    Tile(mod.fillMaxWidth(),if(main) Bright else Color.White,if(main) Bright else Line,17, click) {
-        Row(Modifier.heightIn(min=57.dp).padding(10.dp),verticalAlignment=Alignment.CenterVertically,
-            horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            Label(text,if(main) 21 else 19,Navy,true,Modifier.weight(1f,fill=false))
-            if(main) Icon(Icons.Default.ArrowForward,null,tint=Navy)
-        }
+    val palette = MaterialTheme.colorScheme
+    val colors = if (main) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(
+        containerColor = palette.surface, contentColor = palette.primary)
+    Button(onClick = click, modifier = mod.fillMaxWidth().heightIn(min = 58.dp),
+        colors = colors, border = if (main) null else BorderStroke(1.dp, palette.outlineVariant)) {
+        Text(text, fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f, fill = false))
+        if (main) Icon(Icons.Default.ArrowForward, null, Modifier.padding(start = 8.dp))
     }
 }
 
@@ -89,7 +93,7 @@ internal fun Top(previous:String,back:()->Unit,read:()->Unit) {
             Icon(Icons.Default.ChevronLeft,null,Modifier.size(28.dp),tint=Navy)
             Label(previous,18,Navy,true)
         }
-        OutlinedButton(read,Modifier.heightIn(min=48.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=Color.White),
+        OutlinedButton(read,Modifier.heightIn(min=48.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=MaterialTheme.colorScheme.surface),
             contentPadding=PaddingValues(horizontal=13.dp)) {
             Icon(Icons.Default.VolumeUp,null,tint=Navy);Spacer(Modifier.width(6.dp));Label("듣기",18,Navy,true)
         }
@@ -99,7 +103,7 @@ internal fun Top(previous:String,back:()->Unit,read:()->Unit) {
 @Composable
 internal fun Meter(done:Int,total:Int,bar:Color=Green) {
     val progress by animateFloatAsState(done.toFloat()/total.coerceAtLeast(1),label="progress")
-    Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Color(0xffe7eaf4))
+    Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Line)
         .semantics { progressBarRangeInfo=ProgressBarRangeInfo(progress,0f..1f) }) {
         Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(bar))
     }
@@ -126,7 +130,7 @@ internal fun Notice(text:String,ok:Boolean) {
         .background(if(ok) Color(0xffd9f4e8) else Color(0xffffefcd)).padding(14.dp)
         .semantics { liveRegion=LiveRegionMode.Polite },horizontalArrangement=Arrangement.spacedBy(9.dp),
         verticalAlignment=Alignment.CenterVertically) {
-        val ink=if(ok) Green else Color(0xff754009)
+        val ink=if(ok) Color(0xff116949) else Color(0xff754009)
         Icon(if(ok) Icons.Default.CheckCircle else Icons.Default.Lightbulb,null,tint=ink)
         Label(text,19,ink,true)
     }
