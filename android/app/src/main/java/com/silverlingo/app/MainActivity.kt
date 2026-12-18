@@ -37,6 +37,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             SilverLingoTheme {
                 Surface(
@@ -64,13 +65,26 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
     var chatQuestion by rememberSaveable { mutableStateOf("") }
     var returnToChat by rememberSaveable { mutableStateOf(false) }
     val questions = rememberSaveable { examples.indices.shuffled().take(3) }
+    var chatEntry by rememberSaveable { mutableIntStateOf(0) }
     val chatState = rememberSaveableStateHolder()
     val context = androidx.compose.ui.platform.LocalContext.current
-    SideEffect {
-        (context as? android.app.Activity)?.window?.let { window ->
-            window.statusBarColor = (if (destination == "home") com.silverringo.app.Navy
-                else com.silverlingo.app.ui.theme.BackgroundLight).toArgb()
-            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = destination != "home"
+    val openSettings: (SettingsGuide) -> Unit = { goal ->
+        val service = SilverAccessibilityService.instance
+        if (service == null) {
+            android.widget.Toast.makeText(context, "접근성에서 실버링고를 켠 뒤 돌아와 안내를 다시 눌러 주세요.", android.widget.Toast.LENGTH_LONG).show()
+            kr.silverringo.learning.phone.launchPractice(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } else {
+            val screen = when (goal) {
+                SettingsGuide.WIFI -> Settings.ACTION_WIFI_SETTINGS
+                SettingsGuide.BLUETOOTH -> Settings.ACTION_BLUETOOTH_SETTINGS
+                SettingsGuide.SOUND -> Settings.ACTION_SOUND_SETTINGS
+                else -> Settings.ACTION_DISPLAY_SETTINGS
+            }
+            service.beginSettings(goal)
+            if (!kr.silverringo.learning.phone.launchPractice(context, Intent(screen))) {
+                service.finishSettings()
+                android.widget.Toast.makeText(context, "설정 화면을 열 수 없어요.", android.widget.Toast.LENGTH_LONG).show()
+            }
         }
     }
     val home = {
@@ -92,30 +106,14 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
     }
     when (destination) {
         "chat" -> chatState.SaveableStateProvider("chat") {
-            ChatScreen(onExit = home, initialMessage = chatQuestion, serverUrl = chatServerUrl, onAction = { action ->
+            ChatScreen(onExit = home, initialMessage = chatQuestion, entry = chatEntry, serverUrl = chatServerUrl, onAction = { action ->
                 ChatActions.destination(action)?.let { target ->
                     val goal = SettingsGuide.values().find { it.key == target }
                     if (goal == null) {
                         returnToChat = true
                         destination = target
                     } else {
-                        val service = SilverAccessibilityService.instance
-                        if (service == null) {
-                            android.widget.Toast.makeText(context, "접근성에서 실버링고를 켠 뒤 돌아와 안내를 다시 눌러 주세요.", android.widget.Toast.LENGTH_LONG).show()
-                            kr.silverringo.learning.phone.launchPractice(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                        } else {
-                            val screen = when (goal) {
-                                SettingsGuide.WIFI -> Settings.ACTION_WIFI_SETTINGS
-                                SettingsGuide.BLUETOOTH -> Settings.ACTION_BLUETOOTH_SETTINGS
-                                SettingsGuide.SOUND -> Settings.ACTION_SOUND_SETTINGS
-                                else -> Settings.ACTION_DISPLAY_SETTINGS
-                            }
-                            service.beginSettings(goal)
-                            if (!kr.silverringo.learning.phone.launchPractice(context, Intent(screen))) {
-                                service.finishSettings()
-                                android.widget.Toast.makeText(context, "설정 화면을 열 수 없어요.", android.widget.Toast.LENGTH_LONG).show()
-                            }
-                        }
+                        openSettings(goal)
                     }
                 }
             })
@@ -130,7 +128,7 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
             if (returnToChat) TextButton(onClick = exitFeature, modifier = Modifier.fillMaxWidth()) {
                 Text("채팅으로 돌아가기")
             }
-            Column(Modifier.weight(1f)) { MainDashboardScreen() }
+            Column(Modifier.weight(1f)) { MainDashboardScreen(openSettings) }
             if (!returnToChat) tabs()
         }
         else -> HomeScreen(
@@ -140,7 +138,7 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
             onChatClick = { question ->
                 context.stopService(Intent(context, FloatingCompanionService::class.java))
                 chatQuestion = question
-                chatState.removeState("chat")
+                chatEntry++
                 returnToChat = false
                 destination = "chat"
             }

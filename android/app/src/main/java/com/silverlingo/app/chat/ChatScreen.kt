@@ -29,13 +29,13 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: String = BuildConfig.CHAT_BASE_URL,
-               onAction: (ChatAction) -> Unit = {}) {
+               entry: Int = 0, onAction: (ChatAction) -> Unit = {}) {
     val serviceReady = serverUrl.isNotBlank()
     var input by rememberSaveable { mutableStateOf(initialMessage) }
     var messages by rememberSaveable { mutableStateOf(listOf<ChatMessage>()) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var sending by remember { mutableStateOf(false) }
-    var initialHandled by rememberSaveable { mutableStateOf(false) }
+    var handledEntry by rememberSaveable { mutableIntStateOf(-1) }
     val scope = rememberCoroutineScope()
     val scroll = rememberScrollState()
     val client = remember { ChatClient(allowHttp = BuildConfig.DEBUG) }
@@ -88,27 +88,28 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
             error = "질문은 1~1,000자로 적어 주세요."
             return
         }
+        val previous = messages.lastOrNull { it.role == "user" }?.content
         contactRequest(question)?.let {
             voice.stopReading()
             error = null
             contact = it
             return
         }
-        searchRequest(question)?.let {
+        contextualSearch(question, previous)?.let {
             voice.stopReading()
             error = null
             shortcut = it
             return
         }
-        val history = messages.map { message ->
+        val history = messages.takeLast(6).map { message ->
             ChatTurn(message.role, message.content.take(1000))
-        }.takeLast(6)
+        }
         sending = true
         error = null
         scope.launch {
             try {
                 val response = withContext(Dispatchers.IO) { client.send(serverUrl, question, history) }
-                messages = (messages + listOf(ChatMessage("user", question), ChatMessage("assistant", response.reply, response))).takeLast(12)
+                messages = (messages + listOf(ChatMessage("user", question), ChatMessage("assistant", response.reply, response)))
                 input = ""
                 if (voice.enabled) voice.read(response.reply)
             } catch (cancelled: CancellationException) { throw cancelled
@@ -141,54 +142,77 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
             }
         }
     }
-    LaunchedEffect(Unit) {
-        if (!initialHandled) {
-            initialHandled = true
-            if (initialMessage.isNotBlank() && serviceReady) send()
+    LaunchedEffect(entry) {
+        if (handledEntry != entry) {
+            handledEntry = entry
+            if (initialMessage.isNotBlank() && serviceReady) {
+                input = initialMessage
+                send()
+            }
         }
     }
     LaunchedEffect(messages.size, error, sending) { scroll.animateScrollTo(scroll.maxValue) }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
+    val typing = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    Column(Modifier.fillMaxSize().windowInsetsPadding(
+        WindowInsets.systemBars.union(WindowInsets.displayCutout).union(WindowInsets.ime)
+    )) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onExit, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
-                Text("홈으로 돌아가기", fontSize = 18.sp)
-            }
-            TextButton(onClick = voice::toggle, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
-                Text(if (voice.enabled) "자동 읽기 켜짐" else "자동 읽기 꺼짐", fontSize = 18.sp)
-            }
+            TextButton(onClick = onExit) { Text("‹ 홈", fontSize = 19.sp) }
+            Text("링고와 대화", Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Text("자동 읽기", fontSize = 16.sp)
+            Switch(checked = voice.enabled, onCheckedChange = { voice.toggle() }, modifier = Modifier.padding(horizontal = 8.dp))
         }
-        Column(Modifier.weight(1f).verticalScroll(scroll).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                RingoMascot(Modifier.size(56.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("AI 도우미", style = MaterialTheme.typography.headlineMedium)
-                    Text("앱 사용법과 학습 내용을 물어보세요.", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        HorizontalDivider()
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (messages.isEmpty() && !typing) {
+                Column(Modifier.fillMaxWidth().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    RingoMascot(Modifier.size(118.dp))
+                    Text("무엇이 불편하세요?", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text("휴대폰 사용이 어려울 때\n편하게 물어보세요.", fontSize = 20.sp, lineHeight = 30.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text("예시  “글씨가 너무 작아요”", fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (!serviceReady) Text("챗봇 서비스 준비 중", fontSize = 22.sp)
             messages.forEachIndexed { index, message ->
+                if (message.role != "user") Row(verticalAlignment = Alignment.CenterVertically) {
+                    RingoMascot(Modifier.size(38.dp))
+                    Text(" 링고", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                }
                 Card(modifier = Modifier.testTag("chat-message-$index")
-                    .fillMaxWidth(if (message.role == "user") .92f else 1f)
+                    .fillMaxWidth(if (message.role == "user") .86f else 1f)
                     .align(if (message.role == "user") Alignment.End else Alignment.Start),
                     shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = .3f)),
-                    colors = CardDefaults.cardColors(containerColor = if (message.role == "user") SkyContainer else MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.onSurface)) {
+                    colors = CardDefaults.cardColors(containerColor = if (message.role == "user") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                        contentColor = if (message.role == "user") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(if (message.role == "user") "내 질문" else "도우미 답변", fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Text(message.content, fontSize = 20.sp, lineHeight = 30.sp)
                         message.response?.let { reply ->
                             TextButton(onClick = { voice.read(reply.reply) }, enabled = !voice.listening) {
                                 Text("다시 듣기", fontSize = 18.sp)
                             }
-                            if (reply.sources.isNotEmpty()) HorizontalDivider()
-                            if (reply.sources.isNotEmpty()) Text("참고 자료: " + reply.sources.map { source ->
+                            var expanded by remember { mutableStateOf(false) }
+                            if (reply.sources.isNotEmpty()) TextButton(onClick = { expanded = !expanded }) {
+                                Text(if (expanded) "참고 자료 접기" else "참고 자료 보기")
+                            }
+                            if (expanded) Text("참고 자료: " + reply.sources.map { source ->
                                 val category = when (source.category) { "learning" -> "학습 자료"; "assistant" -> "생활 가이드"; else -> "앱 안내" }
                                 val status = when (source.status) { "implemented" -> "구현 자료"; "prototype" -> "시험 구현"; "placeholder" -> "준비 중"; "idea" -> "구상 단계"; else -> "참고 자료" }
                                 "$category · $status"
                             }.distinct().joinToString(", "), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            ChatActions.allowed(reply).forEach { action ->
+                            val prompt = messages.getOrNull(index - 1)?.content.orEmpty()
+                            val actions = ChatActions.forAnswer(prompt, reply)
+                            if (actions.isEmpty()) {
+                                suggestedSearch(prompt, reply.reply)?.let { suggestion ->
+                                    Button(onClick = { voice.stopReading(); shortcut = suggestion }, enabled = !sending,
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                                        Text(suggestion.target.title, fontSize = 19.sp)
+                                    }
+                                }
+                            }
+                            actions.forEach { action ->
                                 Button(onClick = { onAction(action) }, enabled = !sending, colors = com.silverlingo.app.ui.theme.silverButtonColors(),
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
                                     Text(action.label, fontSize = 20.sp, color = LocalContentColor.current)
@@ -214,33 +238,35 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = {
-                if (voice.listening) voice.cancel()
-                else if (context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
-                    android.content.pm.PackageManager.PERMISSION_GRANTED) listen()
-                else permission.launch(android.Manifest.permission.RECORD_AUDIO)
-            }, enabled = serviceReady && !sending, modifier = Modifier.heightIn(min = 52.dp)) {
-                Text(if (voice.listening) "취소" else if (input.isBlank()) "🎤 말하기" else "🎤 이어 말하기", fontSize = 18.sp)
-            }
-            Text(when {
-                voice.finishing -> "말씀을 정리하고 있어요"
-                voice.listening -> "듣고 있어요"
-                else -> voice.notice
-            }, Modifier.weight(1f).padding(start = 8.dp), fontSize = 16.sp)
-        }
+        HorizontalDivider()
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(appendSpeech(input, voice.partial), { input = it }, readOnly = voice.listening, label = { Text("질문 입력", fontSize = 18.sp) }, enabled = serviceReady && !sending,
                 textStyle = LocalTextStyle.current.copy(fontSize = 20.sp), shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface, disabledTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant, disabledBorderColor = MaterialTheme.colorScheme.outline),
-                supportingText = { Text("${appendSpeech(input, voice.partial).length}/1,000자", fontSize = 16.sp) }, modifier = Modifier.weight(1f), maxLines = 4,
+                supportingText = if (input.length < 900) null else ({ Text("${input.length}/1,000자", fontSize = 16.sp) }), modifier = Modifier.weight(1f), maxLines = if (typing) 2 else 4,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { send() }))
-            Button(onClick = { send() }, enabled = serviceReady && !sending && (voice.listening || (input.isNotBlank() && input.length <= 1000)),
-                colors = com.silverlingo.app.ui.theme.silverButtonColors(),
+            OutlinedButton(onClick = { send() }, enabled = serviceReady && !sending && (voice.listening || (input.isNotBlank() && input.length <= 1000)),
+                colors = ButtonDefaults.outlinedButtonColors(),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 16.dp),
                 modifier = Modifier.heightIn(min = 64.dp).widthIn(min = 80.dp)) { Text("보내기", fontSize = 20.sp, color = LocalContentColor.current) }
         }
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(onClick = {
+                if (voice.listening) voice.cancel()
+                else if (context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
+                    android.content.pm.PackageManager.PERMISSION_GRANTED) listen()
+                else permission.launch(android.Manifest.permission.RECORD_AUDIO)
+            }, enabled = serviceReady && !sending, modifier = Modifier.weight(1f).heightIn(min = 54.dp)) {
+                Text(if (voice.listening) "취소" else if (input.isBlank()) "🎤 말로 질문하기" else "🎤 이어 말하기", fontSize = 18.sp)
+            }
+            if (voice.listening || voice.finishing || voice.notice.isNotBlank()) Text(when {
+                voice.finishing -> "말씀을 정리하고 있어요"
+                voice.listening -> "듣고 있어요"
+                else -> voice.notice
+            }, Modifier.weight(1f).padding(start = 8.dp), fontSize = 16.sp)
+        }
+
     }
 }

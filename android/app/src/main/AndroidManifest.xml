@@ -52,6 +52,7 @@
         <!-- 1. 메인 대시보드 액티비티 (Jetpack Compose) -->
         <activity
             android:name=".MainActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.SilverLingo">
