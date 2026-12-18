@@ -17,7 +17,7 @@ import org.junit.Test
 class LearningContrastTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun actualWeekButtonKeepsWhiteTextUnderBlackHostStyle() {
+    @Test fun weekCardKeepsNavyLabelOnLightBackground() {
         compose.setContent {
             MaterialTheme(typography = Typography) {
                 CompositionLocalProvider(LocalTextStyle provides TextStyle(color = Color.Black)) {
@@ -26,7 +26,7 @@ class LearningContrastTest {
             }
         }
         compose.onNodeWithText("스마트폰 교육").performClick()
-        val pixels = compose.onNodeWithText("1주차 · 스마트폰 기본 기능 익히기", useUnmergedTree = true)
+        val pixels = compose.onNodeWithText("스마트폰 기본 기능 익히기", useUnmergedTree = true)
             .performScrollTo().captureToImage().toPixelMap()
         var white = 0
         var navy = 0
@@ -35,7 +35,7 @@ class LearningContrastTest {
             if (color.red > .9f && color.green > .9f && color.blue > .9f) white++
             if (color.red < .2f && color.green < .2f && color.blue < .4f) navy++
         }
-        assertTrue("White label glyphs must render", white > 20)
-        assertTrue("Label must remain on a navy button", navy > 20)
+        assertTrue("Light card must render", white > 20)
+        assertTrue("Navy label must render", navy > 20)
     }
 }

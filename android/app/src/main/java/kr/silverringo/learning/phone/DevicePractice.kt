@@ -62,7 +62,7 @@ internal fun DeviceSettingsPractice(guided: Boolean, onFinished: (String) -> Uni
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Text(if(guided) "실제 기기로 따라 연습" else "혼자 하는 최종 실습",fontSize=28.sp, color = LocalContentColor.current)
         Text("목표: 미디어 소리를 높이고 낮추기 · 글자 크기 선택하기",fontSize=22.sp, color = LocalContentColor.current)
-        if(guided) { PhoneDiagram("volume");Text("휴대폰 옆면의 음량 버튼 위쪽과 아래쪽을 각각 눌러 보세요. 최댓값이면 먼저 낮추고, 최솟값이면 먼저 높입니다.", color = LocalContentColor.current) }
+        if(guided) { Text("휴대폰 옆면의 음량 버튼 위쪽과 아래쪽을 각각 눌러 보세요. 최댓값이면 먼저 낮추고, 최솟값이면 먼저 높입니다.", color = LocalContentColor.current) }
         Text("미디어 음량 $lastVolume / ${audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)}\n높이기 ${if(rose) "확인 ✓" else "기다리는 중"} · 낮추기 ${if(fell) "확인 ✓" else "기다리는 중"}",fontSize=22.sp, color = LocalContentColor.current)
         Text("밝기는 교육 설명에서만 다뤄요. 실제 밝기 변경은 완료 조건이 아닙니다.", color = LocalContentColor.current)
         if(guided) Text("글자 크기: 설정 → 디스플레이 → 글자 크기와 스타일. 미리보기로 편한 크기를 찾으세요. 지금 크기가 편하면 유지해도 됩니다.", color = LocalContentColor.current)
@@ -91,15 +91,15 @@ internal fun ExternalAppPractice(lesson: PhoneLesson, onFinished: (String) -> Un
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Text("실제 앱에서 최종 실습",fontSize=28.sp, color = LocalContentColor.current)
         Text(lesson.title,fontSize=24.sp, color = LocalContentColor.current)
-        Text("실습 번호: 010-6344-2138",fontSize=24.sp, color = LocalContentColor.current)
+        Text("연습할 상대의 번호를 직접 입력하세요.",fontSize=24.sp, color = LocalContentColor.current)
         Text("실제 전화·문자는 상대와 연습할 수 있을 때 진행해요. 연결된 앱의 발신·전송·저장 버튼은 직접 누릅니다. 수신 실습에는 상대의 전화나 답장이 필요해요.", color = LocalContentColor.current)
         Text("완료는 본인 확인으로 기록해요. 앱 실행만으로 발신·수신·저장 성공을 판정하지 않습니다.",fontSize=19.sp, color = LocalContentColor.current)
         PhoneButton(labels[0]) {
             val intent=when(lesson) {
-                PhoneLesson.CALLS -> Intent(Intent.ACTION_DIAL, Uri.parse("tel:$PRACTICE_PHONE"))
+                PhoneLesson.CALLS -> Intent(Intent.ACTION_DIAL)
                 PhoneLesson.CONTACTS -> Intent(Intent.ACTION_INSERT).setType(ContactsContract.Contacts.CONTENT_TYPE)
-                    .putExtra(ContactsContract.Intents.Insert.NAME,"연습 친구").putExtra(ContactsContract.Intents.Insert.PHONE,PRACTICE_PHONE)
-                else -> Intent(Intent.ACTION_SENDTO,Uri.parse("smsto:$PRACTICE_PHONE")).putExtra("sms_body","안녕하세요")
+                    .putExtra(ContactsContract.Intents.Insert.NAME,"연습 친구")
+                else -> Intent(Intent.ACTION_SENDTO,Uri.parse("smsto:")).putExtra("sms_body","안녕하세요")
             }
             if(launchPractice(context,intent)) openedFirst=true else notice="연결할 앱이 없어요. 가상 실습으로 연습할 수 있어요."
         }

@@ -16,6 +16,6 @@ class PracticeEvidenceTest {
     }
     @Test fun teachingCoversEveryLessonAndUsesConfiguredNumber() {
         for(lesson in PhoneLesson.entries) assertEquals(3, teachingCards(lesson).size)
-        assertEquals("01063442138", PRACTICE_PHONE)
+        assertEquals("01000000000", PRACTICE_PHONE)
     }
 }

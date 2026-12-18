@@ -12,16 +12,30 @@ import org.junit.Test
 class SmartphoneLearningTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    @Test fun mainTabsStayOnLearningRootOnly() {
+        compose.onNodeWithText("배우기").performClick()
+        compose.onNodeWithText("배우기").assertIsSelected()
+        compose.onNodeWithText("홈").assertIsDisplayed()
+        compose.onNodeWithText("가이드").assertIsDisplayed()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("스마트폰 교육"))
+        compose.onNodeWithText("스마트폰 교육").performClick()
+        compose.onNodeWithText("홈").assertDoesNotExist()
+        compose.onNodeWithText("배움터").performClick()
+        compose.onNodeWithText("홈").performClick()
+        compose.onNodeWithText("무엇을\n도와드릴까요?").assertIsDisplayed()
+    }
+
     private fun openWeekOne() {
         compose.onNodeWithText("배우기").performClick()
         compose.onNodeWithText("스마트폰 교육").performClick()
-        compose.onNodeWithText("1주차 · 스마트폰 기본 기능 익히기").performScrollTo().performClick()
+        compose.onNodeWithText("스마트폰 기본 기능 익히기").performScrollTo().performClick()
     }
     @Test fun settingsPersistWithoutChangingKioskProgress() {
         val prefs = compose.activity.getSharedPreferences("sr_learning", Context.MODE_PRIVATE)
         val kioskBefore = prefs.getBoolean("kiosk4_done_1", false)
         val legacyBefore = prefs.getBoolean("done_1", false)
-        prefs.edit().remove("smartphone.week1.settings.done").remove("smartphone.week1.settings.result").commit()
+        prefs.edit().remove("smartphone.week1.settings.resume").remove("smartphone.week1.settings.resume.page")
+            .remove("smartphone.week1.settings.done").remove("smartphone.week1.settings.result").commit()
         openWeekOne()
         compose.onNodeWithText("밝기·소리·글자 크기").performClick()
         repeat(2) { compose.onNodeWithText("다음 설명").performScrollTo().performClick() }
@@ -54,11 +68,37 @@ class SmartphoneLearningTest {
         compose.onNodeWithText("1주차 학습 목록").performScrollTo().performClick()
         compose.onNodeWithText("완료 · 다시 연습하기").assertExists()
     }
-    @Test fun futureWeeksAreVisibleButPracticeIsUnavailable() {
+    @Test fun cameraCourseRequiresIndependentPractice() {
+        fun tap(text:String) {
+            val button=compose.onNodeWithText(text)
+            if(!button.isDisplayed()) button.performScrollTo()
+            button.performClick()
+        }
+        fun shutter() = compose.onNodeWithContentDescription("사진 찍기").performScrollTo().performClick()
+        val prefs = compose.activity.getSharedPreferences("sr_learning", Context.MODE_PRIVATE)
+        prefs.edit().remove("smartphone.week2.photo.resume").remove("smartphone.week2.photo.done").commit()
         compose.onNodeWithText("배우기").performClick()
-        compose.onNodeWithText("스마트폰 교육").performClick()
-        compose.onNodeWithText("2주차 · 카카오톡 기본 사용법").performScrollTo().performClick()
-        compose.onNodeWithText("채팅방 열고 닫기").assertExists()
-        compose.onNode(hasText("채팅방 열고 닫기") and hasClickAction()).assertIsNotEnabled()
+        tap("스마트폰 교육")
+        tap("카메라 앱 사용법")
+        tap("사진 찍기")
+        tap("다음 설명")
+        tap("따라 하기 시작")
+        compose.onNodeWithTag("practice:사진").performScrollTo()
+        compose.onNodeWithContentDescription("사진").onParent().performTouchInput { click(topLeft + androidx.compose.ui.geometry.Offset(12f,12f)) }
+        compose.onNodeWithText("한 번 더 해 보세요.").assertExists()
+        compose.onNodeWithTag("practice:사진").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(850)
+        shutter()
+        compose.mainClock.advanceTimeBy(850)
+        assertFalse(prefs.getBoolean("smartphone.week2.photo.done",false))
+        tap("연습 화면에서 혼자 하기")
+        compose.onNodeWithTag("practice:사진").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(850)
+        compose.activityRule.scenario.recreate()
+        shutter()
+        compose.mainClock.advanceTimeBy(850)
+        compose.waitUntil { prefs.getBoolean("smartphone.week2.photo.done",false) }
+        tap("수업 목록으로")
+        compose.onNodeWithText("완료 · 다시 연습하기").assertExists()
     }
 }

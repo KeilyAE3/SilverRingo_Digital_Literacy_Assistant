@@ -1,10 +1,11 @@
 package kr.silverringo.learning.phone
 
-import kr.silverringo.learning.learningButtonColors
+import kr.silverringo.learning.*
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -60,7 +61,8 @@ internal fun GuidedSimulationScreen(lesson: PhoneLesson, onExit: () -> Unit, onC
     BackHandler(onBack = back)
     val act: (PhoneAction) -> Unit = { state = reducePhone(state, it) }
     Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("스마트폰 교육 › 1주차", fontSize = 18.sp, color = LocalContentColor.current)
+        Top("이전으로",back) { speak(if(state.guided && !state.complete) lesson.guides[state.stage] else lesson.task) }
+        Ribbon(if(state.guided) 1 else 2)
         Text(lesson.title, fontSize = 28.sp, modifier = Modifier.semantics { heading() }, color = LocalContentColor.current)
         if(!started) {
             Text(lesson.concept, fontSize = 22.sp, color = LocalContentColor.current)
@@ -76,19 +78,18 @@ internal fun GuidedSimulationScreen(lesson: PhoneLesson, onExit: () -> Unit, onC
             PhoneButton("다시 연습하기") { state = PhoneState(lesson, guided = state.guided); reported = false; started = false }
             PhoneButton("1주차 학습 목록") { onExit() }
         } else {
-            Text("${state.stage + 1} / ${lesson.guides.size} 단계 · ${if(state.guided) "학습 모드" else "혼자 연습"}", fontSize = 18.sp, color = LocalContentColor.current)
-            Text(lesson.task, fontSize = 20.sp, color = LocalContentColor.current)
+            Label("${state.stage+1} / ${lesson.guides.size}   직접 눌러 보세요",18,Muted,true)
+            if(!state.guided) Label(lesson.task,21)
             if(state.guided) Text(lesson.guides[state.stage], fontSize = 23.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = LocalContentColor.current)
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F3F8))) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text("가상 스마트폰 · 연습용", fontSize = 17.sp, color = LocalContentColor.current)
                     PhoneSimulation(state, act)
                 }
             }
             if(state.feedback.isNotEmpty()) Text(state.feedback, fontSize = 22.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = LocalContentColor.current)
-            PhoneButton("힌트 보기") { act(PhoneAction.Hint) }
-            PhoneButton("음성 안내 듣기") { act(PhoneAction.Hint); speak(lesson.guides[state.stage]) }
-            PhoneButton("처음부터 다시 연습") { state = PhoneState(lesson, guided = state.guided); reported = false }
+            Action("힌트 보기",main=false) { act(PhoneAction.Hint) }
+            Action("음성 안내 듣기",main=false) { act(PhoneAction.Hint); speak(lesson.guides[state.stage]) }
+            Action("처음부터 다시 연습",main=false) { state = PhoneState(lesson, guided = state.guided); reported = false }
         }
         OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("이전으로", fontSize = 20.sp, color = LocalContentColor.current) }
         if(started && !state.complete) OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("학습 목록으로", fontSize = 20.sp, color = LocalContentColor.current) }
@@ -119,28 +120,22 @@ private fun PhoneSimulation(s: PhoneState, act: (PhoneAction) -> Unit) {
             0 -> PhoneButton("전화", next)
             1 -> {
                 Text(s.number.ifEmpty { "전화번호를 입력하세요" }, fontSize = 24.sp, color = LocalContentColor.current)
-                listOf("123", "456", "789", "*0#").forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { digit -> Button(colors = learningButtonColors(), onClick = { act(PhoneAction.Number(s.number + digit)) }, modifier = Modifier.weight(1f).heightIn(min = 64.dp)) { Text(digit.toString(), fontSize = 26.sp, color = LocalContentColor.current) } }
-                    }
-                }
-                PhoneButton("한 글자 지우기") { act(PhoneAction.Number(s.number.dropLast(1))) }
-                PhoneButton("전화 걸기", next)
+                DialPad(s, act)
             }
             2 -> { Text("연습 친구와 모의 통화 중", fontSize = 24.sp, color = LocalContentColor.current); PhoneButton("통화 종료", next) }
             3 -> { Text("연습 친구에게 전화가 왔어요", fontSize = 24.sp, color = LocalContentColor.current); PhoneButton("받기", next) }
             4 -> { Text("전화를 받았어요 · 모의 통화 중", fontSize = 24.sp, color = LocalContentColor.current); PhoneButton("통화 종료", next) }
         }
         PhoneLesson.CONTACTS -> when(s.stage) {
-            0 -> PhoneButton("연락처", next)
-            1 -> { Text("연락처 목록이 비어 있어요", fontSize = 22.sp, color = LocalContentColor.current); PhoneButton("새 연락처 추가", next) }
+            0 -> RecordedScreen(Screen.CONTACT_TAB, null, s.guided, "연락처") { if (it=="연락처") next() else act(PhoneAction.Hint) }
+            1 -> RecordedScreen(Screen.CONTACT_PLUS, null, s.guided, "새 연락처 추가") { if (it=="새 연락처 추가") next() else act(PhoneAction.Hint) }
             2 -> {
                 PhoneField("이름", s.name, { act(PhoneAction.Name(it)) })
                 PhoneField("전화번호", s.number, { act(PhoneAction.Number(it)) }, true)
                 PhoneButton("저장", next)
             }
             3 -> { Text("${s.name} 연락처를 저장했어요", fontSize = 22.sp, color = LocalContentColor.current); PhoneField("이름 검색", s.query, { act(PhoneAction.Query(it)) }); PhoneButton("검색", next) }
-            4 -> { Text("검색 결과 1개", fontSize = 22.sp, color = LocalContentColor.current); PhoneButton("${s.name}\n${s.number}", next) }
+            4 -> { RecordedScreen(Screen.SAVED, "연습 친구", false); PhoneButton("${s.name}\n${s.number}", next) }
         }
         PhoneLesson.MESSAGES -> when(s.stage) {
             0 -> PhoneButton("문자", next)
@@ -161,7 +156,7 @@ private fun PhoneField(label: String, value: String, onChange: (String) -> Unit,
 }
 @Composable
 internal fun PhoneButton(label: String, onClick: () -> Unit) {
-    Button(colors = learningButtonColors(), onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp)) { Text(label, fontSize = 22.sp, color = LocalContentColor.current) }
+    Action(label,click=onClick)
 }
 
 @Composable
@@ -182,4 +177,31 @@ internal fun rememberPhoneSpeaker(): (String) -> Unit {
     }
     return { text -> if(ready) { tts?.setSpeechRate(0.85f); tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "smartphone") }
         else Toast.makeText(context, "한국어 음성을 사용할 수 없어요. 화면 안내를 읽어 주세요.", Toast.LENGTH_LONG).show() }
+}
+
+@Composable
+internal fun DialPad(s: PhoneState, act: (PhoneAction) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1080f/1260)) {
+        RecordedScreen(Screen.CALL, null, s.guided && s.number == PRACTICE_PHONE)
+        val width = maxWidth
+        val height = maxHeight
+        fun digit(key: String) {
+            when(key) {
+                "전화 걸기" -> act(PhoneAction.Continue)
+                "지우기" -> act(PhoneAction.Number(s.number.dropLast(1)))
+                else -> act(PhoneAction.Number(s.number + key))
+            }
+        }
+        val keys = "123456789*0#"
+        for (i in 0..13) {
+            val row = i/3
+            val col = if (i>=12) i-11 else i%3
+            val key = when(i) { 12 -> "전화 걸기"; 13 -> "지우기"; else -> keys[i].toString() }
+            val top = if (row==4) 807 else row*202
+            Box(Modifier.offset(width*col/3, height*top/1260)
+                .size(width/3, height*(if (row==4) 245 else 202)/1260)
+                .semantics { contentDescription = key }
+                .clickable(role = Role.Button) { digit(key) })
+        }
+    }
 }

@@ -40,8 +40,8 @@ fun reducePhone(s: PhoneState, action: PhoneAction): PhoneState {
     val error = when {
         s.lesson == PhoneLesson.SETTINGS && s.stage == 1 && s.brightness != 70 -> "밝기 목표는 70%예요. 다시 조절해 보세요."
         s.lesson == PhoneLesson.SETTINGS && s.stage == 2 && s.volume != 40 -> "소리 목표는 40%예요. 다시 조절해 보세요."
-        s.lesson == PhoneLesson.CALLS && s.stage == 1 && !validNumber -> "연습 번호 010-6344-2138을 확인해 주세요."
-        s.lesson == PhoneLesson.CONTACTS && s.stage == 2 && (s.name.trim() != "연습 친구" || !validNumber) -> "이름은 연습 친구, 번호는 010-6344-2138으로 저장해 주세요."
+        s.lesson == PhoneLesson.CALLS && s.stage == 1 && !validNumber -> "연습 번호 ${PRACTICE_DISPLAY}을 확인해 주세요."
+        s.lesson == PhoneLesson.CONTACTS && s.stage == 2 && (s.name.trim() != "연습 친구" || !validNumber) -> "이름은 연습 친구, 번호는 ${PRACTICE_DISPLAY}으로 저장해 주세요."
         s.lesson == PhoneLesson.CONTACTS && s.stage == 3 && s.query.trim() != "연습 친구" -> "저장한 이름 ‘연습 친구’로 검색해 보세요."
         s.lesson == PhoneLesson.MESSAGES && s.stage == 3 && (!validNumber || s.message.trim() != "안녕하세요") -> "받는 번호와 ‘안녕하세요’라는 내용을 확인해 주세요."
         else -> ""
