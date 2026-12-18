@@ -25,7 +25,7 @@
      - 복잡한 용어 대신 **큰 글씨의 쉬운 설명(말풍선)과 음성 안내**를 제공.
      - 어르신이 스스로 필요한 행동을 수월하게 완료할 수 있도록 끝까지 1:1 밀착 동행.
 2. **백엔드 & 시스템 구조**
-   - 백엔드: Java + Spring Boot (사이트별 가이드 메타데이터/시나리오 JSON 서빙, 지원 사이트 규칙 관리)
+   - 백엔드: 없음 (예전 Spring Boot는 미사용으로 삭제, 대화 83)
    - 프론트엔드/클라이언트:
      - **공식 네이티브 클라이언트 (확정 / 구축 완료)**: **Android (Kotlin 2.0 + Jetpack Compose, `android/`)**
        - **똑닥 공식 앱 연동**: 기기에 공식 앱(`com.bbros.sayup`) 설치 시 즉시 실행 및 오버레이 상주, 미설치 시 어르신 맞춤 설치 안내 다이얼로그(`AppInstallOrWebDialog`) 제공
@@ -38,7 +38,7 @@
        - **스마트 노드 탐지 및 화면 오버레이**: `SilverAccessibilityService` (`AccessibilityService` 기반 화면 버튼 텍스트 실시간 감지 및 노란색 펄스 링/말풍선 렌더링)
        - **어르신 맞춤 대시보드 UI**: Material3 Compose (20sp 이상 대형 글씨, 56dp 터치 타깃, 7:1 고대비)
        - **온디바이스 제로-서버 저장소**: `UserProfileManager` (`EncryptedSharedPreferences` 암호화 로컬 보관)
-     - **브라우저 확장 프로그램 (보조/PC용)**: 실제 웹사이트 DOM 직접 주입 오버레이 (`extension/content.js`, `overlay.css`)
+     - ~~브라우저 확장 프로그램~~: 삭제됨 (대화 83, 폐기된 코레일 코드 포함)
 3. **모바일 우선 설계**
    - 기준 너비 360~412px, PC에서는 가운데 최대 480px로 표시
    - 기본 글자 20px 이상, 버튼 높이 56px 이상, 대비 7:1 이상

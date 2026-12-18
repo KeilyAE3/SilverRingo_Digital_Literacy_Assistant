@@ -100,7 +100,7 @@ object UniversalGuide {
             if (window.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY ||
                 window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) continue
             val root = window.root ?: continue
-            // 실버링고가 띄운 플로팅 창은 제외 (실버링고 앱 화면 자체는 TYPE_APPLICATION이라 해석 대상)
+            // 춘식이가 띄운 플로팅 창은 제외 (춘식이 앱 화면 자체는 TYPE_APPLICATION이라 해석 대상)
             if (window.type == AccessibilityWindowInfo.TYPE_SYSTEM && root.packageName == ownPackage) continue
             roots += root
             window.getBoundsInScreen(bounds)

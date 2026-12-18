@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "notes": "2026-10-29: main 1차 통합의 실제 화면 연결 및 기존 D HTTP 계약을 반영. 액션 자동 실행과 실기기 전체 검증은 별도다.",
+  "entries": [
+    {
+      "id": "app:overview",
+      "title": "춘식이 디지털 도우미",
+      "summary": "춘식이는 사용자가 디지털 기술을 배우고 생활 속 디지털 작업을 안내받도록 돕는 앱입니다. 홈에 IT 기능 배우기와 생활 가이드 메뉴가 있습니다.",
+      "content": "춘식이는 사용자가 디지털 기술을 배우고 생활 속 디지털 작업을 안내받도록 돕는 앱입니다. 홈에 IT 기능 배우기와 생활 가이드 메뉴가 있습니다.",
+      "keywords": [
+        "춘식이",
+        "앱 소개",
+        "디지털 도우미",
+        "어떤 앱",
+        "무엇"
+      ],
+      "aliases": [
+        "실버링고",
+        "이 앱이 뭐야",
+        "어떤 앱인지",
+        "쓸 수 있는 기능"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "hjh",
+        "path": "silverRingo/app/src/main/java/com/silverringo/app/HomeScreen.kt",
+        "kind": "code",
+        "commit": "28772a853240c2a4794233547c9a44ca5f587492"
+      },
+      "related_action_ids": []
+    },
+    {
+      "id": "app:learning_menu",
+      "title": "IT 기능 배우기",
+      "summary": "배우기에서 스마트폰 5주 23개 실습, 키오스크 5단계 주문 연습, 화면 기호 익히기와 퀴즈를 선택합니다. 스마트폰 수업은 1주차 기본 기능, 2주차 카메라, 3주차 카카오톡 기초, 4주차 카카오톡 활용, 5주차 유튜브입니다. 실습은 연습 화면에서 진행합니다.",
+      "content": "배우기에서 스마트폰 5주 23개 실습, 키오스크 5단계 주문 연습, 화면 기호 익히기와 퀴즈를 선택합니다. 스마트폰 수업은 1주차 기본 기능, 2주차 카메라, 3주차 카카오톡 기초, 4주차 카카오톡 활용, 5주차 유튜브입니다. 실습은 연습 화면에서 진행합니다.",
+      "keywords": [
+        "학습",
+        "배우기",
+        "IT 기능",
+        "메뉴"
+      ],
+      "aliases": [
+        "공부하기",
+        "배울 수 있어",
+        "키오스크 배우기 메뉴"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "jib",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "8bbeb9a5fe30580ffa336adb024c0504c5c5d2e5"
+      },
+      "related_action_ids": []
+    },
+    {
+      "id": "app:guide_menu",
+      "title": "생활 가이드",
+      "summary": "가이드에서 다른 앱 화면 설명받기, 화면과 소리, 기기 연결, 전화와 문자, 생활 속 검색, 앱 사용 안내를 선택합니다. 똑닥 병원 접수는 앱 사용 안내에서 열며 실제 접수는 사용자가 직접 합니다.",
+      "content": "가이드에서 다른 앱 화면 설명받기, 화면과 소리, 기기 연결, 전화와 문자, 생활 속 검색, 앱 사용 안내를 선택합니다. 똑닥 병원 접수는 앱 사용 안내에서 열며 실제 접수는 사용자가 직접 합니다.",
+      "keywords": [
+        "생활 가이드",
+        "도움",
+        "안내"
+      ],
+      "aliases": [
+        "도우미 켜기",
+        "어디서 안내받아"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/MainActivity.kt",
+        "kind": "code",
+        "commit": "2e8f75e517b09770f1629ce04bc579f691863cc0"
+      },
+      "related_action_ids": [
+        "open_guide_home"
+      ]
+    },
+    {
+      "id": "app:chat_input",
+      "title": "AI 채팅 입력",
+      "summary": "홈에서 AI 도우미와 대화하기를 누르고 입력하거나 말로 질문하세요. 답변 아래 관련 기능 버튼이 표시될 수 있습니다.",
+      "content": "홈에서 AI 도우미와 대화하기를 누르고 입력하거나 말로 질문하세요. 답변 아래 관련 기능 버튼이 표시될 수 있습니다.",
+      "keywords": [
+        "채팅",
+        "AI 대화",
+        "질문",
+        "문자 입력"
+      ],
+      "aliases": [
+        "도우미에게 물어보기",
+        "챗봇 대화"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "SilverRingo_Chat-bot/INTEGRATION_CONTRACT.md",
+        "kind": "integration_doc",
+        "commit": "2e8f75e517b09770f1629ce04bc579f691863cc0"
+      },
+      "related_action_ids": []
+    },
+    {
+      "id": "app:voice_input",
+      "title": "음성 입력 버튼",
+      "summary": "춘식이와 대화에서 말로 질문하기를 누르고 마이크를 허용하면 말한 내용이 글자로 보입니다. 보내기를 누를 수 있고 자동 읽기는 대화 상단에서 바꿀 수 있습니다.",
+      "content": "춘식이와 대화에서 말로 질문하기를 누르고 마이크를 허용하면 말한 내용이 글자로 보입니다. 보내기를 누를 수 있고 자동 읽기는 대화 상단에서 바꿀 수 있습니다.",
+      "keywords": [
+        "음성 입력",
+        "마이크",
+        "말하기"
+      ],
+      "aliases": [
+        "말로 질문",
+        "목소리로 질문"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "hjh",
+        "path": "silverRingo/app/src/main/java/com/silverringo/app/HomeScreen.kt",
+        "kind": "code",
+        "commit": "28772a853240c2a4794233547c9a44ca5f587492"
+      },
+      "related_action_ids": []
+    },
+    {
+      "id": "app:phone_overlay",
+      "title": "삼성 전화 앱 아이콘 안내",
+      "summary": "삼성 갤럭시 기본 전화 앱(com.samsung.android.dialer), 연락처 앱(com.samsung.android.app.contacts), 통화 화면(com.samsung.android.incallui)의 버튼 뜻을 설명합니다. 생활 가이드의 다른 앱 화면 설명받기를 켠 뒤 해당 앱을 먼저 열고 떠 있는 춘식이를 누르세요. 다음 버튼으로 설명을 넘깁니다. 키패드·최근기록·부재중 전화·연락처 추가·전화 걸기·받기·거절·끊기·스피커·음소거를 구분하며, 숫자판은 한 덩어리로 설명합니다. 전화를 대신 걸거나 받거나 끊지 않습니다. 다른 제조사 전화 앱은 전용 지원으로 보장하지 않습니다.",
+      "content": "삼성 갤럭시 기본 전화 앱(com.samsung.android.dialer), 연락처 앱(com.samsung.android.app.contacts), 통화 화면(com.samsung.android.incallui)의 버튼 뜻을 설명합니다. 생활 가이드의 다른 앱 화면 설명받기를 켠 뒤 해당 앱을 먼저 열고 떠 있는 춘식이를 누르세요. 다음 버튼으로 설명을 넘깁니다. 키패드·최근기록·부재중 전화·연락처 추가·전화 걸기·받기·거절·끊기·스피커·음소거를 구분하며, 숫자판은 한 덩어리로 설명합니다. 전화를 대신 걸거나 받거나 끊지 않습니다. 다른 제조사 전화 앱은 전용 지원으로 보장하지 않습니다.",
+      "keywords": [
+        "전화",
+        "전화 앱",
+        "키패드",
+        "숫자판",
+        "최근기록",
+        "부재중",
+        "연락처",
+        "스피커",
+        "음소거",
+        "전화 받기",
+        "전화 끊기",
+        "오버레이"
+      ],
+      "aliases": [
+        "못 받은 전화",
+        "전화기 그림",
+        "초록색 전화기",
+        "빨간 전화기",
+        "통화중 숫자",
+        "전화 버튼 뜻"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "Juno",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/PhoneGuide.kt",
+        "kind": "code",
+        "commit": "07348e0284c55510cda0e4c0c83fac29473da111"
+      },
+      "related_action_ids": [
+        "open_screen_help"
+      ]
+    },
+    {
+      "id": "app:common_overlay",
+      "title": "설정과 기본 앱의 공통 버튼 안내",
+      "summary": "지금 보이는 버튼을 짚어 뜻을 알려 줍니다. 접근성을 켜고 설명을 시작한 뒤 다른 앱을 열어 떠 있는 춘식이를 누릅니다. 삼성 설정·전화·메시지와 공통 아이콘을 지원합니다. 설정의 연결·소리·디스플레이·밝기 막대와 삼성 메시지의 새 메시지·보내기·첨부·사진 버튼 등을 설명합니다. 모든 화면을 인식하지는 못하며 보안·인증 화면은 제외합니다.",
+      "content": "지금 보이는 버튼을 짚어 뜻을 알려 줍니다. 접근성을 켜고 설명을 시작한 뒤 다른 앱을 열어 떠 있는 춘식이를 누릅니다. 삼성 설정·전화·메시지와 공통 아이콘을 지원합니다. 설정의 연결·소리·디스플레이·밝기 막대와 삼성 메시지의 새 메시지·보내기·첨부·사진 버튼 등을 설명합니다. 모든 화면을 인식하지는 못하며 보안·인증 화면은 제외합니다.",
+      "keywords": [
+        "설정",
+        "설정 앱",
+        "아이콘",
+        "버튼",
+        "와이파이",
+        "블루투스",
+        "손전등",
+        "검색창",
+        "구글",
+        "오버레이",
+        "모든 앱 도우미",
+        "메시지 앱",
+        "첨부",
+        "문자 앱",
+        "버튼 뜻",
+        "화면 설명"
+      ],
+      "aliases": [
+        "톱니바퀴",
+        "점 세개",
+        "뒤로 화살표",
+        "구글 G",
+        "버튼이 무슨 뜻",
+        "설정화면 안내"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "Juno",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/UniversalGuide.kt",
+        "kind": "code",
+        "commit": "07348e0284c55510cda0e4c0c83fac29473da111"
+      },
+      "related_action_ids": [
+        "open_screen_help"
+      ]
+    },
+    {
+      "id": "app:settings_font",
+      "title": "글자 크기 안내",
+      "summary": "갤럭시 한국어 설정에서 글자 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "content": "갤럭시 한국어 설정에서 글자 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "keywords": [
+        "글자 크기",
+        "글씨가 작아"
+      ],
+      "aliases": [
+        "글씨가 작아"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      },
+      "related_action_ids": [
+        "guide_font"
+      ]
+    },
+    {
+      "id": "app:settings_size",
+      "title": "화면 표시 크기 안내",
+      "summary": "갤럭시 한국어 설정에서 화면 표시 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "content": "갤럭시 한국어 설정에서 화면 표시 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "keywords": [
+        "화면 표시 크기",
+        "아이콘이 작아"
+      ],
+      "aliases": [
+        "아이콘이 작아"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      },
+      "related_action_ids": [
+        "guide_size"
+      ]
+    },
+    {
+      "id": "app:settings_brightness",
+      "title": "밝기 안내",
+      "summary": "갤럭시 한국어 설정에서 밝기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "content": "갤럭시 한국어 설정에서 밝기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "keywords": [
+        "화면 밝기",
+        "화면이 어두워"
+      ],
+      "aliases": [
+        "화면이 어두워"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      },
+      "related_action_ids": [
+        "guide_brightness"
+      ]
+    },
+    {
+      "id": "app:settings_sound",
+      "title": "소리와 벨소리 안내",
+      "summary": "갤럭시 한국어 설정에서 소리와 벨소리 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "content": "갤럭시 한국어 설정에서 소리와 벨소리 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "keywords": [
+        "벨소리 음량",
+        "전화 소리가 안 나"
+      ],
+      "aliases": [
+        "전화 소리가 안 나"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      },
+      "related_action_ids": [
+        "guide_sound"
+      ]
+    },
+    {
+      "id": "app:settings_timeout",
+      "title": "화면 자동 꺼짐 시간 안내",
+      "summary": "갤럭시 한국어 설정에서 화면 자동 꺼짐 시간 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "content": "갤럭시 한국어 설정에서 화면 자동 꺼짐 시간 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
+      "keywords": [
+        "화면 자동 꺼짐 시간",
+        "화면이 자꾸 꺼져"
+      ],
+      "aliases": [
+        "화면이 자꾸 꺼져"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      },
+      "related_action_ids": [
+        "guide_timeout"
+      ]
+    },
+    {
+      "id": "app:settings_wifi",
+      "title": "와이파이 연결 안내",
+      "summary": "갤럭시 설정에서 와이파이 연결을 안내합니다. 와이파이를 켜고 사용 가능한 네트워크에서 아는 이름을 선택하세요. 암호가 필요하면 휴대폰 설정에서만 직접 입력하고 연결을 누르세요.",
+      "content": "갤럭시 설정에서 와이파이 연결을 안내합니다. 와이파이를 켜고 사용 가능한 네트워크에서 아는 이름을 선택하세요. 암호가 필요하면 휴대폰 설정에서만 직접 입력하고 연결을 누르세요.",
+      "keywords": [
+        "와이파이",
+        "와이파이 연결",
+        "Wi-Fi",
+        "wifi",
+        "무선 인터넷 연결"
+      ],
+      "aliases": [
+        "Wi-Fi",
+        "wifi",
+        "무선 인터넷 연결"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SettingsGuide.kt",
+        "kind": "code",
+        "commit": "7ee444a0b74fa1559c5d1a90af91530b466017ec"
+      },
+      "related_action_ids": [
+        "guide_wifi"
+      ]
+    },
+    {
+      "id": "app:settings_bluetooth",
+      "title": "블루투스 연결 안내",
+      "summary": "갤럭시 설정에서 블루투스 연결을 안내합니다. 블루투스를 켜세요. 새 기기는 연결 대기 상태로 두고 목록에서 내 기기를 선택하세요. 상대 기기를 확인하고 직접 연결을 승인하세요.",
+      "content": "갤럭시 설정에서 블루투스 연결을 안내합니다. 블루투스를 켜세요. 새 기기는 연결 대기 상태로 두고 목록에서 내 기기를 선택하세요. 상대 기기를 확인하고 직접 연결을 승인하세요.",
+      "keywords": [
+        "블루투스",
+        "블루투스 연결",
+        "Bluetooth",
+        "무선 이어폰 연결",
+        "페어링"
+      ],
+      "aliases": [
+        "Bluetooth",
+        "무선 이어폰 연결",
+        "페어링"
+      ],
+      "alias_origin": "curated_by_d",
+      "status": "prototype",
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SettingsGuide.kt",
+        "kind": "code",
+        "commit": "7ee444a0b74fa1559c5d1a90af91530b466017ec"
+      },
+      "related_action_ids": [
+        "guide_bluetooth"
+      ]
+    }
+  ]
+}

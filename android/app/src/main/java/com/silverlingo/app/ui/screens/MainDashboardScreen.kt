@@ -1,9 +1,15 @@
 package com.silverlingo.app.ui.screens
 
+import com.silverlingo.app.chat.*
+import com.silverlingo.app.service.SettingsGuide
+import com.silverlingo.app.ui.MenuRow
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.*
@@ -32,10 +39,11 @@ import com.silverlingo.app.data.UserProfile
 import com.silverlingo.app.data.UserProfileManager
 import com.silverlingo.app.service.FloatingCompanionService
 import com.silverlingo.app.ui.theme.*
+import com.silverlingo.app.ui.ChunsikMascot
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainDashboardScreen() {
+internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}, showScreenHelp: Boolean = false) {
     val context = LocalContext.current
     val profileManager = remember { UserProfileManager(context) }
     var userProfile by remember { mutableStateOf(profileManager.getProfile()) }
@@ -73,61 +81,109 @@ fun MainDashboardScreen() {
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "SilverLingo",
-                            color = AmberAccent,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 24.sp
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "실버링고",
-                            color = Color.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+    val sections = listOf("화면과 소리", "기기 연결", "전화와 문자", "생활 속 검색", "앱 사용 안내")
+    val hints = listOf("글자 크기, 밝기, 벨소리", "와이파이, 블루투스", "연락처 찾기, 문자 작성", "지도, 동영상, 앱 찾기", "병원 접수, 화면 아이콘 설명")
+    var help by rememberSaveable { mutableStateOf(showScreenHelp) }
+    if (help) {
+        AlertDialog(
+            onDismissRequest = { help = false },
+            title = { Text("다른 앱 화면 설명받기", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    if (!hasAccessibilityPermission) Text("먼저 접근성 설정에서 춘식이를 켠 뒤 여기로 돌아오세요.",
+                        color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    Text("1. 설명 시작을 누르면 홈 화면으로 이동해요.")
+                    Text("2. 궁금한 앱을 열고 화면에 떠 있는 춘식이를 누르세요.")
+                    Text("3. 다음을 누르면 다른 버튼도 설명해 드려요.")
+                    Text("삼성 설정·전화·메시지와 여러 앱의 공통 아이콘을 설명해요. 보안 화면 등에서는 사용할 수 없어요.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    when {
+                        !hasAccessibilityPermission -> context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        com.silverlingo.app.service.SilverAccessibilityService.instance == null ->
+                            Toast.makeText(context, "접근성 연결을 기다린 뒤 다시 눌러 주세요.", Toast.LENGTH_LONG).show()
+                        startFloatingService(context, universal = true) -> {
+                            help = false
+                            context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                        else -> Toast.makeText(context, "설명을 시작하지 못했어요. 다시 시도해 주세요.", Toast.LENGTH_LONG).show()
                     }
-                },
-                actions = {
-                    IconButton(onClick = { showProfileDialog = true }) {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = "내 정보",
-                            tint = AmberAccent
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = NavyPrimary
-                )
-            )
-        },
-        containerColor = BackgroundLight
-    ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item { Spacer(modifier = Modifier.height(8.dp)) }
-
-            // 1. 환영 인사 및 내 정보 배너
+                }, modifier = Modifier.heightIn(min = 54.dp)) {
+                    Text(if (hasAccessibilityPermission) "설명 시작" else "접근성 설정 열기", fontSize = 18.sp)
+                }
+            },
+            dismissButton = { TextButton(onClick = { help = false }) { Text("닫기", fontSize = 18.sp) } }
+        )
+    }
+    var section by rememberSaveable { mutableIntStateOf(-1) }
+    var contact by remember { mutableStateOf<ContactRequest?>(null) }
+    var search by remember { mutableStateOf<SearchRequest?>(null) }
+    contact?.let { ContactDialog(it, { contact = null }, { contact = null }) }
+    search?.let { SearchDialog(it, { search = null }, { search = null }) }
+    androidx.activity.compose.BackHandler(section >= 0) { section = -1 }
+    key(section) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                UserProfileCard(
-                    userProfile = userProfile,
-                    onClick = { showProfileDialog = true }
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (section >= 0) TextButton(onClick = { section = -1 }) { Text("‹ 목록", fontSize = 18.sp) }
+                    Text(sections.getOrNull(section) ?: "생활 가이드", Modifier.weight(1f), fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    if (section < 0) TextButton(onClick = { showProfileDialog = true }) { Text("내 정보", fontSize = 17.sp) }
+                }
             }
-
-            // 2. 다른 앱 위에 그리기 권한 및 도우미 실행 상태 배너
-            item {
+            when (section) {
+                -1 -> {
+                    item { Text("무엇을 하실래요?", fontSize = 23.sp, fontWeight = FontWeight.Bold) }
+                    item {
+                        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
+                            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Search, contentDescription = "검색 아이콘 예시",
+                                        modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("이 버튼이 궁금하세요?", Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                                    ChunsikMascot(Modifier.size(58.dp))
+                                }
+                                Text("설정·전화·메시지 등에서 버튼을 하나씩 짚어 드려요.", fontSize = 18.sp, lineHeight = 26.sp)
+                                Button(onClick = { help = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
+                                    Text("다른 앱 화면 설명받기", fontSize = 19.sp)
+                                }
+                            }
+                        }
+                    }
+                    sections.forEachIndexed { i, title -> item { MenuRow(title, hints[i], i) { section = i } } }
+                }
+                0, 1 -> SettingsGuide.values().filter {
+                    (it == SettingsGuide.WIFI || it == SettingsGuide.BLUETOOTH) == (section == 1)
+                }.forEach { goal -> item {
+                    MenuRow(goal.title, "설정에서 따라 하기", if (section == 1) 1 else 0) { onSettings(goal) }
+                } }
+                2 -> {
+                    item { MenuRow("전화 걸기", "연락처에서 찾기", 2) { contact = ContactRequest("", null) } }
+                    item { MenuRow("문자 보내기", "받는 사람과 내용 입력", 5) { contact = ContactRequest("", "") } }
+                }
+                3 -> SearchTarget.values().forEach { target -> item {
+                    MenuRow(target.title, "", 3) { search = SearchRequest(target, "") }
+                } }
+                4 -> {
+                    item { MenuRow("똑닥 병원 접수", "화면을 보며 따라 하기", 4) {
+                        handleServiceClick(
+                            context = context,
+                            prompt = AppLaunchPrompt(
+                                serviceTitle = "병원 안심 당일 접수",
+                                appName = "똑닥",
+                                packageName = "com.bbros.sayup",
+                                webFallbackUrl = "https://www.ddocdoc.com/",
+                                serviceKey = "ddocdoc"
+                            ),
+                            onShowPrompt = { pendingAppPrompt = it }
+                        )
+                    } }
+                    item { MenuRow("다른 앱 화면 설명받기", "설정·전화·메시지와 공통 아이콘", 3) { help = true } }
+                    item {
                 CompanionStatusCard(
                     hasOverlayPermission = hasOverlayPermission,
                     hasAccessibilityPermission = hasAccessibilityPermission,
@@ -153,107 +209,9 @@ fun MainDashboardScreen() {
                         }
                     }
                 )
-            }
-
-            item {
-                Text(
-                    text = "오늘 병원 접수, 같이 해요",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                Text(
-                    text = "아래 버튼을 누르시면 똑닥 화면 위에 도우미가 나타나 누를 곳을 순서대로 짚어드립니다.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-
-            // 3. 단일 서비스 진입: 병원 안심 당일 접수 (똑닥)
-            item {
-                ServiceActionCard(
-                    icon = "🏥",
-                    title = "병원 안심 당일 접수",
-                    category = "똑닥 (DDocDoc) 병원 접수",
-                    badgeText = "헛걸음 방지",
-                    onClick = {
-                        handleServiceClick(
-                            context = context,
-                            prompt = AppLaunchPrompt(
-                                serviceTitle = "병원 안심 당일 접수",
-                                appName = "똑닥",
-                                packageName = "com.bbros.sayup",
-                                webFallbackUrl = "https://www.ddocdoc.com/",
-                                serviceKey = "ddocdoc"
-                            ),
-                            onShowPrompt = { pendingAppPrompt = it }
-                        )
-                    }
-                )
-            }
-
-            // 4. 접수 순서 미리보기 (도우미가 짚어주는 순서와 동일)
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = "이렇게 진행돼요",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = TextPrimary
-                        )
-                        listOf(
-                            "1. 맨 위 검색창 누르기",
-                            "2. 아픈 곳·진료과·병원 이름 적고 검색",
-                            "3. 원하시는 병원 고르기",
-                            "4. 다른 분들의 후기 확인하기",
-                            "5. [바로 접수] 누르기",
-                            "6. 진료받으실 분 [본인] 선택",
-                            "7. [접수 신청] 누르면 끝!"
-                        ).forEach { step ->
-                            Text(text = step, fontSize = 18.sp, color = TextPrimary)
-                        }
                     }
                 }
             }
-
-            // 5. 범용 모드: 모든 앱·휴대폰 화면의 공통 버튼 설명
-            item {
-                Text(
-                    text = "모르는 버튼이 있을 때",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                Text(
-                    text = "아무 화면에서나 떠 있는 로봇(🤖)을 누르시면 ☰ ← ⋮ 같은 버튼이 무슨 뜻인지 하나씩 알려드립니다.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-            item {
-                ServiceActionCard(
-                    icon = "📱",
-                    title = "모든 앱 도우미",
-                    category = "범용 모드",
-                    badgeText = "버튼 뜻 풀이",
-                    onClick = {
-                        // 범용 모드 창은 접근성 서비스가 띄우므로 [다른 앱 위에 그리기] 없이 접근성만 필요
-                        if (!checkAccessibilityPermissionState(context)) {
-                            Toast.makeText(context, "설정의 [접근성]에서 실버링고를 먼저 켜주세요.", Toast.LENGTH_LONG).show()
-                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                        } else {
-                            startFloatingService(context, universal = true)
-                            // 바탕화면으로 나가 바로 써보실 수 있게
-                            context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        }
-                    }
-                )
-            }
-
-            item { Spacer(modifier = Modifier.height(24.dp)) }
         }
     }
 
@@ -399,8 +357,8 @@ private fun isPackageInstalled(context: Context, packageName: String): Boolean {
     }
 }
 
-private fun startFloatingService(context: Context, universal: Boolean = false) {
-    try {
+private fun startFloatingService(context: Context, universal: Boolean = false): Boolean {
+    return try {
         val serviceIntent = Intent(context, FloatingCompanionService::class.java)
             .putExtra(FloatingCompanionService.EXTRA_UNIVERSAL, universal)
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
@@ -408,7 +366,8 @@ private fun startFloatingService(context: Context, universal: Boolean = false) {
         } else {
             context.startService(serviceIntent)
         }
-    } catch (_: Exception) {}
+        true
+    } catch (_: Exception) { false }
 }
 
 private fun handleServiceClick(
@@ -456,41 +415,41 @@ fun AppInstallOrWebDialog(
                     text = if (prompt.isAppInstalled) "[${prompt.appName}] 실행 방법 선택" else "[${prompt.appName}] 앱 안내",
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 20.sp,
-                    color = NavyPrimary
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         },
         text = {
-            Column {
+            Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
                 if (prompt.isAppInstalled) {
                     Text(
                         text = "스마트폰에 [${prompt.appName}] 공식 앱이 설치되어 있습니다.",
-                        fontSize = 15.sp,
-                        lineHeight = 21.sp,
+                        fontSize = 18.sp,
+                        lineHeight = 28.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E293B)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "[공식 앱으로 열기]를 누르시면 똑닥 화면 위에서 누를 곳을 순서대로 짚어드립니다.",
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                        color = Color(0xFF475569)
+                        fontSize = 17.sp,
+                        lineHeight = 26.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
                     Text(
                         text = "${prompt.serviceTitle}은(는) 똑닥 공식 앱 또는 인터넷 화면으로 이용하실 수 있습니다.",
-                        fontSize = 15.sp,
-                        lineHeight = 21.sp,
+                        fontSize = 18.sp,
+                        lineHeight = 28.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E293B)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "공식 앱을 설치하시면 실버링고가 그 앱 화면 위에서 버튼 위치를 계속 짚어드립니다.\n어떻게 진행하시겠습니까?",
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                        color = Color(0xFF475569)
+                        text = "공식 앱을 설치하시면 춘식이가 그 앱 화면 위에서 버튼 위치를 계속 짚어드립니다.\n어떻게 진행하시겠습니까?",
+                        fontSize = 17.sp,
+                        lineHeight = 26.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -503,12 +462,12 @@ fun AppInstallOrWebDialog(
                 Button(
                     onClick = onLaunchOrInstallApp,
                     colors = ButtonDefaults.buttonColors(containerColor = BlueAction),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().height(48.dp)
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 ) {
                     Text(
                         text = if (prompt.isAppInstalled) "📱 ${prompt.appName} 공식 앱으로 열기" else "📱 ${prompt.appName} 앱 다운로드하기",
-                        fontSize = 14.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
@@ -516,21 +475,21 @@ fun AppInstallOrWebDialog(
 
                 OutlinedButton(
                     onClick = onContinueWeb,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().height(44.dp)
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 ) {
                     Text(
                         text = if (prompt.isAppInstalled) "🌐 인터넷 화면으로 열기 (웹 동행)" else "🌐 인터넷 화면으로 계속하기",
-                        fontSize = 14.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = NavyPrimary
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
         },
         dismissButton = null,
         shape = RoundedCornerShape(20.dp),
-        containerColor = Color.White
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -555,51 +514,51 @@ fun PermissionRequiredDialog(
                     text = "도우미 권한이 필요합니다",
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 20.sp,
-                    color = NavyPrimary
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = "[${prompt.appName}] 화면 위에 노란 테두리와 말풍선을 띄우려면 아래 두 가지 권한을 먼저 켜주셔야 합니다.",
-                    fontSize = 15.sp,
-                    lineHeight = 21.sp,
+                    fontSize = 18.sp,
+                    lineHeight = 28.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E293B)
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 // 1. 다른 앱 위에 그리기 버튼
                 Button(
                     onClick = onRequestOverlayPermission,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (hasOverlayPermission) Color(0xFF16A34A) else AmberAccent,
+                        containerColor = if (hasOverlayPermission) GreenSuccess else AmberAccent,
                         contentColor = if (hasOverlayPermission) Color.White else AmberText
                     )
                 ) {
                     Text(
                         text = if (hasOverlayPermission) "✅ 1. [다른 앱 위에 그리기] 허용됨" else "👉 1. [다른 앱 위에 그리기] 지금 켜기",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
+                        fontSize = 18.sp
                     )
                 }
 
                 // 2. 접근성 서비스 버튼
                 Button(
                     onClick = onRequestAccessibilityPermission,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (hasAccessibilityPermission) Color(0xFF16A34A) else BlueAction,
+                        containerColor = if (hasAccessibilityPermission) GreenSuccess else BlueAction,
                         contentColor = Color.White
                     )
                 ) {
                     Text(
-                        text = if (hasAccessibilityPermission) "✅ 2. [접근성] 실버링고 켜짐" else "👉 2. [접근성] 실버링고 켜기 (필수)",
+                        text = if (hasAccessibilityPermission) "✅ 2. [접근성] 춘식이 켜짐" else "👉 2. [접근성] 춘식이 켜기 (필수)",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
+                        fontSize = 18.sp
                     )
                 }
 
@@ -616,14 +575,14 @@ fun PermissionRequiredDialog(
                             Text(
                                 text = "태블릿 / 안드로이드 13+ 필수 확인",
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp,
+                                fontSize = 17.sp,
                                 color = Color(0xFF92400E)
                             )
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "[접근성]에서 실버링고가 회색으로 비활성화(제한된 설정)되어 있는 경우:\n태블릿 설정 ➔ 애플리케이션 ➔ SilverLingo ➔ 우측 상단 점 3개(⋮) ➔ [제한된 설정 허용]을 먼저 눌러주세요.",
-                            fontSize = 12.sp,
+                            text = "[접근성]에서 춘식이가 회색으로 비활성화(제한된 설정)되어 있는 경우:\n태블릿 설정 ➔ 애플리케이션 ➔ 춘식이 ➔ 우측 상단 점 3개(⋮) ➔ [제한된 설정 허용]을 먼저 눌러주세요.",
+                            fontSize = 16.sp,
                             lineHeight = 17.sp,
                             color = Color(0xFF78350F)
                         )
@@ -632,9 +591,9 @@ fun PermissionRequiredDialog(
 
                 Text(
                     text = "💡 권한 설정 없이 바로 체험하시려면 아래의 [인터넷 화면으로 열기]를 누르시면 똑닥 단계별 가이드가 즉시 실행됩니다.",
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    color = Color(0xFF64748B)
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },
@@ -646,13 +605,13 @@ fun PermissionRequiredDialog(
                 if (hasOverlayPermission && hasAccessibilityPermission) {
                     Button(
                         onClick = onLaunchAppAnyway,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A)),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth().height(48.dp)
+                        colors = ButtonDefaults.buttonColors(containerColor = GreenSuccess),
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                     ) {
                         Text(
                             text = "🚀 준비 완료! [${prompt.appName}] 공식 앱 열기",
-                            fontSize = 15.sp,
+                            fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -661,21 +620,21 @@ fun PermissionRequiredDialog(
 
                 OutlinedButton(
                     onClick = onContinueWeb,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().height(44.dp)
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 ) {
                     Text(
                         text = "🌐 인터넷 화면으로 열기 (웹 동행)",
-                        fontSize = 14.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = NavyPrimary
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
         },
         dismissButton = null,
         shape = RoundedCornerShape(20.dp),
-        containerColor = Color.White
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -691,7 +650,7 @@ fun UserProfileCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (userProfile.isRegistered) Color(0xFFEFF6FF) else Color(0xFFF1F5F9)
         ),
@@ -766,24 +725,24 @@ fun CompanionStatusCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = NavyPrimary)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "🤖", fontSize = 28.sp)
+                ChunsikMascot(Modifier.size(56.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(
-                        text = "실버링고 1:1 동행 시스템",
+                        text = "화면 안내 설정",
                         color = AmberAccent,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "똑닥 화면 위에서 누를 곳을 직접 짚어드립니다.",
+                        text = "다른 앱 위에 안내를 표시하려면 권한을 켜 주세요.",
                         color = Color.White,
-                        fontSize = 14.sp
+                        fontSize = 18.sp
                     )
                 }
             }
@@ -794,7 +753,7 @@ fun CompanionStatusCard(
             if (hasOverlayPermission && hasAccessibilityPermission) {
                 Surface(
                     color = Color(0xFF14532D),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(20.dp),
                     modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
                 ) {
                     Row(
@@ -805,16 +764,16 @@ fun CompanionStatusCard(
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
-                                text = "스마트폰 동행 준비 완료!",
+                                text = "안내 준비가 됐어요",
                                 color = Color(0xFF86EFAC),
-                                fontSize = 14.sp,
+                                fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "똑닥 앱을 켜시면 화면 위에서 버튼을 자동으로 짚어드립니다.",
+                                text = "위에서 원하는 안내를 선택해 주세요.",
                                 color = Color(0xFFDCFCE7),
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp
                             )
                         }
                     }
@@ -827,14 +786,14 @@ fun CompanionStatusCard(
                     onClick = onRequestOverlayPermission,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(12.dp),
+                        .heightIn(min = 64.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = AmberAccent)
                 ) {
                     Text(
                         text = "⚠️ 1. [다른 앱 위에 그리기] 권한 허용",
                         color = AmberText,
-                        fontSize = 15.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -847,25 +806,25 @@ fun CompanionStatusCard(
                     onClick = onRequestAccessibilityPermission,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(12.dp),
+                        .heightIn(min = 64.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
                     border = CardDefaults.outlinedCardBorder().copy(
                         brush = Brush.linearGradient(listOf(AmberAccent, AmberAccent))
                     )
                 ) {
                     Text(
-                        text = "⚙️ 2. [접근성 서비스] 실버링고 켜기 (필수)",
+                        text = "⚙️ 2. [접근성 서비스] 춘식이 켜기 (필수)",
                         color = AmberAccent,
-                        fontSize = 14.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "💡 삼성 갤럭시: 설정 화면 ➔ [설치된 앱] ➔ [SilverLingo 도우미] ➔ [사용 중] 켜기",
+                    text = "💡 삼성 갤럭시: 설정 화면 ➔ [설치된 앱] ➔ [춘식이 도우미] ➔ [사용 중] 켜기",
                     color = Color.White.copy(alpha = 0.8f),
-                    fontSize = 11.sp,
+                    fontSize = 16.sp,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -876,8 +835,8 @@ fun CompanionStatusCard(
                 onClick = onStartFloatingService,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(12.dp),
+                    .heightIn(min = 64.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = BlueAction)
             ) {
                 Icon(
@@ -909,16 +868,16 @@ fun ServiceActionCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(96.dp)
+            .heightIn(min = 112.dp)
             .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -934,14 +893,13 @@ fun ServiceActionCard(
             Spacer(modifier = Modifier.width(14.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = category,
-                        fontSize = 13.sp,
+                        fontSize = 17.sp,
                         color = TextMuted,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(4.dp))
@@ -950,7 +908,7 @@ fun ServiceActionCard(
                     ) {
                         Text(
                             text = badgeText,
-                            fontSize = 11.sp,
+                            fontSize = 16.sp,
                             color = AmberText,
                             fontWeight = FontWeight.ExtraBold
                         )
@@ -962,14 +920,14 @@ fun ServiceActionCard(
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary
                 )
+                Text(
+                    text = "시작 ›",
+                    color = BlueAction,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 18.sp,
+                    modifier = Modifier.padding(top = 8.dp).align(Alignment.End)
+                )
             }
-
-            Text(
-                text = "시작 ›",
-                color = BlueAction,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 18.sp
-            )
         }
     }
 }

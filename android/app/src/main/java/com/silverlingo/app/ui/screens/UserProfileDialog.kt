@@ -1,5 +1,7 @@
 package com.silverlingo.app.ui.screens
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,9 +36,11 @@ fun UserProfileDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 16.dp)
+                .imePadding()
         ) {
             Column(
                 modifier = Modifier
+                    .verticalScroll(rememberScrollState())
                     .padding(20.dp)
                     .fillMaxWidth()
             ) {
@@ -48,7 +52,7 @@ fun UserProfileDialog(
                 )
                 Text(
                     text = "한 번만 입력해 두시면 서류 뗄 때 자동으로 채워집니다. 서버에 전송되지 않고 스마트폰에만 안전하게 저장됩니다.",
-                    fontSize = 14.sp,
+                    fontSize = 18.sp,
                     color = TextSecondary,
                     modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
                 )
@@ -106,8 +110,8 @@ fun UserProfileDialog(
                         onClick = onDismiss,
                         modifier = Modifier
                             .weight(1f)
-                            .height(52.dp),
-                        shape = RoundedCornerShape(12.dp)
+                            .heightIn(min = 60.dp),
+                        shape = RoundedCornerShape(20.dp)
                     ) {
                         Text("취소", fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     }
@@ -125,11 +129,11 @@ fun UserProfileDialog(
                         },
                         modifier = Modifier
                             .weight(1f)
-                            .height(52.dp),
-                        shape = RoundedCornerShape(12.dp),
+                            .heightIn(min = 60.dp),
+                        shape = RoundedCornerShape(20.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = NavyPrimary)
                     ) {
-                        Text("저장하기", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = AmberAccent)
+                        Text("저장하기", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }
             }

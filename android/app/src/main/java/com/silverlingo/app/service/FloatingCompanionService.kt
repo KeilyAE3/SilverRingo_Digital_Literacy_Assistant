@@ -25,6 +25,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import com.silverlingo.app.ui.ChunsikMascot
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -85,7 +88,7 @@ class FloatingCompanionService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "실버링고 실시간 동행 도우미",
+                "춘식이 실시간 동행 도우미",
                 NotificationManager.IMPORTANCE_LOW
             )
             val manager = getSystemService(NotificationManager::class.java)
@@ -94,14 +97,14 @@ class FloatingCompanionService : Service() {
 
         val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, channelId)
-                .setContentTitle("실버링고 실시간 동행 중")
+                .setContentTitle("춘식이 실시간 동행 중")
                 .setContentText("온라인 업무 위치를 화면 위에서 짚어드립니다.")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build()
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
-                .setContentTitle("실버링고 실시간 동행 중")
+                .setContentTitle("춘식이 실시간 동행 중")
                 .setContentText("온라인 업무 위치를 화면 위에서 짚어드립니다.")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build()
@@ -150,7 +153,7 @@ class FloatingCompanionService : Service() {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         }
 
-        // 미니 모드에서 🤖 탭을 화면 밖으로 반쯤 걸치려면 FLAG_LAYOUT_NO_LIMITS 필요
+        // 미니 모드에서 춘식이 탭을 화면 밖으로 반쯤 걸치려면 FLAG_LAYOUT_NO_LIMITS 필요
         params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -213,7 +216,7 @@ class FloatingCompanionService : Service() {
     private fun explainScreen() {
         val a11y = SilverAccessibilityService.instance
         if (a11y == null) {
-            Toast.makeText(this, "설정의 [접근성]에서 실버링고를 먼저 켜주세요.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "설정의 [접근성]에서 춘식이를 먼저 켜주세요.", Toast.LENGTH_LONG).show()
             return
         }
         a11y.startUniversalTour()
@@ -264,7 +267,7 @@ class FloatingCompanionService : Service() {
         dismissHover = hover
     }
 
-    // 펼침: 가장자리 안쪽 여백 8dp / 미니: 🤖 탭이 화면 밖으로 반쯤 걸침
+    // 펼침: 가장자리 안쪽 여백 8dp / 미니: 춘식이 탭이 화면 밖으로 반쯤 걸침
     private fun dockX(width: Int): Int {
         val screenW = resources.displayMetrics.widthPixels
         val margin = (8 * density).toInt()
@@ -299,7 +302,7 @@ class FloatingCompanionService : Service() {
         } catch (_: Exception) {}
     }
 
-    // 최근 앱 목록에서 실버링고를 밀어 종료하면 위젯도 함께 종료
+    // 최근 앱 목록에서 춘식이를 밀어 종료하면 위젯도 함께 종료
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -364,16 +367,17 @@ fun FloatingWidgetContent(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 🤖 로봇 아이콘 (터치 시 접기/펴기 토글)
+        // 춘식이 로봇 아이콘 (터치 시 접기/펴기 토글)
         Box(
             modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
+                .size(48.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(Color.White)
-                .clickable { onToggle() },
+                .clickable(role = androidx.compose.ui.semantics.Role.Button) { onToggle() }
+                .semantics { contentDescription = if (isUniversal) "현재 화면 버튼 설명 듣기" else if (isExpanded) "동행 도우미 접기" else "동행 도우미 펼치기" },
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "🤖", fontSize = 24.sp)
+            ChunsikMascot(Modifier.fillMaxSize(), description = null)
         }
 
         AnimatedVisibility(visible = isExpanded) {
@@ -383,15 +387,15 @@ fun FloatingWidgetContent(
             ) {
                 Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
-                        text = if (isUniversal) "모르는 버튼이 있나요?" else "실버링고 동행 중",
+                        text = if (isUniversal) "모르는 버튼이 있나요?" else "춘식이 동행 중",
                         color = AmberAccent,
-                        fontSize = 14.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
                         text = if (isUniversal) "저를 누르면 하나씩 알려드려요" else "입력 위치를 짚어드려요",
                         color = Color.White,
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }

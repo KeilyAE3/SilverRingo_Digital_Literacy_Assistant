@@ -75,15 +75,15 @@
 - `CompanionBrowserActivity.kt`: 인터넷 화면으로 열기 (웹 동행 인앱 브라우저, JS 오버레이 자동 주입)
 - `UserProfileManager.kt`: `EncryptedSharedPreferences` 기반 온디바이스 로컬 암호화 보관
 
-### 백엔드: Java + Spring Boot (`src/`)
-- 사이트별 가이드 시나리오 메타데이터 JSON 서빙 및 헬스체크 (`/api/health`)
+### 백엔드: 없음 (대화 83)
+- 예전 Spring Boot(`src/`, `/api/health`)는 쓰지 않아 삭제. main에도 없음. 챗봇 서버는 hjh 영역(main `SilverRingo_Chat-bot/`)
 
 ---
 
 ## 4. 지켜야 할 철칙 (GROUND RULES)
 1. **온디바이스 제로-서버 원칙 (On-Device Zero-Knowledge)**: 어르신의 개인정보(이름, 주소, 계좌 등)는 서버 DB에 절대 전송/저장하지 않고 기기 로컬 암호화 저장소에만 보관합니다.
 2. **단일 진실의 원천 (Ground Truth)**:
-   - 과거 대화 기록(`docs/conversation_log.md`)의 앞부분과 최신 코드/결정사항이 충돌할 경우, **최신 대화(대화 78), `AGENTS.md`, 그리고 이 `CLAUDE.md`가 최우선 기준**입니다.
+   - 과거 대화 기록(`docs/conversation_log.md`)의 앞부분과 최신 코드/결정사항이 충돌할 경우, **최신 대화(대화 83), `AGENTS.md`, 그리고 이 `CLAUDE.md`가 최우선 기준**입니다.
 3. **태블릿 및 최신 안드로이드(Android 13+) 완벽 대응**:
    - 가로/세로 대화면에서 말풍선이 찌그러지지 않도록 분리형 윈도우 구조를 유지해야 합니다.
    - 접근성 권한 설정 시 '제한된 설정(Restricted Settings)' 해제 안내 가이드를 항상 고려해야 합니다.
@@ -93,3 +93,4 @@
    - **역할**: Juno = 범용 아이콘 설명·기본 앱별 버튼 설명(`○○IconGuide`/기존 `PhoneGuide`·`UniversalGuide`)·똑닥 등 기존 가이드 / **hjh = 챗봇 목적 파악 → 실제 조작 순서 안내 오버레이(`○○TaskGuide.kt`, `SettingsGuide` enum, `ConnectionTaskGuide`)**. 같은 설정 앱이라도 "아이콘 뜻 설명"(Juno)과 "설정 변경 순서 안내"(hjh)는 분리.
    - **이름 충돌 금지**: 같은 패키지(`com.silverlingo.app.service`)라 **파일명뿐 아니라 클래스/object 이름**도 main과 겹치면 안 됨. 새 파일 전 `git fetch origin main` 후 `git ls-tree origin/main`으로 확인. 이미 main에 있는 `PhoneGuide`·`UniversalGuide`는 이름 유지(테스트 `PhoneGuideTest`·`UniversalGuideTest`가 참조).
    - **새 앱별 기능은 화면 판별·설명 로직을 별도 파일로 분리**하고, `SilverAccessibilityService.kt`(충돌 위험 최고)와 `FloatingCompanionService.kt`(main에 마스코트 UI 적용됨)는 최소 수정. 접근성 서비스 구조 변경이나 새 오버레이 실행 방식은 **hjh에게 미리 공유**. 최종 main 통합은 hjh가 진행.
+   - **main 코드 기준 작업 (대화 83)**: Juno = **main 코드 + 우리 작업 문서(`CLAUDE.md`·`AGENTS.md`·`docs/` 작업 문서)만**. main은 건드리지 않고, 새 작업 전 `git checkout origin/main -- .`로 main 코드를 Juno에 받아온다(문서는 main에 없으므로 그대로 남음). 앱 이름은 **"춘식이"**, 버전은 main 번호(1.1.x)를 따름. 코드 수정 후 `assembleDebug`와 **`testDebugUnitTest`(main 테스트) 통과** 확인. 로컬 `master`는 바꾸지 않음.

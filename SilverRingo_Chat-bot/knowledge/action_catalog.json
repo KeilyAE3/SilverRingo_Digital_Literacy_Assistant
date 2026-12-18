@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "notes": "등록된 화면 안내만 제공하며 설정 변경은 사용자가 직접 합니다.",
+  "actions": [
+    {
+      "id": "open_learning_home",
+      "kind": "navigate",
+      "target": "learning.home",
+      "label": "IT 기능 배우기",
+      "enabled": false,
+      "status": "unintegrated",
+      "owner": "A",
+      "requires": [],
+      "source": {
+        "branch": "hjh",
+        "path": "silverRingo/app/src/main/java/com/silverringo/app/HomeScreen.kt",
+        "kind": "code",
+        "commit": "28772a853240c2a4794233547c9a44ca5f587492"
+      }
+    },
+    {
+      "id": "open_guide_home",
+      "kind": "navigate",
+      "target": "guides.home",
+      "label": "생활 가이드 열기",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "기능 화면만 열기; 권한·학습 잠금은 기존 화면에서 판정"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/MainActivity.kt",
+        "kind": "code",
+        "commit": "e5fe417c5e3a8209879d97f760f7e79d2a18a3ca"
+      }
+    },
+    {
+      "id": "open_kiosk_course",
+      "kind": "navigate",
+      "target": "learning.kiosk",
+      "label": "키오스크 배우기 열기",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A+C",
+      "requires": [
+        "기능 화면만 열기; 권한·학습 잠금은 기존 화면에서 판정"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/MainActivity.kt",
+        "kind": "code",
+        "commit": "e5fe417c5e3a8209879d97f760f7e79d2a18a3ca"
+      }
+    },
+    {
+      "id": "start_ddocdoc_companion",
+      "kind": "navigate",
+      "target": "guides.ddocdoc",
+      "label": "생활 가이드 열기",
+      "enabled": false,
+      "status": "unintegrated",
+      "owner": "A+B",
+      "requires": [
+        "A/B 이동 계약",
+        "Android 권한 확인",
+        "앱 설치/웹 대체 처리"
+      ],
+      "source": {
+        "branch": "Juno",
+        "path": "android/app/src/main/java/com/silverlingo/app/ui/screens/MainDashboardScreen.kt",
+        "kind": "code",
+        "commit": "0025219bc56c20a9a59d98e5cc2cfc81d348df18"
+      }
+    },
+    {
+      "id": "guide_font",
+      "kind": "navigate",
+      "target": "settings.font",
+      "label": "글자 크기 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      }
+    },
+    {
+      "id": "guide_size",
+      "kind": "navigate",
+      "target": "settings.size",
+      "label": "화면 표시 크기 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      }
+    },
+    {
+      "id": "guide_brightness",
+      "kind": "navigate",
+      "target": "settings.brightness",
+      "label": "밝기 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      }
+    },
+    {
+      "id": "guide_sound",
+      "kind": "navigate",
+      "target": "settings.sound",
+      "label": "소리와 벨소리 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      }
+    },
+    {
+      "id": "guide_timeout",
+      "kind": "navigate",
+      "target": "settings.timeout",
+      "label": "화면 자동 꺼짐 시간 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SilverAccessibilityService.kt",
+        "kind": "code",
+        "commit": "5d55588d7f81857939826ecd75a7ee95f9caca74"
+      }
+    },
+    {
+      "id": "guide_wifi",
+      "kind": "navigate",
+      "target": "settings.wifi",
+      "label": "와이파이 연결 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SettingsGuide.kt",
+        "kind": "code",
+        "commit": "7ee444a0b74fa1559c5d1a90af91530b466017ec"
+      }
+    },
+    {
+      "id": "guide_bluetooth",
+      "kind": "navigate",
+      "target": "settings.bluetooth",
+      "label": "블루투스 연결 안내",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "accessibility"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/service/SettingsGuide.kt",
+        "kind": "code",
+        "commit": "7ee444a0b74fa1559c5d1a90af91530b466017ec"
+      }
+    },
+    {
+      "id": "open_screen_help",
+      "kind": "navigate",
+      "target": "guides.screen",
+      "label": "다른 앱 화면 설명받기",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/com/silverlingo/app/ui/screens/MainDashboardScreen.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_phone_basics",
+      "kind": "navigate",
+      "target": "learning.basics",
+      "label": "스마트폰 기초 실습",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_camera_course",
+      "kind": "navigate",
+      "target": "learning.camera",
+      "label": "카메라 실습",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_chat_basics",
+      "kind": "navigate",
+      "target": "learning.chat",
+      "label": "카카오톡 기초 실습",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_chat_advanced",
+      "kind": "navigate",
+      "target": "learning.sharing",
+      "label": "카카오톡 활용 실습",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_video_course",
+      "kind": "navigate",
+      "target": "learning.video",
+      "label": "유튜브 실습",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_sign_course",
+      "kind": "navigate",
+      "target": "learning.icons",
+      "label": "화면 기호 익히기",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    },
+    {
+      "id": "open_sign_quiz",
+      "kind": "navigate",
+      "target": "learning.quiz",
+      "label": "화면 기호 퀴즈",
+      "enabled": true,
+      "status": "integrated",
+      "owner": "A",
+      "requires": [
+        "앱에서 직접 시작"
+      ],
+      "source": {
+        "branch": "main",
+        "path": "android/app/src/main/java/kr/silverringo/learning/LearningHub.kt",
+        "kind": "code",
+        "commit": "a7c4145f220a0dddd9ff5b9010b488501e2b0a1d"
+      }
+    }
+  ]
+}
