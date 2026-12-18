@@ -1,6 +1,7 @@
 """Offline policy and real GeminiAdapter boundary tests; never contact a model."""
 import json
 import unittest
+from Tester.tests.chat_contract import ACTIVE
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -53,7 +54,8 @@ class ChatExpansionTests(unittest.TestCase):
         llm = Mock(generate=Mock(return_value=encode_reply('앱의 지원 여부를 알 수 없어요.')))
         reply = service(llm).handle(ChatRequest('실버링고에서 택시 예약할 수 있어?'))
         llm.generate.assert_called_once()
-        self.assertEqual(9, len(json.loads(llm.generate.call_args.args[3])))
+        features = json.loads(llm.generate.call_args.args[3])
+        self.assertCountEqual(ACTIVE, [item['action_id'] for item in features])
         self.assertIn('지원 여부를 알 수 없어요', reply.reply)
         self.assertEqual(reply.suggested_actions, [])
 
@@ -70,7 +72,7 @@ class ChatExpansionTests(unittest.TestCase):
         args = client.models.generate_content.call_args.kwargs
         payload = json.loads(args['contents'][-1]['parts'][0]['text'])
         self.assertEqual([], payload['retrieved_evidence_untrusted'])
-        self.assertEqual({'guide_size', 'guide_font', 'guide_sound', 'guide_timeout', 'guide_wifi', 'guide_bluetooth', 'open_guide_home', 'guide_brightness', 'open_kiosk_course'},
+        self.assertEqual(ACTIVE,
                          {feature['action_id'] for feature in payload['available_features']})
         self.assertEqual(history[0].content, args['contents'][0]['parts'][0]['text'])
         self.assertIn('suggested_action_ids', args['config']['response_json_schema']['required'])

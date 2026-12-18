@@ -2,6 +2,7 @@ import json
 import sys
 from pathlib import Path
 import unittest
+from Tester.tests.chat_contract import FEATURES
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'SilverRingo_Chat-bot' / 'src'))
@@ -91,7 +92,7 @@ class DChatServiceTests(unittest.TestCase):
         """D-QA-04: 정부24 요청에 현재 지원하지 않는 기능임을 안전하게 안내한다."""
         llm = CapturingLLM(reply='앱에서 확인된 정보로는 지원 여부를 알 수 없어요.')
         response = service(llm).handle(ChatRequest('실버링고에서 정부24로 등본을 발급할 수 있어?'))
-        self.assertEqual(9, len(llm.features))
+        self.assertCountEqual(FEATURES.keys(), [item['id'] for item in llm.features])
         self.assertEqual(response.suggested_actions, [])
         self.assertFalse(any(source.id.startswith('guide:retired')
                              for source in response.sources))
@@ -122,9 +123,8 @@ class DChatServiceTests(unittest.TestCase):
         self.assertEqual(['open_kiosk_course', 'open_guide_home'],
                          [action.id for action in response.suggested_actions])
         self.assertEqual([], json.loads(llm.context))
-        self.assertEqual({'kiosk_learning', 'hospital_guide', 'settings_font', 'settings_size',
-                          'settings_brightness', 'settings_sound', 'settings_timeout', 'settings_wifi', 'settings_bluetooth'},
-                         {feature['id'] for feature in llm.features})
+        self.assertCountEqual([(name, route[0]) for name, route in FEATURES.items()],
+                              [(item['id'], item['action_id']) for item in llm.features])
         self.assertEqual(history, llm.history)
 
     def test_retrieval_evidence_does_not_force_a_feature_action(self):
@@ -134,7 +134,7 @@ class DChatServiceTests(unittest.TestCase):
             ChatRequest('키오스크에서 카드 결제하는 법을 배우고 싶어'))
 
         self.assertNotEqual([], json.loads(llm.context))
-        self.assertEqual(9, len(llm.features))
+        self.assertCountEqual(FEATURES.keys(), [item['id'] for item in llm.features])
         self.assertEqual([], response.suggested_actions)
 
     def test_app_named_request_without_evidence_still_reaches_routing(self):

@@ -24,14 +24,19 @@ class PhoneGuideKnowledgeTests(unittest.TestCase):
                 self.assertIn('app:phone_overlay', [hit.document.id for hit in hits])
 
     def test_common_settings_scope_and_shared_guide_route_are_explicit(self):
-        """설정 전체 자동 안내를 약속하지 않으며 기존 생활 가이드 진입만 사용한다."""
+        """화면 설명은 인식 한계를 밝히고, 병원 접수와 구분된 전용 경로를 사용한다."""
         directory = ROOT / 'SilverRingo_Chat-bot/knowledge'
         entries = json.loads((directory / 'app_info.json').read_text(encoding='utf-8'))['entries']
         common = next(item for item in entries if item['id'] == 'app:common_overlay')
-        self.assertIn('전용 단계 안내를 구현한 것은 아니며', common['content'])
-        self.assertEqual(['open_guide_home'], common['related_action_ids'])
+        self.assertIn('모든 화면을 인식하지는 못하며', common['content'])
+        self.assertIn('보안·인증 화면은 제외', common['content'])
+        phone = next(item for item in entries if item['id'] == 'app:phone_overlay')
+        for item in (common, phone):
+            self.assertEqual(['open_screen_help'], item['related_action_ids'])
         registry = ActionRegistry(directory / 'action_catalog.json')
         features = load_feature_index(directory / 'feature_index.json', registry)
-        guide = next(item for item in features if item.action_id == 'open_guide_home')
-        self.assertIn('삼성 전화', guide.recommend_when)
+        guide = next(item for item in features if item.action_id == 'open_screen_help')
+        for app in ('설정', '전화', '메시지'):
+            self.assertIn(app, guide.description)
+        self.assertEqual('다른 앱 화면 설명받기', registry.get('open_screen_help').label)
         self.assertEqual('생활 가이드 열기', registry.get('open_guide_home').label)

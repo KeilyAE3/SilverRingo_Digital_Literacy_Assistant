@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 import tempfile
 import unittest
+from Tester.tests.chat_contract import FEATURES
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'SilverRingo_Chat-bot' / 'src'))
@@ -46,13 +47,13 @@ class FeatureIndexTests(unittest.TestCase):
             self.load_payload({'schema_version': 1, 'features': [feature('unknown_action')]})
 
     def test_runtime_feature_index_matches_active_catalog(self):
-        features = load_feature_index(
-            ROOT / 'SilverRingo_Chat-bot' / 'knowledge' / 'feature_index.json',
-            ActionRegistry(ROOT / 'SilverRingo_Chat-bot' / 'knowledge' / 'action_catalog.json'),
-        )
-
-        self.assertEqual({'guide_size', 'guide_font', 'guide_sound', 'guide_timeout', 'guide_wifi', 'guide_bluetooth', 'open_guide_home', 'guide_brightness', 'open_kiosk_course'},
-                         {item.action_id for item in features})
+        """활성 기능별 추천 ID와 앱 이동 경로가 일치한다."""
+        folder = ROOT / 'SilverRingo_Chat-bot' / 'knowledge'
+        registry = ActionRegistry(folder / 'action_catalog.json')
+        features = load_feature_index(folder / 'feature_index.json', registry)
+        self.assertEqual(FEATURES, {
+            item.id: (item.action_id, registry.get(item.action_id).target) for item in features
+        })
 
     def test_duplicate_actions_and_malformed_records_are_rejected(self):
         second = feature('open_guide_home')
