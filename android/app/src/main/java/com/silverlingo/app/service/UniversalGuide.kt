@@ -145,18 +145,26 @@ object UniversalGuide {
         val isSettings = pkg in SettingsIconGuide.PACKAGES
         // 조절 막대(밝기·음량)는 누르는 버튼이 아니라서 isClickable이 아님
         val isSlider = isSettings && (node.rangeInfo != null || node.className?.contains("SeekBar") == true)
-        if (node.isClickable || isSlider) {
+        val isMessage = pkg in MessageIconGuide.PACKAGES
+        // 메시지의 문자 쓰는 칸은 누르기 표시가 없을 수 있어 입력칸도 수집
+        if (node.isClickable || isSlider || (isMessage && node.isEditable)) {
             val rect = Rect().also { node.getBoundsInScreen(it) }
             if (rect.width() > 10 && rect.height() > 10 && rect.top >= 0) {
                 val message = when {
                     isSlider -> SettingsIconGuide.sliderMessage(deepLabel(node, 1) + " " + deepLabel(node.parent, 2))
                     // 설정 메뉴는 "제목 + 요약" 글자가 안쪽 여러 칸에 있어 모아서 판별
                     isSettings -> SettingsIconGuide.match(deepLabel(node, 4))
+                    isMessage -> MessageIconGuide.match(node, rect, deepLabel(node, 2))
                     else -> phoneMessage(node, rect, digits)
                 } ?: run {
                     val isInputBox = node.isEditable || rect.width() > rect.height() * 4
                     // 설정의 "알림"·"홈 화면" 같은 메뉴 글자가 범용 [알림]·[홈] 버튼으로 잡히지 않도록, 설정에서는 아이콘 설명만 범용 사전에 넘김
-                    val label = if (isSettings) node.contentDescription?.toString() ?: "" else buttonLabel(node)
+                    // 메시지 목록 안(대화방·말풍선)의 글자는 개인 내용 → "홈", "검색" 같은 단어가 있어도 범용 설명 안 함
+                    val label = when {
+                        isMessage && MessageIconGuide.inList(node) -> ""
+                        isSettings || isMessage -> node.contentDescription?.toString() ?: ""
+                        else -> buttonLabel(node)
+                    }
                     if (isInputBox && isGoogleSearchBar(node)) GOOGLE_BOX_MESSAGE else matchIcon(label, isInputBox)
                 }
                 if (message == DIGIT_TAKEN) return
