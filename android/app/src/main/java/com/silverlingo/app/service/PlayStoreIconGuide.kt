@@ -34,6 +34,9 @@ object PlayStoreIconGuide {
         Entry(listOf("windows pc", "windows"), "💻 [Windows PC]예요. 컴퓨터의 구글 플레이 게임즈에서도 설치할 수 있는 게임을 모아 둔 곳이에요."),
         Entry(listOf("어린이", "kids"), "🧸 [어린이]예요. 아이에게 맞는 앱을 나이별로 모아 둔 곳이에요."),
         Entry(listOf("도서", "books"), "📚 [도서]예요. 전자책·오디오북을 고르는 곳이에요. 책은 돈을 내야 하는 것이 많아요."),
+        // 앱 상세 리뷰의 기기 고르기 칩 — 체크 칸 모양이라 [고르는 칸]으로 잡히던 문제 (대화 89)
+        Entry(listOf("휴대전화", "전화", "phone", "태블릿", "tablet", "크롬북", "chromebook", "워치", "watch", "tv", "자동차", "car"),
+            "📱 [기기 고르기]예요. 휴대전화·태블릿처럼 어떤 기기로 쓴 사람의 리뷰를 볼지 골라요."),
         Entry(listOf("내 페이지", "my page"), "👤 [내 페이지]예요. 내가 해 본 게임, 받을 수 있는 상품·혜택, 다시 플레이할 게임이 모여 있어요."),
         Entry(listOf("개요", "overview"), "📋 [개요] 탭이에요. 업데이트할 앱이 있는지, 저장 공간이 얼마나 남았는지 한눈에 보여줘요."),
         Entry(listOf("관리", "manage"), "🗂 [관리] 탭이에요. 휴대폰에 설치된 앱 목록을 보고 필요 없는 앱을 지울 수 있어요."),
@@ -68,6 +71,10 @@ object PlayStoreIconGuide {
         if (lower.length <= 120 && SIZE.containsMatchIn(lower) && listOf("업데이트됨", "설치됨", "updated", "installed").any { lower.contains(it) }) {
             return "📦 [설치된 앱 줄]이에요. 앱 이름·차지하는 용량(MB·GB)·업데이트한 날짜가 보여요. 오른쪽 칸을 고르면 지울 수 있어요."
         }
+        // 앱 상세의 별점·리뷰 수 칸("4.5 별표, 리뷰 12만개")은 짧고 "리뷰"가 있음 → 앱 줄 아님 (대화 89)
+        if (lower.length <= 40 && listOf("리뷰", "review").any { lower.contains(it) }) {
+            return "⭐ [별점과 리뷰 수]예요. 이 앱을 써 본 사람들이 매긴 별점(5점 만점)과 후기 개수예요."
+        }
         // 검색 결과·추천 목록의 앱 줄: 이름·회사·별점이 한 덩어리 (글자 내용은 말풍선에 옮기지 않음)
         if (lower.length in 8..200 && RATING_KEYS.any { lower.contains(it) }) {
             return if (AD_KEYS.any { lower.contains(it) })
@@ -75,6 +82,12 @@ object PlayStoreIconGuide {
             else "📦 [앱 줄]이에요. 앱 이름·만든 회사·별점이 보여요. 누르면 자세한 설명과 [설치] 버튼이 나와요."
         }
         return null
+    }
+
+    /** 체크 칸 모양 버튼(위쪽 고르기 탭·리뷰 기기 칩)은 이름이 정확히 맞을 때만 그 설명, 아니면 [고르는 칸] (대화 89) */
+    fun checkable(label: String): String {
+        val names = names(label.trim().replace(Regex("\\s+"), " ").lowercase())
+        return ENTRIES.firstOrNull { e -> e.exact && e.keys.any { it in names } }?.message ?: CHECK_MESSAGE
     }
 
     // 탭은 설명+글자가 겹치거나("게임 게임") 뒤에 상태가 붙어("게임, 탭") 정확히 같지 않음 (대화 87). 짧은 줄에서만 정리

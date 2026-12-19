@@ -58,4 +58,12 @@ class PlayStoreIconGuideTest {
         assertNull(PlayStoreIconGuide.match("게임 테마 업데이트!"))
         assertNull(PlayStoreIconGuide.match("설치됨"))
     }
+
+    @Test fun detailRatingSummaryAndDeviceChips() {
+        assertTrue(PlayStoreIconGuide.match("4.5 별표 리뷰 12만개")!!.contains("[별점과 리뷰 수]"))
+        assertTrue(PlayStoreIconGuide.match("카카오톡 Kakao Corp. 별표 4.5개 중 4.5개를 받았습니다. 설치됨")!!.contains("[앱 줄]"))
+        assertTrue(PlayStoreIconGuide.checkable("휴대전화")!!.contains("[기기 고르기]"))
+        assertTrue(PlayStoreIconGuide.checkable("어린이")!!.contains("[어린이]"))
+        assertEquals(PlayStoreIconGuide.CHECK_MESSAGE, PlayStoreIconGuide.checkable("카카오페이지"))
+    }
 }

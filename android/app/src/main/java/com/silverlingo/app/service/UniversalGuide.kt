@@ -156,7 +156,7 @@ object UniversalGuide {
                     // 설정 메뉴는 "제목 + 요약" 글자가 안쪽 여러 칸에 있어 모아서 판별
                     isSettings -> SettingsIconGuide.match(deepLabel(node, 4))
                     isMessage -> MessageIconGuide.match(node, rect, deepLabel(node, 2))
-                    isPlay -> if (node.isCheckable) PlayStoreIconGuide.CHECK_MESSAGE
+                    isPlay -> if (node.isCheckable) PlayStoreIconGuide.checkable(deepLabel(node, 3))
                         else PlayStoreIconGuide.match(deepLabel(node, 3))
                             ?: PlayStoreIconGuide.adMenu(node.contentDescription?.toString() ?: "", deepLabel(node.parent, 2))
                     else -> phoneMessage(node, rect, digits)
