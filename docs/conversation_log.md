@@ -1259,3 +1259,15 @@
 4. **Juno 일치 작업**: Juno에서 `git checkout origin/main -- .`로 main 코드 반영, main에 없는 문서 외 파일 삭제(Spring Boot 백엔드 `src/`·루트 Gradle, `extension/`, 옛 APK 13개·`dist_phone/`, 스크린샷, `.bat`, `.vscode/`). 결과 **Juno − main = 작업 문서 9개뿐**. 일반 커밋(강제 푸시 없음, 옛 기록은 태그 v3.x에 보존). main·로컬 master는 건드리지 않음.
 5. CLAUDE.md: 백엔드 없음, 철칙 6에 "main 코드 기준 작업"(앱 이름 춘식이, main 버전 번호, 단위 테스트 통과) 추가. AGENTS.md 백엔드·확장 항목 갱신.
 
+## 대화 84. 기본 앱 2층 4호: Google Play 스토어 해석 (main 코드 기준 첫 작업)
+
+**사용자 요청 (원문)**
+> 좋아 그러면 이제 Play 스토어에 대한 명세에 대해서 작업을 진행하자
+
+**답변 요약**
+1. 작업 전 확인: Juno 코드 = origin/main(88c4011), main에 Play 스토어 가이드 이름 없음(hjh `SearchRequest`의 Play 검색은 챗봇 영역, 충돌 없음).
+2. **`PlayStoreIconGuide.kt` (신규)**: 패키지 `com.android.vending`, 글자만 받는 `match(label)`. 버튼(설치·열기·업데이트·제거·모두 업데이트·게임/앱/검색/관리 탭·카테고리·인기 차트)은 **이름이 똑같을 때만**, 메뉴(앱 검색창·앱 및 기기 관리·업데이트 가능·평점 및 리뷰·이 앱 정보·계정)는 앞부분 일치. 가격(₩·원 모양)·구매·구독은 **경고만**(`MONEY_WARNING`). 별점 글자가 있는 앱 줄은 [앱 줄], 광고 표시가 있으면 [광고 앱].
+3. **`UniversalGuide.kt`**: Play 패키지 분기(`deepLabel(node, 3)`), 범용 사전에는 숨은 설명만 넘김.
+4. **테스트 `PlayStoreIconGuideTest`** 4개(정확 일치·"100만 회 이상 설치" 무시·돈 경고·검색 탭/검색창 구분·앱 줄/광고). `assembleDebug` 성공, `testDebugUnitTest` 53개 통과(main 49 + 신규 4).
+5. **재발 방지 점검**: A2·A10(흔한 단어 → 정확 일치), A11(범용엔 숨은 설명만), C5(이름 충돌 확인), D3(결제 비밀번호 차단 유지), **A14 신규**(돈 버튼은 경고만). QA 체크리스트 I1~I12, 알려진 한계 11번. 실기기 미검증.
+

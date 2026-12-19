@@ -1,0 +1,35 @@
+package com.silverlingo.app
+
+import com.silverlingo.app.service.PlayStoreIconGuide
+import org.junit.Assert.*
+import org.junit.Test
+
+class PlayStoreIconGuideTest {
+    @Test fun appButtonsMatchOnlyWhenTheNameIsExact() {
+        assertTrue(PlayStoreIconGuide.match("설치")!!.contains("받아요"))
+        assertTrue(PlayStoreIconGuide.match("열기")!!.contains("실행"))
+        assertTrue(PlayStoreIconGuide.match("업데이트")!!.contains("최신"))
+        assertTrue(PlayStoreIconGuide.match("모두 업데이트")!!.contains("한 번에"))
+        // 설명 글 속 단어는 버튼이 아님
+        assertNull(PlayStoreIconGuide.match("100만 회 이상 설치"))
+        assertNull(PlayStoreIconGuide.match("최근 업데이트"))
+        assertNull(PlayStoreIconGuide.match("설치됨"))
+    }
+
+    @Test fun moneyButtonsOnlyWarn() {
+        for (label in listOf("₩1,200", "1,200원", "구매", "1-탭 구매", "구독")) {
+            assertEquals(label, PlayStoreIconGuide.MONEY_WARNING, PlayStoreIconGuide.match(label))
+        }
+        assertNotEquals(PlayStoreIconGuide.MONEY_WARNING, PlayStoreIconGuide.match("앱 내 구매 상품이 있는 무료 게임 별표 4.5개"))
+    }
+
+    @Test fun searchTabAndSearchBoxDiffer() {
+        assertTrue(PlayStoreIconGuide.match("검색")!!.contains("탭"))
+        assertTrue(PlayStoreIconGuide.match("앱 및 게임 검색")!!.contains("검색창"))
+    }
+
+    @Test fun appRowsAndAdsAreSeparated() {
+        assertTrue(PlayStoreIconGuide.match("카카오톡 Kakao Corp. 별표 4.3개")!!.contains("[앱 줄]"))
+        assertTrue(PlayStoreIconGuide.match("광고 · 어떤 게임 별표 4.1개")!!.contains("[광고 앱]"))
+    }
+}
