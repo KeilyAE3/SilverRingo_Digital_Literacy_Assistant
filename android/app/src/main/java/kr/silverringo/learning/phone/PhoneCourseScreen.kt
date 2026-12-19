@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.sp
 
 /** Teaching -> guided exercise -> separate final assessment, with distinct completion evidence. */
 @Composable
-fun PhonePracticeScreen(lesson: PhoneLesson,onExit: () -> Unit,onCompleted: (PhoneState) -> Unit) {
+fun PhonePracticeScreen(lesson: PhoneLesson,onExit: () -> Unit,fromChat: Boolean = false,onCompleted: (PhoneState) -> Unit) {
     val prefs=LocalContext.current.getSharedPreferences("sr_learning",0)
     val resume="smartphone.week1.${lesson.id}.resume"
     val cards=teachingCards(lesson)
@@ -67,7 +67,7 @@ fun PhonePracticeScreen(lesson: PhoneLesson,onExit: () -> Unit,onCompleted: (Pho
     val scroll=rememberScrollState()
     LaunchedEffect(phase,page) { scroll.scrollTo(0) }
     Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(18.dp,10.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        Top("수업 목록",onExit) {
+        Top(if (fromChat) "채팅" else "수업 목록",onExit) {
             speak(when(phase) {
                 "teach" -> cards[page].title+". "+cards[page].text
                 "result" -> "교육과 최종 실습을 완료했어요!"
@@ -108,7 +108,7 @@ fun PhonePracticeScreen(lesson: PhoneLesson,onExit: () -> Unit,onCompleted: (Pho
             "result" -> {
                 Medal()
                 Notice("교육과 최종 실습을 완료했어요!",true)
-                Action("1주차 학습 목록",click=onExit)
+                Action(if (fromChat) "채팅으로 돌아가기" else "1주차 학습 목록",click=onExit)
                 Action("처음부터 다시 배우기",main=false) { page=0;phase="teach";reported=false;guidedHints=0;outcome=PhoneState(lesson) }
             }
         }

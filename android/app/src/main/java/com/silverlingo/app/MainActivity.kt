@@ -108,12 +108,12 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
     when (destination) {
         "chat" -> chatState.SaveableStateProvider("chat") {
             ChatScreen(onExit = home, initialMessage = chatQuestion, entry = chatEntry, serverUrl = chatServerUrl, onAction = { action ->
-                ChatActions.destination(action)?.let { target ->
+                ChatActions.refinedDestination(action)?.let { target ->
                     val goal = SettingsGuide.values().find { it.key == target }
                     if (goal == null) {
                         returnToChat = true
                         entryTopic = target
-                        destination = if (target == "guide" || target == "screenHelp") "guide" else "learning"
+                        destination = if (target in setOf("guide", "screenHelp", "ddocdoc")) "guide" else "learning"
                     } else {
                         openSettings(goal)
                     }
@@ -130,7 +130,7 @@ fun SilverRingoApp(chatServerUrl: String = BuildConfig.CHAT_BASE_URL) {
             if (returnToChat) TextButton(onClick = exitFeature, modifier = Modifier.fillMaxWidth()) {
                 Text("채팅으로 돌아가기")
             }
-            Column(Modifier.weight(1f)) { MainDashboardScreen(openSettings, returnToChat && entryTopic == "screenHelp") }
+            Column(Modifier.weight(1f)) { MainDashboardScreen(openSettings, returnToChat && entryTopic == "screenHelp", returnToChat && entryTopic == "ddocdoc") }
             if (!returnToChat) tabs()
         }
         else -> HomeScreen(

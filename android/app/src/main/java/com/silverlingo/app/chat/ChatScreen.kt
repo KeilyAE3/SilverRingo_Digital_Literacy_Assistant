@@ -89,13 +89,57 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
             return
         }
         val previous = messages.lastOrNull { it.role == "user" }?.content
-        contactRequest(question)?.let {
+        val lastAnswer = messages.lastOrNull { it.role == "assistant" }?.content.orEmpty()
+        val followUp = lastAnswer.trimEnd().endsWith("?")
+        // Recipient and draft stay on the device, even when the wording is ambiguous.
+        val person = Regex("""^(.{1,25}?)(?:에게|한테|께)\s*(.*)$""").matchEntire(question)
+        val recipientText = person?.groupValues?.get(2) ?: question
+        val explicitContact = contactRequest(question)
+        val askHow = explicitContact == null && Regex("연습|배우|배워|방법|어떻게|보내는 법|거는 법|실습").containsMatchIn(recipientText)
+        val attachment = Regex("사진|동영상|파일").containsMatchIn(recipientText) &&
+            explicitContact?.body.isNullOrBlank()
+        val messenger = Regex("카카오톡|카톡").containsMatchIn(question)
+        val addressed = person != null && Regex("문자|메시지|메세지|전해|알려|연락|보내|전화|통화|사진|파일").containsMatchIn(recipientText)
+        val refused = Regex("하지 *마|말고|안 *할래|보내지 *마|걸지 *마").containsMatchIn(question)
+        if ((addressed || explicitContact != null) && !askHow &&
+            (refused || messenger || attachment || explicitContact == null)) {
+            val hint = when {
+                refused -> "연락하지 않을게요."
+                messenger && attachment -> "카카오톡에서 대화방을 열고 입력칸 옆의 더하기를 눌러 사진이나 파일을 선택하세요. 받는 분을 확인한 뒤 직접 보내세요."
+                attachment -> "사진이나 파일을 대신 보낼 수는 없어요. 문자로 보내실 건가요, 카카오톡으로 보내실 건가요?"
+                messenger -> "카카오톡 대화방에서 내용을 직접 입력하고 받는 분을 확인해 주세요."
+                else -> "전화로 하실 건가요, 문자로 보내실 건가요?"
+            }
+            messages = messages + listOf(ChatMessage("user", if (attachment) "사진이나 파일 전송 문의" else "연락 방법 문의"), ChatMessage("assistant", hint))
+            input = ""
+            error = null
+            if (voice.enabled) voice.read(hint)
+            return
+        }
+        val localChoice = if (followUp && previous == "연락 방법 문의") when (question.replace(" ", "")) {
+            "문자", "문자로", "문자요" -> ContactRequest("", "")
+            "전화", "전화로", "전화요" -> ContactRequest("", null)
+            else -> null
+        } else null
+        (localChoice ?: explicitContact?.takeUnless { askHow })?.let {
             voice.stopReading()
             error = null
             contact = it
             return
         }
-        contextualSearch(question, previous)?.let {
+        val contextQuestion = previous?.takeUnless {
+            !followUp && Regex("카톡|카카오톡|병원.*(가고|가야|가려)").containsMatchIn(it) &&
+                !Regex("거기|그곳|가는 길|어떻게 가").containsMatchIn(question)
+        }
+        val safeQuestion = if (addressed || explicitContact != null) {
+            val app = if (messenger) "카카오톡 " else ""
+            app + when {
+                attachment -> "사진 보내는 법 배우기"
+                Regex("전화|통화").containsMatchIn(recipientText) -> "전화 거는 법 배우기"
+                else -> "메시지 보내는 법 배우기"
+            }
+        } else question
+        contextualSearch(safeQuestion, contextQuestion)?.let {
             voice.stopReading()
             error = null
             shortcut = it
@@ -108,8 +152,8 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
         error = null
         scope.launch {
             try {
-                val response = withContext(Dispatchers.IO) { client.send(serverUrl, question, history) }
-                messages = (messages + listOf(ChatMessage("user", question), ChatMessage("assistant", response.reply, response)))
+                val response = withContext(Dispatchers.IO) { client.send(serverUrl, safeQuestion, history) }
+                messages = (messages + listOf(ChatMessage("user", safeQuestion), ChatMessage("assistant", response.reply, response)))
                 input = ""
                 if (voice.enabled) voice.read(response.reply)
             } catch (cancelled: CancellationException) { throw cancelled
@@ -204,7 +248,7 @@ fun ChatScreen(onExit: () -> Unit, initialMessage: String = "", serverUrl: Strin
                             }.distinct().joinToString(", "), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             val prompt = messages.getOrNull(index - 1)?.content.orEmpty()
                             val actions = ChatActions.forAnswer(prompt, reply)
-                            if (actions.isEmpty()) {
+                            if (actions.isEmpty() && !ChatActions.suppress(prompt, reply.reply)) {
                                 suggestedSearch(prompt, reply.reply)?.let { suggestion ->
                                     Button(onClick = { voice.stopReading(); shortcut = suggestion }, enabled = !sending,
                                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {

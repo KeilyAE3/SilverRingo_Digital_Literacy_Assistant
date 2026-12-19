@@ -40,7 +40,7 @@ internal data class Progress(val phase: Phase = Phase.TEACH, val index:Int = 0) 
 }
 
 @Composable
-internal fun PracticeCourse(lesson: Lesson, exit: () -> Unit, save: (String) -> Unit) {
+internal fun PracticeCourse(lesson: Lesson, exit: () -> Unit, fromChat: Boolean = false, save: (String) -> Unit) {
     val prefs=LocalContext.current.getSharedPreferences("sr_learning",0)
     val resume=lesson.key+".resume"
     val saved=remember(lesson.key) {
@@ -121,7 +121,7 @@ internal fun PracticeCourse(lesson: Lesson, exit: () -> Unit, save: (String) -> 
         }
         Column(Modifier.fillMaxSize().imePadding().padding(16.dp,8.dp),
             verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            Top("수업 목록",exit) { speak(feedback.ifBlank { info }) }
+            Top(if (fromChat) "채팅" else "수업 목록",exit) { speak(feedback.ifBlank { info }) }
             Column(Modifier.weight(1f).verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(13.dp)) {
                 Label(lesson.title,25,Navy,true,Modifier.semantics { heading() })
                 if(active || phase==Phase.TEACH) {
@@ -162,7 +162,7 @@ internal fun PracticeCourse(lesson: Lesson, exit: () -> Unit, save: (String) -> 
                         lesson.id=="source" -> "올린 사람과 시기를 확인했어요."
                         else -> lesson.result
                     },true)
-                    Action("수업 목록으로",click=exit)
+                    Action(if (fromChat) "채팅으로 돌아가기" else "수업 목록으로",click=exit)
                     Action("다시 배우기",main=false){hints=0;errors=0;actions=0;evidence="";go(Progress())}
                 }
             }
