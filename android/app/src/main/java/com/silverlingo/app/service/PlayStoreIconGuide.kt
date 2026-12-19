@@ -71,6 +71,7 @@ object PlayStoreIconGuide {
         if (lower.length <= 120 && SIZE.containsMatchIn(lower) && listOf("업데이트됨", "설치됨", "updated", "installed").any { lower.contains(it) }) {
             return "📦 [설치된 앱 줄]이에요. 앱 이름·차지하는 용량(MB·GB)·업데이트한 날짜가 보여요. 오른쪽 칸을 고르면 지울 수 있어요."
         }
+        review(lower)?.let { return it }
         // 앱 상세의 별점·리뷰 수 칸("4.5 별표, 리뷰 12만개")은 짧고 "리뷰"가 있음 → 앱 줄 아님 (대화 89)
         if (lower.length <= 40 && listOf("리뷰", "review").any { lower.contains(it) }) {
             return "⭐ [별점과 리뷰 수]예요. 이 앱을 써 본 사람들이 매긴 별점(5점 만점)과 후기 개수예요."
@@ -84,10 +85,24 @@ object PlayStoreIconGuide {
         return null
     }
 
-    /** 체크 칸 모양 버튼(위쪽 고르기 탭·리뷰 기기 칩)은 이름이 정확히 맞을 때만 그 설명, 아니면 [고르는 칸] (대화 89) */
-    fun checkable(label: String): String {
-        val names = names(label.trim().replace(Regex("\\s+"), " ").lowercase())
-        return ENTRIES.firstOrNull { e -> e.exact && e.keys.any { it in names } }?.message ?: CHECK_MESSAGE
+    private val REVIEW_DATE = Regex("[0-9]{4}년 ?[0-9]{1,2}월|[0-9]{4}\\. ?[0-9]{1,2}\\. ?[0-9]{1,2}")
+    // "예"·"아니요"는 흔한 단어라 체크 칸 모양 버튼에서만 씀 (재발 방지 A2)
+    private val HELPFUL = setOf("예", "아니요", "yes", "no", "도움됨", "도움이 됨", "helpful")
+
+    // 리뷰 카드: 별점 + 쓴 날짜가 한 덩어리 → 앱 줄·고르는 칸 아님 (대화 90). 글 내용은 말풍선에 옮기지 않음
+    private fun review(lower: String): String? =
+        if (REVIEW_DATE.containsMatchIn(lower) && (RATING_KEYS.any { lower.contains(it) } || lower.contains("유용")))
+            "💬 [리뷰]예요. 이 앱을 써 본 사람이 남긴 별점과 후기예요. 읽어 보기만 하면 되고 누를 필요는 없어요."
+        else null
+
+    /** 체크 칸 모양 버튼: 위쪽 고르기 탭·리뷰 기기 칩·리뷰 카드·도움 버튼을 먼저 보고, 짧은 이름 모를 칸만 [고르는 칸] (대화 89, 90) */
+    fun checkable(label: String): String? {
+        val lower = label.trim().replace(Regex("\\s+"), " ").lowercase()
+        val names = names(lower)
+        ENTRIES.firstOrNull { e -> e.exact && e.keys.any { it in names } }?.let { return it.message }
+        if (names.any { it in HELPFUL } || lower.startsWith("도움이 되었나요")) return "👍 [도움 표시]예요. 이 리뷰가 도움이 됐는지 '예/아니요'로 표시하는 버튼이에요. 안 눌러도 괜찮아요."
+        review(lower)?.let { return it }
+        return if (lower.length <= MENU_MAX) CHECK_MESSAGE else match(label)
     }
 
     // 탭은 설명+글자가 겹치거나("게임 게임") 뒤에 상태가 붙어("게임, 탭") 정확히 같지 않음 (대화 87). 짧은 줄에서만 정리

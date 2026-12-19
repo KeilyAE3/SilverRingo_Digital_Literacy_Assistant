@@ -66,4 +66,13 @@ class PlayStoreIconGuideTest {
         assertTrue(PlayStoreIconGuide.checkable("어린이")!!.contains("[어린이]"))
         assertEquals(PlayStoreIconGuide.CHECK_MESSAGE, PlayStoreIconGuide.checkable("카카오페이지"))
     }
+
+    @Test fun reviewCardsAreNotCheckBoxesOrAppRows() {
+        val card = "홍길동 별표 5개 중 4개를 받았습니다. 2025년 11월 3일 글씨가 커서 좋아요 52명이 이 리뷰가 유용하다고 평가함"
+        assertTrue(PlayStoreIconGuide.checkable(card)!!.contains("[리뷰]"))
+        assertTrue(PlayStoreIconGuide.match(card)!!.contains("[리뷰]"))
+        assertTrue(PlayStoreIconGuide.checkable("예")!!.contains("[도움 표시]"))
+        assertNull(PlayStoreIconGuide.match("예"))
+        assertEquals(PlayStoreIconGuide.CHECK_MESSAGE, PlayStoreIconGuide.checkable(""))
+    }
 }
