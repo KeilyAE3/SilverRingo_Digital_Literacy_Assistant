@@ -26,7 +26,15 @@ object PlayStoreIconGuide {
         Entry(listOf("앱", "apps"), "📱 [앱]이에요. 누르면 게임이 아닌 앱만 모아서 보여줘요."),
         Entry(listOf("검색", "search"), "🔍 [검색] 탭이에요. 누르면 앱 이름을 적어서 찾는 화면이 나와요."),
         Entry(listOf("카테고리", "categories"), "🗂 [카테고리]예요. 사진·건강·금융처럼 종류별로 앱을 골라 볼 수 있어요."),
-        Entry(listOf("인기 차트", "top charts"), "🏆 [인기 차트]예요. 사람들이 많이 받은 앱 순위를 보여줘요."),
+        Entry(listOf("인기 차트", "인기차트", "top charts"), "🏆 [인기 차트]예요. 사람들이 많이 받은 앱 순위를 보여줘요."),
+        // 위쪽 고르기 탭(대화 87 QA): 이름은 실기기 글자, 뜻은 추정
+        Entry(listOf("추천", "for you"), "⭐ [추천]이에요. 나에게 맞을 만한 앱을 골라서 보여줘요."),
+        Entry(listOf("신규", "new"), "🆕 [신규]예요. 새로 나온 앱·게임을 모아서 보여줘요."),
+        Entry(listOf("프리미엄", "premium"), "💎 [프리미엄]이에요. 광고가 없거나 기능이 더 많은 앱·게임을 모은 곳이에요. 돈을 내야 하는 것이 많으니 받기 전에 가격을 꼭 확인하세요."),
+        Entry(listOf("windows pc", "windows"), "💻 [Windows PC]예요. 컴퓨터(윈도우)에서도 할 수 있는 게임을 모은 곳이에요. 휴대폰에서는 몰라도 괜찮아요."),
+        Entry(listOf("어린이", "kids"), "🧸 [어린이]예요. 아이에게 맞는 앱을 나이별로 모아 둔 곳이에요."),
+        Entry(listOf("도서", "books"), "📚 [도서]예요. 전자책·오디오북을 고르는 곳이에요. 책은 돈을 내야 하는 것이 많아요."),
+        Entry(listOf("내 페이지", "my page"), "👤 [내 페이지]예요. 내가 받은 것과 활동 기록을 모아 보는 곳이에요."),
         Entry(listOf("개요", "overview"), "📋 [개요] 탭이에요. 업데이트할 앱이 있는지, 저장 공간이 얼마나 남았는지 한눈에 보여줘요."),
         Entry(listOf("관리", "manage"), "🗂 [관리] 탭이에요. 휴대폰에 설치된 앱 목록을 보고 필요 없는 앱을 지울 수 있어요."),
         // 아래는 앞부분만 같아도 맞춤
@@ -54,7 +62,8 @@ object PlayStoreIconGuide {
         if (lower.isEmpty()) return null
         // 돈: 가격만 적힌 버튼(₩1,200) 또는 짧은 구매·구독 버튼
         if (PRICE.matches(lower) || (lower.length <= 12 && MONEY_KEYS.any { lower.contains(it) })) return MONEY_WARNING
-        ENTRIES.firstOrNull { e -> e.keys.any { if (e.exact) lower == it else lower.length <= MENU_MAX && lower.startsWith(it) } }?.let { return it.message }
+        val names = names(lower)
+        ENTRIES.firstOrNull { e -> e.keys.any { if (e.exact) it in names else lower.length <= MENU_MAX && lower.startsWith(it) } }?.let { return it.message }
         // 앱 및 기기 관리의 설치된 앱 줄: "카카오페이지 711MB · 오전 1:12에 업데이트됨"
         if (lower.length <= 120 && SIZE.containsMatchIn(lower) && listOf("업데이트됨", "설치됨", "updated", "installed").any { lower.contains(it) }) {
             return "📦 [설치된 앱 줄]이에요. 앱 이름·차지하는 용량(MB·GB)·업데이트한 날짜가 보여요. 오른쪽 칸을 고르면 지울 수 있어요."
@@ -66,6 +75,16 @@ object PlayStoreIconGuide {
             else "📦 [앱 줄]이에요. 앱 이름·만든 회사·별점이 보여요. 누르면 자세한 설명과 [설치] 버튼이 나와요."
         }
         return null
+    }
+
+    // 탭은 설명+글자가 겹치거나("게임 게임") 뒤에 상태가 붙어("게임, 탭") 정확히 같지 않음 (대화 87). 짧은 줄에서만 정리
+    private fun names(lower: String): List<String> {
+        if (lower.length > MENU_MAX) return listOf(lower)
+        val words = lower.split(" ")
+        val half = words.size / 2
+        val once = if (words.size % 2 == 0 && words.subList(0, half) == words.subList(half, words.size))
+            words.subList(0, half).joinToString(" ") else lower
+        return listOf(lower, once, once.substringBefore(",").trim().removeSuffix(" 탭"))
     }
 
     /**

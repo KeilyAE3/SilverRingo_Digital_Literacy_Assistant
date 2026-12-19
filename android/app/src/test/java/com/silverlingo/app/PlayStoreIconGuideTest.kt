@@ -49,4 +49,13 @@ class PlayStoreIconGuideTest {
         assertTrue(PlayStoreIconGuide.adMenu("광고 정보", "")!!.contains("[광고 메뉴]"))
         assertNull(PlayStoreIconGuide.adMenu("추가 옵션", "인기 차트"))
     }
+
+    @Test fun topChipsAndTabsWithDuplicatedOrStateLabels() {
+        listOf("프리미엄", "Windows PC", "신규", "도서", "내 페이지", "어린이", "추천").forEach { assertNotNull(it, PlayStoreIconGuide.match(it)) }
+        assertTrue(PlayStoreIconGuide.match("게임 게임")!!.contains("[게임]"))
+        assertTrue(PlayStoreIconGuide.match("게임, 탭")!!.contains("[게임]"))
+        assertTrue(PlayStoreIconGuide.match("도서 탭")!!.contains("[도서]"))
+        assertNull(PlayStoreIconGuide.match("게임 테마 업데이트!"))
+        assertNull(PlayStoreIconGuide.match("설치됨"))
+    }
 }
