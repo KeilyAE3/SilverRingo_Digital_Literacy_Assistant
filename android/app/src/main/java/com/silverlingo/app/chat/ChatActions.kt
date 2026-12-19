@@ -109,7 +109,10 @@ object ChatActions {
             when (it.id) {
                 "guide_sound" -> Regex("통화중|상대방?목소리|영상소리|유튜브소리").containsMatchIn(q)
                 "guide_timeout" -> "전원" in q || "재부팅" in q
-                "open_screen_help" -> Regex("설치|업데이트|구독|결제|돈나가").containsMatchIn(q)
+                "open_screen_help" -> Regex("구독|결제|돈나가|지워줘").containsMatchIn(q) ||
+                    (Regex("설치|업데이트").containsMatchIn(q) &&
+                        (!Regex("뜻|의미|뭐|무엇|뭔|설명|짚어|어떤버튼").containsMatchIn(q) ||
+                            Regex("(설치|업데이트)(를)?(해|하|좀|방법|어떻게)|어떻게(설치|업데이트)|어디|뭐(를)?눌").containsMatchIn(q)))
                 else -> false
             }
         }.map { refine(it, question, reply.reply) }

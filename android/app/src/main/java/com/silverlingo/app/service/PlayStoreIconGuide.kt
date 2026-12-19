@@ -22,18 +22,19 @@ object PlayStoreIconGuide {
         Entry(listOf("업데이트", "update"), "🔄 [업데이트] 버튼이에요. 앱을 최신으로 고쳐 받아요. 돈은 들지 않아요."),
         Entry(listOf("제거", "uninstall"), "🗑 [제거] 버튼이에요. 이 앱을 휴대폰에서 지워요. 나중에 다시 받을 수 있어요."),
         Entry(listOf("모두 업데이트", "update all"), "🔄 [모두 업데이트] 버튼이에요. 업데이트할 앱을 한 번에 전부 최신으로 받아요."),
-        Entry(listOf("게임", "games"), "🎮 [게임] 탭이에요. 게임 앱만 모아서 보여줘요."),
-        Entry(listOf("앱", "apps"), "📱 [앱] 탭이에요. 게임이 아닌 앱을 종류별로 보여줘요."),
+        Entry(listOf("게임", "games"), "🎮 [게임]이에요. 누르면 게임 앱만 모아서 보여줘요."),
+        Entry(listOf("앱", "apps"), "📱 [앱]이에요. 누르면 게임이 아닌 앱만 모아서 보여줘요."),
         Entry(listOf("검색", "search"), "🔍 [검색] 탭이에요. 누르면 앱 이름을 적어서 찾는 화면이 나와요."),
         Entry(listOf("카테고리", "categories"), "🗂 [카테고리]예요. 사진·건강·금융처럼 종류별로 앱을 골라 볼 수 있어요."),
         Entry(listOf("인기 차트", "top charts"), "🏆 [인기 차트]예요. 사람들이 많이 받은 앱 순위를 보여줘요."),
+        Entry(listOf("개요", "overview"), "📋 [개요] 탭이에요. 업데이트할 앱이 있는지, 저장 공간이 얼마나 남았는지 한눈에 보여줘요."),
         Entry(listOf("관리", "manage"), "🗂 [관리] 탭이에요. 휴대폰에 설치된 앱 목록을 보고 필요 없는 앱을 지울 수 있어요."),
         // 아래는 앞부분만 같아도 맞춤
         Entry(listOf("앱 및 게임 검색", "google play 검색", "앱 검색", "search for apps", "search apps"),
             "🔍 [앱 검색창]이에요. 여기를 누르고 앱 이름(예: 카카오톡)을 적으면 찾아줘요.", exact = false),
         Entry(listOf("앱 및 기기 관리", "manage apps"), "📲 [앱 및 기기 관리]예요. 업데이트할 앱과 설치된 앱을 여기서 한꺼번에 관리해요.", exact = false),
-        Entry(listOf("업데이트 가능", "업데이트 사용 가능", "updates available"), "🔔 [업데이트할 앱 목록]이에요. 최신으로 고쳐 받을 앱이 모여 있어요.", exact = false),
-        Entry(listOf("평점 및 리뷰", "ratings and reviews"), "⭐ [평점 및 리뷰]예요. 다른 사람들이 준 별점(5점 만점)과 후기를 볼 수 있어요.", exact = false),
+        Entry(listOf("업데이트 있음", "업데이트 가능", "업데이트 사용 가능", "updates available"), "🔔 [업데이트할 앱 목록]이에요. 이미 설치한 앱 중에 최신으로 고쳐 받을 앱이 모여 있어요.", exact = false),
+        Entry(listOf("평점 및 리뷰", "ratings and reviews"), "⭐ [평점 및 리뷰]예요. 앱에 매긴 별점(5점 만점)과 후기를 볼 수 있어요.", exact = false),
         Entry(listOf("이 앱 정보", "about this app"), "ℹ [앱 정보]예요. 이 앱이 무엇을 하는 앱인지 설명이 나와요.", exact = false),
         Entry(listOf("계정 및 설정", "google 계정", "계정", "account"), "👤 [내 계정 메뉴]예요. 누르면 [앱 및 기기 관리]에서 업데이트·삭제를 할 수 있어요.", exact = false)
     )
@@ -41,14 +42,23 @@ object PlayStoreIconGuide {
     private val PRICE = Regex("^(₩|￦|\\$)\\s?[0-9][0-9,.]*$|^[0-9][0-9,]*\\s?원$")
     private val MONEY_KEYS = listOf("구매", "구독", "결제", "buy", "subscribe", "purchase")
     private val RATING_KEYS = listOf("별표", "별점", "평점", "rated", "stars")
-    private val AD_KEYS = listOf("광고", "sponsored", "ad ·", "ad·")
+    private val AD_KEYS = listOf("광고", "스폰서", "sponsored", "ad ·", "ad·")
+    private val SIZE = Regex("[0-9][0-9.,]*\\s?(mb|gb|kb)")
+    // 앞부분 일치 메뉴는 짧은 메뉴 줄에서만 (게임 소식 카드 "○○ 테마 업데이트!"처럼 긴 카드가 [업데이트할 앱 목록]으로 잡히던 문제, 대화 85)
+    private const val MENU_MAX = 30
+
+    const val CHECK_MESSAGE = "☑ [고르는 칸]이에요. 지우거나 업데이트할 앱을 고를 때 눌러요. 고른 뒤 위에 나오는 버튼을 누르면 돼요."
 
     fun match(label: String): String? {
         val lower = label.trim().replace(Regex("\\s+"), " ").lowercase()
         if (lower.isEmpty()) return null
         // 돈: 가격만 적힌 버튼(₩1,200) 또는 짧은 구매·구독 버튼
         if (PRICE.matches(lower) || (lower.length <= 12 && MONEY_KEYS.any { lower.contains(it) })) return MONEY_WARNING
-        ENTRIES.firstOrNull { e -> e.keys.any { if (e.exact) lower == it else lower.startsWith(it) } }?.let { return it.message }
+        ENTRIES.firstOrNull { e -> e.keys.any { if (e.exact) lower == it else lower.length <= MENU_MAX && lower.startsWith(it) } }?.let { return it.message }
+        // 앱 및 기기 관리의 설치된 앱 줄: "카카오페이지 711MB · 오전 1:12에 업데이트됨"
+        if (lower.length <= 120 && SIZE.containsMatchIn(lower) && listOf("업데이트됨", "설치됨", "updated", "installed").any { lower.contains(it) }) {
+            return "📦 [설치된 앱 줄]이에요. 앱 이름·차지하는 용량(MB·GB)·업데이트한 날짜가 보여요. 오른쪽 칸을 고르면 지울 수 있어요."
+        }
         // 검색 결과·추천 목록의 앱 줄: 이름·회사·별점이 한 덩어리 (글자 내용은 말풍선에 옮기지 않음)
         if (lower.length in 8..200 && RATING_KEYS.any { lower.contains(it) }) {
             return if (AD_KEYS.any { lower.contains(it) })
@@ -56,5 +66,17 @@ object PlayStoreIconGuide {
             else "📦 [앱 줄]이에요. 앱 이름·만든 회사·별점이 보여요. 누르면 자세한 설명과 [설치] 버튼이 나와요."
         }
         return null
+    }
+
+    /**
+     * ⋮ 같은 숨은 메뉴 버튼이 "스폰서·광고" 줄에 있으면 광고 메뉴 (범용 [더보기] 설명은 틀림, 대화 85)
+     * [description]: 버튼의 숨은 설명, [rowLabel]: 버튼이 있는 줄의 글자
+     */
+    fun adMenu(description: String, rowLabel: String): String? {
+        val desc = description.lowercase()
+        val row = rowLabel.lowercase()
+        val isMenu = listOf("옵션", "더보기", "more", "광고", "ad ").any { desc.contains(it) }
+        if (!isMenu || !(desc.contains("광고") || AD_KEYS.any { row.contains(it) })) return null
+        return "⋮ [광고 메뉴]예요. 이 광고가 왜 보이는지 알려주고, 광고 설정을 바꾸는 곳이에요. 앱을 받는 버튼이 아니에요."
     }
 }

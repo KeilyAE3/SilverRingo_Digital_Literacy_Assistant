@@ -32,4 +32,21 @@ class PlayStoreIconGuideTest {
         assertTrue(PlayStoreIconGuide.match("카카오톡 Kakao Corp. 별표 4.3개")!!.contains("[앱 줄]"))
         assertTrue(PlayStoreIconGuide.match("광고 · 어떤 게임 별표 4.1개")!!.contains("[광고 앱]"))
     }
+
+    @Test fun updateListOnlyForShortManageRows() {
+        assertTrue(PlayStoreIconGuide.match("업데이트 있음 업데이트 6개 대기 중")!!.contains("[업데이트할 앱 목록]"))
+        // 게임 소식 카드: 설치 안 된 앱인데 "업데이트"가 들어 있음 (대화 85 QA)
+        assertNull(PlayStoreIconGuide.match("업데이트 사용 가능 어벤져스: 둠스데이 테마 업데이트! MARVEL 퓨처파이트 Netmarble 4.1"))
+    }
+
+    @Test fun installedAppRowsInManageTab() {
+        assertTrue(PlayStoreIconGuide.match("카카오페이지 KakaoPage 711MB · 오전 1:12에 업데이트됨")!!.contains("[설치된 앱 줄]"))
+        assertTrue(PlayStoreIconGuide.match("게임")!!.contains("게임 앱만"))
+    }
+
+    @Test fun sponsoredMoreButtonIsAdMenu() {
+        assertTrue(PlayStoreIconGuide.adMenu("추가 옵션", "스폰서 · 추천")!!.contains("[광고 메뉴]"))
+        assertTrue(PlayStoreIconGuide.adMenu("광고 정보", "")!!.contains("[광고 메뉴]"))
+        assertNull(PlayStoreIconGuide.adMenu("추가 옵션", "인기 차트"))
+    }
 }

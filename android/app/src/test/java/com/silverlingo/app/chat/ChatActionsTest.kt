@@ -5,6 +5,17 @@ import org.junit.Test
 import java.io.*
 
 class ChatActionsTest {
+    @Test fun screenHelpExplainsLabelsButDoesNotPerformUpdates() {
+        val action = ChatAction("open_screen_help", "navigate", "guides.screen", "label")
+        val reply = ChatReply("보이는 항목의 뜻을 설명해요.", emptyList(), listOf(action), "id")
+        for (q in listOf("업데이트 가능이라고 뜨는데 무슨 뜻이야?", "설치 버튼은 뭐야?", "여기 네모칸은 왜 있는 거야?")) {
+            assertEquals("다른 앱 화면 설명받기", ChatActions.forAnswer(q, reply).single().label)
+        }
+        for (q in listOf("카카오톡 업데이트 해줘", "설치 버튼 어디 있어?", "업데이트하려면 뭘 눌러?")) {
+            assertTrue(ChatActions.forAnswer(q, reply).isEmpty())
+        }
+    }
+
     private val kiosk = ChatAction("open_kiosk_course", "navigate", "learning.kiosk", "untrusted label")
     private val guide = ChatAction("open_guide_home", "navigate", "guides.home", "untrusted label")
 

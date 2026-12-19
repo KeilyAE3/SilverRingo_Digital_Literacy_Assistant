@@ -51,7 +51,11 @@ def appropriate_actions(request, reply, ids):
         ids = [key for key in ids if key != 'guide_sound']
     if re.search(r'전원|재부팅', text):
         ids = [key for key in ids if key != 'guide_timeout']
-    if re.search(r'설치|업데이트|구독|결제|돈나가|지워줘', text):
+    # A visible label can be explained, but screen help cannot install or update an app.
+    label_question = re.search(r'뜻|의미|뭐|무엇|뭔|설명|짚어|어떤버튼', text)
+    task = re.search(r'(설치|업데이트)(를)?(해|하|좀|방법|어떻게)|어떻게(설치|업데이트)|어디|뭐(를)?눌', text)
+    if re.search(r'구독|결제|돈나가|지워줘', text) or (
+            re.search(r'설치|업데이트', text) and (not label_question or task)):
         ids = [key for key in ids if key != 'open_screen_help']
     if re.search(r'보내줘|전화해줘|틀어줘|찍어줘|예약해줘|방금찍은사진어디|주문취소|사진.{0,6}보내고싶어', text) and not re.search(r'연습|배우|실습', text):
         return []
