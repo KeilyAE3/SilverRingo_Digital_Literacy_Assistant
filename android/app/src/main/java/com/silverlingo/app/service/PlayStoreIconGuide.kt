@@ -34,9 +34,6 @@ object PlayStoreIconGuide {
         Entry(listOf("windows pc", "windows"), "💻 [Windows PC]예요. 컴퓨터의 구글 플레이 게임즈에서도 설치할 수 있는 게임을 모아 둔 곳이에요."),
         Entry(listOf("어린이", "kids"), "🧸 [어린이]예요. 아이에게 맞는 앱을 나이별로 모아 둔 곳이에요."),
         Entry(listOf("도서", "books"), "📚 [도서]예요. 전자책·오디오북을 고르는 곳이에요. 책은 돈을 내야 하는 것이 많아요."),
-        // 앱 상세 리뷰의 기기 고르기 칩 — 체크 칸 모양이라 [고르는 칸]으로 잡히던 문제 (대화 89)
-        Entry(listOf("휴대전화", "전화", "phone", "태블릿", "tablet", "크롬북", "chromebook", "워치", "watch", "tv", "자동차", "car"),
-            "📱 [기기 고르기]예요. 휴대전화·태블릿처럼 어떤 기기로 쓴 사람의 리뷰를 볼지 골라요."),
         Entry(listOf("내 페이지", "my page"), "👤 [내 페이지]예요. 내가 해 본 게임, 받을 수 있는 상품·혜택, 다시 플레이할 게임이 모여 있어요."),
         Entry(listOf("개요", "overview"), "📋 [개요] 탭이에요. 업데이트할 앱이 있는지, 저장 공간이 얼마나 남았는지 한눈에 보여줘요."),
         Entry(listOf("관리", "manage"), "🗂 [관리] 탭이에요. 휴대폰에 설치된 앱 목록을 보고 필요 없는 앱을 지울 수 있어요."),
@@ -85,9 +82,17 @@ object PlayStoreIconGuide {
         return null
     }
 
+    // [설치] 아래 기기 탭 줄(휴대전화·태블릿·XR·데스크톱…)은 칸마다 말고 줄 하나로 한 번만 (대화 92)
+    const val DEVICE_ROW_MESSAGE = "📱 [기기 고르기 줄]이에요. 휴대전화·태블릿처럼 어떤 기기로 쓴 사람의 리뷰를 볼지 고르는 곳이에요. 보통은 그대로 두면 돼요."
+    private val DEVICE_KEYS = listOf("휴대전화", "태블릿", "xr", "데스크톱", "크롬북", "chromebook", "워치", "watch", "tv", "자동차", "phone", "tablet", "desktop")
+
+    /** 칸들을 감싼 줄의 글자에 기기 이름이 2개 이상이고 짧으면(칸 이름만 있는 줄) 기기 탭 줄 */
+    fun isDeviceRow(rowLabel: String): Boolean {
+        val lower = rowLabel.lowercase()
+        return lower.length <= 80 && DEVICE_KEYS.count { lower.contains(it) } >= 2
+    }
+
     private val REVIEW_DATE = Regex("[0-9]{4}년 ?[0-9]{1,2}월|[0-9]{4}\\. ?[0-9]{1,2}\\. ?[0-9]{1,2}")
-    // "예"·"아니요"는 흔한 단어라 체크 칸 모양 버튼에서만 씀 (재발 방지 A2)
-    private val HELPFUL = setOf("예", "아니요", "yes", "no", "도움됨", "도움이 됨", "helpful")
 
     // 리뷰 카드: 별점 + 쓴 날짜가 한 덩어리 → 앱 줄·고르는 칸 아님 (대화 90). 글 내용은 말풍선에 옮기지 않음
     private fun review(lower: String): String? =
@@ -95,12 +100,11 @@ object PlayStoreIconGuide {
             "💬 [리뷰]예요. 이 앱을 써 본 사람이 남긴 별점과 후기예요. 읽어 보기만 하면 되고 누를 필요는 없어요."
         else null
 
-    /** 체크 칸 모양 버튼: 위쪽 고르기 탭·리뷰 기기 칩·리뷰 카드·도움 버튼을 먼저 보고, 짧은 이름 모를 칸만 [고르는 칸] (대화 89, 90) */
+    /** 체크 칸 모양 버튼: 위쪽 고르기 탭·리뷰 기기 칩·리뷰 카드를 먼저 보고, 짧은 이름 모를 칸만 [고르는 칸] (대화 89, 90) */
     fun checkable(label: String): String? {
         val lower = label.trim().replace(Regex("\\s+"), " ").lowercase()
         val names = names(lower)
         ENTRIES.firstOrNull { e -> e.exact && e.keys.any { it in names } }?.let { return it.message }
-        if (names.any { it in HELPFUL } || lower.startsWith("도움이 되었나요")) return "👍 [도움 표시]예요. 이 리뷰가 도움이 됐는지 '예/아니요'로 표시하는 버튼이에요. 안 눌러도 괜찮아요."
         review(lower)?.let { return it }
         return if (lower.length <= MENU_MAX) CHECK_MESSAGE else match(label)
     }

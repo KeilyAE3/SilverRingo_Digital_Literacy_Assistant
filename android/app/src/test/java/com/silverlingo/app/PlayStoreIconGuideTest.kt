@@ -62,7 +62,9 @@ class PlayStoreIconGuideTest {
     @Test fun detailRatingSummaryAndDeviceChips() {
         assertTrue(PlayStoreIconGuide.match("4.5 별표 리뷰 12만개")!!.contains("[별점과 리뷰 수]"))
         assertTrue(PlayStoreIconGuide.match("카카오톡 Kakao Corp. 별표 4.5개 중 4.5개를 받았습니다. 설치됨")!!.contains("[앱 줄]"))
-        assertTrue(PlayStoreIconGuide.checkable("휴대전화")!!.contains("[기기 고르기]"))
+        assertTrue(PlayStoreIconGuide.isDeviceRow("휴대전화 태블릿 XR 데스크톱"))
+        assertTrue(PlayStoreIconGuide.isDeviceRow("Phone Tablet Chromebook"))
+        assertFalse(PlayStoreIconGuide.isDeviceRow("휴대전화"))
         assertTrue(PlayStoreIconGuide.checkable("어린이")!!.contains("[어린이]"))
         assertEquals(PlayStoreIconGuide.CHECK_MESSAGE, PlayStoreIconGuide.checkable("카카오페이지"))
     }
@@ -71,8 +73,6 @@ class PlayStoreIconGuideTest {
         val card = "홍길동 별표 5개 중 4개를 받았습니다. 2025년 11월 3일 글씨가 커서 좋아요 52명이 이 리뷰가 유용하다고 평가함"
         assertTrue(PlayStoreIconGuide.checkable(card)!!.contains("[리뷰]"))
         assertTrue(PlayStoreIconGuide.match(card)!!.contains("[리뷰]"))
-        assertTrue(PlayStoreIconGuide.checkable("예")!!.contains("[도움 표시]"))
-        assertNull(PlayStoreIconGuide.match("예"))
         assertEquals(PlayStoreIconGuide.CHECK_MESSAGE, PlayStoreIconGuide.checkable(""))
     }
 }
