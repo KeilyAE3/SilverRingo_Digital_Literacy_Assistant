@@ -150,13 +150,15 @@ object UniversalGuide {
         // 메시지의 문자 쓰는 칸은 누르기 표시가 없을 수 있어 입력칸도 수집
         if (node.isClickable || isSlider || (isMessage && node.isEditable)) {
             val rect = Rect().also { node.getBoundsInScreen(it) }
-            if (rect.width() > 10 && rect.height() > 10 && rect.top >= 0) {
+            if (rect.width() > 10 && rect.height() > 10 && rect.top >= 0 && mostlyVisible(node, rect)) {
                 val message = when {
                     isSlider -> SettingsIconGuide.sliderMessage(deepLabel(node, 1) + " " + deepLabel(node.parent, 2))
                     // 설정 메뉴는 "제목 + 요약" 글자가 안쪽 여러 칸에 있어 모아서 판별
                     isSettings -> SettingsIconGuide.match(deepLabel(node, 4))
                     isMessage -> MessageIconGuide.match(node, rect, deepLabel(node, 2))
-                    isPlay -> PlayStoreIconGuide.match(deepLabel(node, 3))
+                    isPlay -> if (node.isCheckable) PlayStoreIconGuide.CHECK_MESSAGE
+                        else PlayStoreIconGuide.match(deepLabel(node, 3))
+                            ?: PlayStoreIconGuide.adMenu(node.contentDescription?.toString() ?: "", deepLabel(node.parent, 2))
                     else -> phoneMessage(node, rect, digits)
                 } ?: run {
                     val isInputBox = node.isEditable || rect.width() > rect.height() * 4
@@ -180,6 +182,14 @@ object UniversalGuide {
     }
 
     private const val DIGIT_TAKEN = "digit"
+
+    // 스크롤 끝에 반쯤 걸친 버튼은 어르신 눈에 안 보이는데 설명되던 문제 (대화 85): 창 안에 60% 이상 보일 때만
+    private fun mostlyVisible(node: AccessibilityNodeInfo, rect: Rect): Boolean {
+        val window = node.window ?: return true
+        val shown = Rect().also { window.getBoundsInScreen(it) }
+        if (!shown.intersect(rect)) return false
+        return shown.height() >= rect.height() * 0.6f && shown.width() >= rect.width() * 0.6f
+    }
 
     // 2층(전화): 전화 앱이면 전화 사전 먼저 (숫자 버튼은 모아 두었다가 숫자판 하나로)
     private fun phoneMessage(node: AccessibilityNodeInfo, rect: Rect, digits: MutableList<Pair<AccessibilityNodeInfo, Rect>>): String? {

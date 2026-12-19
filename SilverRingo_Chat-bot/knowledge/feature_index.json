@@ -5,23 +5,23 @@
       "id": "kiosk_learning",
       "name": "키오스크 배우기",
       "description": "무인 주문 기기에서 메뉴를 고르고 결제하는 방법을 연습하는 기능",
-      "recommend_when": "사용자가 직원 없이 화면으로 주문하는 기기나 무인 결제 방법을 배우거나 연습하고 싶어 하는 경우",
-      "exclude_when": "음식이나 상품 추천·가격 문의, 실제 주문 대행, 또는 키오스크와 무관한 문제를 요청하는 경우",
+      "recommend_when": "주문 기계 앞에서 뒷사람 눈치가 보여, 무인 주문·카드 결제 연습",
+      "exclude_when": "음식이나 상품 추천·가격 문의, 실제 주문 대행, 또는 키오스크와 무관한 문제를 요청하는 경우, 실제 주문 중 취소·환불",
       "action_id": "open_kiosk_course"
     },
     {
       "id": "hospital_guide",
       "name": "생활 가이드",
       "description": "생활 가이드 메뉴와 똑닥 병원 접수 안내",
-      "recommend_when": "생활 가이드 메뉴나 병원 접수·똑닥 사용법을 찾을 때",
-      "exclude_when": "현재 화면 아이콘 설명, 의료 판단, 접수 대행",
+      "recommend_when": "똑닥으로 미리 접수, 병원 방문 전 접수 방법, 생활 가이드 메뉴",
+      "exclude_when": "현재 화면 아이콘 설명, 의료 판단, 접수 대행, 병원 위치·전화번호·예약 대행",
       "action_id": "open_guide_home"
     },
     {
       "id": "settings_font",
       "name": "글자 크기 안내",
       "description": "갤럭시 한국어 설정에서 글자 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
-      "recommend_when": "휴대폰 글씨가 작거나 글자 크기를 바꾸고 싶음",
+      "recommend_when": "안경 써도 글씨가 작아, 문자 좀 크게 보고 싶어",
       "exclude_when": "특정 앱 글자, 아이콘 크기",
       "action_id": "guide_font"
     },
@@ -29,7 +29,7 @@
       "id": "settings_size",
       "name": "화면 표시 크기 안내",
       "description": "갤럭시 한국어 설정에서 화면 표시 크기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
-      "recommend_when": "아이콘이나 버튼이 작아 화면 전체 크기를 조절하고 싶음",
+      "recommend_when": "누르는 데가 너무 작아, 손가락으로 자꾸 옆을 눌러, 화면 전체 키우기",
       "exclude_when": "글자만 조절, 사진 확대",
       "action_id": "guide_size"
     },
@@ -37,7 +37,7 @@
       "id": "settings_brightness",
       "name": "밝기 안내",
       "description": "갤럭시 한국어 설정에서 밝기 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
-      "recommend_when": "화면이 어둡거나 눈부셔 밝기를 조절하고 싶음",
+      "recommend_when": "밖에 나오니 화면이 캄캄해, 밤에 눈이 부셔",
       "exclude_when": "자동 밝기 설정, 사진 편집",
       "action_id": "guide_brightness"
     },
@@ -45,7 +45,7 @@
       "id": "settings_sound",
       "name": "소리와 벨소리 안내",
       "description": "갤럭시 한국어 설정에서 소리와 벨소리 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
-      "recommend_when": "전화가 와도 소리가 안 나거나 무음 해제, 벨소리 음량 조절",
+      "recommend_when": "전화 온 줄도 몰랐어, 전화가 와도 진동만 울려",
       "exclude_when": "미디어, 통화 중 소리, 방해 금지, 벨소리 곡 변경",
       "action_id": "guide_sound"
     },
@@ -53,7 +53,7 @@
       "id": "settings_timeout",
       "name": "화면 자동 꺼짐 시간 안내",
       "description": "갤럭시 한국어 설정에서 화면 자동 꺼짐 시간 조절 위치를 강조합니다. 접근성 필요. 직접 조작하며 기기에 따라 표시되지 않을 수 있습니다.",
-      "recommend_when": "읽는 중 화면이 너무 빨리 꺼져 시간을 변경하고 싶음",
+      "recommend_when": "다 읽기도 전에 화면이 꺼져, 글 보는데 자꾸 까매져",
       "exclude_when": "전원 꺼짐, 잠금 해제",
       "action_id": "guide_timeout"
     },
@@ -61,7 +61,7 @@
       "id": "settings_wifi",
       "name": "와이파이 연결 안내",
       "description": "갤럭시 설정에서 와이파이 연결을 안내합니다. 와이파이를 켜고 사용 가능한 네트워크에서 아는 이름을 선택하세요. 암호가 필요하면 휴대폰 설정에서만 직접 입력하고 연결을 누르세요.",
-      "recommend_when": "휴대폰에서 와이파이 연결 또는 무선 인터넷 연결 방법을 원하는 경우",
+      "recommend_when": "집에서 데이터 안 쓰고 싶어, 집 무선 인터넷에 연결하려고",
       "exclude_when": "공유기 고장, 비밀번호 조회, 아이콘 뜻, 연결 해제",
       "action_id": "guide_wifi"
     },
@@ -69,23 +69,23 @@
       "id": "settings_bluetooth",
       "name": "블루투스 연결 안내",
       "description": "갤럭시 설정에서 블루투스 연결을 안내합니다. 블루투스를 켜세요. 새 기기는 연결 대기 상태로 두고 목록에서 내 기기를 선택하세요. 상대 기기를 확인하고 직접 연결을 승인하세요.",
-      "recommend_when": "휴대폰에서 블루투스 연결 또는 페어링 방법을 원하는 경우",
+      "recommend_when": "무선 이어폰을 폰에 붙이고 싶어, 차에 휴대폰 연결하는 법",
       "exclude_when": "연결 해제, 기기 삭제, 아이콘 뜻, 소리 문제",
       "action_id": "guide_bluetooth"
     },
     {
       "id": "screen_help",
       "name": "다른 앱 화면 설명받기",
-      "description": "지금 보이는 버튼을 짚어 뜻을 알려 줍니다. 접근성을 켜고 설명을 시작한 뒤 다른 앱을 열어 떠 있는 춘식이를 누릅니다. 삼성 설정·전화·메시지와 공통 아이콘을 지원합니다.",
-      "recommend_when": "이 버튼이 뭔지 모르겠어, 문자 앱 표시, 설정 메뉴나 전화 아이콘 뜻, 화면 설명 요청",
-      "exclude_when": "기호 공부·퀴즈, 설정 변경, 연락·문자 발송, 보안 화면",
+      "description": "지금 보이는 버튼을 짚어 뜻을 알려 줍니다. 접근성을 켜고 설명을 시작한 뒤 다른 앱을 열어 떠 있는 춘식이를 누릅니다. 삼성 설정·전화·메시지와 공통 아이콘을 지원합니다. 구글 플레이스토어의 설치·열기·업데이트·삭제, 검색창, 광고, 평점 및 앱 관리도 설명합니다. 구매·구독은 결제 주의만 안내합니다.",
+      "recommend_when": "다른 앱에 뜬 여러 그림이나 버튼을 화면에서 하나씩 짚어 달라는 경우에만",
+      "exclude_when": "기호 공부·퀴즈, 설정 변경, 연락·문자 발송, 보안 화면, 특정 앱 검색 요청, 설치·구매·결제 대행, 단일 기호의 의미, 특정 작업을 마치려는 요청, 앱 설치·업데이트, 결제 안전 판단",
       "action_id": "open_screen_help"
     },
     {
       "id": "phone_basics",
       "name": "스마트폰 기초 실습",
       "description": "1주차 설정·전화·연락처·문자 연습 목록",
-      "recommend_when": "전화 걸기나 문자 쓰기를 연습하고 싶음",
+      "recommend_when": "처음 쓰는데 전화 걸까 봐 겁나, 연락처 저장·문자 쓰기 연습",
       "exclude_when": "실제 전화·문자 요청 또는 설정 변경",
       "action_id": "open_phone_basics"
     },
@@ -93,7 +93,7 @@
       "id": "camera_course",
       "name": "카메라 실습",
       "description": "2주차 사진과 동영상 찍기, 셀카, 찍은 사진 보기 연습",
-      "recommend_when": "사진 찍는 법 배우기, 카메라 사용법",
+      "recommend_when": "사진 찍는 법, 동영상 촬영, 내 얼굴 나오게 찍는 법, 찍은 사진 확인 연습",
       "exclude_when": "사진 보내기, 실제 촬영 대행",
       "action_id": "open_camera_course"
     },
@@ -101,7 +101,7 @@
       "id": "chat_basics",
       "name": "카카오톡 기초 실습",
       "description": "3주차 채팅방, 안부 메시지, 이모티콘, 친구 추가, 단체 대화 연습",
-      "recommend_when": "카톡 사용법, 카카오톡 시작과 기본 대화 연습",
+      "recommend_when": "다들 카톡 하라는데, 카톡 친구 추가, 단체방 만들기, 이모티콘 연습",
       "exclude_when": "사진 공유, 파일 보내기, 실제 메시지 전송",
       "action_id": "open_chat_basics"
     },
@@ -109,7 +109,7 @@
       "id": "chat_advanced",
       "name": "카카오톡 활용 실습",
       "description": "4주차 단체방 초대, 사진·파일 보내기, 차단, 프로필 사진 바꾸기 연습",
-      "recommend_when": "카톡 사진·파일 공유, 친구 초대나 차단, 프로필 변경 방법",
+      "recommend_when": "카톡으로 사진·파일 보내는 법, 단체방 초대, 차단·프로필 변경 연습",
       "exclude_when": "실제 전송, 카메라 촬영법",
       "action_id": "open_chat_advanced"
     },
@@ -117,7 +117,7 @@
       "id": "video_course",
       "name": "유튜브 실습",
       "description": "5주차 영상 찾기, 재생, 구독, 광고 구별, 출처 확인 연습",
-      "recommend_when": "유튜브 사용법 또는 영상 검색 방법 배우기",
+      "recommend_when": "유튜브 사용법, 영상 검색·멈춤·구독·광고 구별을 배우고 싶을 때",
       "exclude_when": "실제 동영상 검색·추천 요청",
       "action_id": "open_video_course"
     },
@@ -125,7 +125,7 @@
       "id": "sign_course",
       "name": "화면 기호 익히기",
       "description": "기호를 세 개씩 보고 뜻을 배우는 수업",
-      "recommend_when": "아이콘 뜻을 공부하거나 기호를 배우려는 경우",
+      "recommend_when": "휴대폰에 있는 그림들 뜻을 모르겠어, 기호 공부",
       "exclude_when": "지금 보는 화면 버튼 설명, 퀴즈 시작, 아이콘 크기 변경",
       "action_id": "open_sign_course"
     },
@@ -133,7 +133,7 @@
       "id": "sign_quiz",
       "name": "화면 기호 퀴즈",
       "description": "기호 맞히기 6문제와 오답 복습",
-      "recommend_when": "아이콘 퀴즈, 기호 문제 풀기",
+      "recommend_when": "그림을 배웠는데 기억나는지 확인하고 싶어, 기호 퀴즈와 오답 복습",
       "exclude_when": "다른 주제 퀴즈, 현재 화면 설명",
       "action_id": "open_sign_quiz"
     }

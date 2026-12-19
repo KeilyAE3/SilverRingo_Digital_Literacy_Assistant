@@ -39,18 +39,25 @@ fun LearningEntry(onExit: () -> Unit, onResult: (String) -> Unit = {}, initialTo
 
 @Composable
 private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, initialTopic: String, bottomBar: @Composable () -> Unit) {
-    val entryWeek = initialTopic.removePrefix("week").toIntOrNull()?.takeIf { it in 1..phoneWeeks.size }
+    val entryWeek = initialTopic.substringBefore(":").removePrefix("week").toIntOrNull()?.takeIf { it in 1..phoneWeeks.size }
     var topic by rememberSaveable { mutableStateOf(when {
         entryWeek != null -> "phone"
+        initialTopic == "payment" -> "kiosk"
         initialTopic in setOf("icons", "quick", "kiosk") -> initialTopic
         else -> ""
     }) }
     var week by rememberSaveable { mutableIntStateOf(entryWeek ?: 0) }
-    var lessonId by rememberSaveable { mutableStateOf("") }
+    val requested = initialTopic.substringAfter(":", "")
+    val direct = phoneWeeks.firstOrNull { it.number == entryWeek && requested in it.ids }
+    var lessonId by rememberSaveable { mutableStateOf(if (direct != null) requested else "") }
     val prefs = LocalContext.current.getSharedPreferences("sr_learning", Context.MODE_PRIVATE)
+    LaunchedEffect(initialTopic) {
+        if (direct != null) prefs.edit().putInt("recent.week", direct.number)
+            .putString("recent.lesson", requested).apply()
+    }
     var revision by remember { mutableIntStateOf(0) }
     val back: () -> Unit = {
-        when { lessonId.isNotEmpty() -> lessonId = ""; entryWeek != null -> onExit(); week != 0 -> week = 0; topic.isNotEmpty() -> topic = ""; else -> onExit() }
+        when { direct != null -> onExit(); lessonId.isNotEmpty() -> lessonId = ""; entryWeek != null -> onExit(); week != 0 -> week = 0; topic.isNotEmpty() -> topic = ""; else -> onExit() }
     }
     BackHandler(onBack = back)
     if (topic.isEmpty()) {
@@ -61,11 +68,11 @@ private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, i
     }
     LearningTheme {
         if (topic == "icons" || topic=="quick") { IconCourse(startNow=topic=="quick", fromChat=initialTopic == topic) { if (initialTopic == topic) onExit() else topic = "" }; return@LearningTheme }
-        if (topic == "kiosk") { KioskLearningEntry(onExit = { if (initialTopic == "kiosk") onExit() else topic = "" }, onResult = onResult); return@LearningTheme }
+        if (topic == "kiosk") { KioskLearningEntry(payment = initialTopic == "payment", onExit = { if (initialTopic == "kiosk" || initialTopic == "payment") onExit() else topic = "" }, onResult = onResult); return@LearningTheme }
         if (lessonId.isNotEmpty()) {
             if (week > 1) {
                 val course = practiceCatalog.first { it.week == week && it.id == lessonId }
-                PracticeCourse(course, back) { result ->
+                PracticeCourse(course, back, fromChat = direct != null) { result ->
                     prefs.edit().putBoolean("${course.key}.done",true)
                         .putString("${course.key}.result",result).apply()
                     revision++
@@ -74,7 +81,7 @@ private fun LearningHubContent(onExit: () -> Unit, onResult: (String) -> Unit, i
                 return@LearningTheme
             }
             val lesson = PhoneLesson.fromId(lessonId)
-            PhonePracticeScreen(lesson, onExit = back, onCompleted = { state ->
+            PhonePracticeScreen(lesson, onExit = back, fromChat = direct != null, onCompleted = { state ->
                 if (state.complete && state.lesson == lesson) {
                     val result = JSONObject().put("schemaVersion", 1).put("topicId", "smartphone")
                         .put("weekId", 1).put("lessonId", lesson.id).put("passed", true)

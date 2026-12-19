@@ -43,12 +43,32 @@ import com.silverlingo.app.ui.ChunsikMascot
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}, showScreenHelp: Boolean = false) {
+internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}, showScreenHelp: Boolean = false, openHospital: Boolean = false) {
     val context = LocalContext.current
     val profileManager = remember { UserProfileManager(context) }
     var userProfile by remember { mutableStateOf(profileManager.getProfile()) }
     var showProfileDialog by remember { mutableStateOf(false) }
     var pendingAppPrompt by remember { mutableStateOf<AppLaunchPrompt?>(null) }
+    fun showHospital() {
+        handleServiceClick(
+            context = context,
+            prompt = AppLaunchPrompt(
+                serviceTitle = "병원 안심 당일 접수",
+                appName = "똑닥",
+                packageName = "com.bbros.sayup",
+                webFallbackUrl = "https://www.ddocdoc.com/",
+                serviceKey = "ddocdoc"
+            ),
+            onShowPrompt = { pendingAppPrompt = it }
+        )
+    }
+    var openedHospital by remember { mutableStateOf(false) }
+    LaunchedEffect(openHospital) {
+        if (openHospital && !openedHospital) {
+            showHospital()
+            openedHospital = true
+        }
+    }
     var permissionRequiredPrompt by remember { mutableStateOf<AppLaunchPrompt?>(null) }
 
     var hasOverlayPermission by remember {
@@ -95,7 +115,7 @@ internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}, showS
                     Text("1. 설명 시작을 누르면 홈 화면으로 이동해요.")
                     Text("2. 궁금한 앱을 열고 화면에 떠 있는 춘식이를 누르세요.")
                     Text("3. 다음을 누르면 다른 버튼도 설명해 드려요.")
-                    Text("삼성 설정·전화·메시지와 여러 앱의 공통 아이콘을 설명해요. 보안 화면 등에서는 사용할 수 없어요.",
+                    Text("플레이스토어에서는 설치·업데이트 버튼과 광고 표시를 설명해요. 가격이나 구매·구독 버튼은 결제에 주의하도록 알려 드려요.\n\n삼성 설정·전화·메시지·플레이스토어도 지원해요. 보안 화면은 제외돼요.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
@@ -147,7 +167,7 @@ internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}, showS
                                     Text("이 버튼이 궁금하세요?", Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.Bold)
                                     ChunsikMascot(Modifier.size(58.dp))
                                 }
-                                Text("설정·전화·메시지 등에서 버튼을 하나씩 짚어 드려요.", fontSize = 18.sp, lineHeight = 26.sp)
+                                Text("설정·전화·메시지·플레이스토어에서 버튼을 하나씩 짚어 드려요.", fontSize = 18.sp, lineHeight = 26.sp)
                                 Button(onClick = { help = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
                                     Text("다른 앱 화면 설명받기", fontSize = 19.sp)
                                 }
@@ -170,19 +190,9 @@ internal fun MainDashboardScreen(onSettings: (SettingsGuide) -> Unit = {}, showS
                 } }
                 4 -> {
                     item { MenuRow("똑닥 병원 접수", "화면을 보며 따라 하기", 4) {
-                        handleServiceClick(
-                            context = context,
-                            prompt = AppLaunchPrompt(
-                                serviceTitle = "병원 안심 당일 접수",
-                                appName = "똑닥",
-                                packageName = "com.bbros.sayup",
-                                webFallbackUrl = "https://www.ddocdoc.com/",
-                                serviceKey = "ddocdoc"
-                            ),
-                            onShowPrompt = { pendingAppPrompt = it }
-                        )
+                        showHospital()
                     } }
-                    item { MenuRow("다른 앱 화면 설명받기", "설정·전화·메시지와 공통 아이콘", 3) { help = true } }
+                    item { MenuRow("다른 앱 화면 설명받기", "설정·전화·메시지·플레이스토어", 3) { help = true } }
                     item {
                 CompanionStatusCard(
                     hasOverlayPermission = hasOverlayPermission,

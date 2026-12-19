@@ -10,6 +10,7 @@ private val quotes = charArrayOf('"', '“', '”', '‘', '’', '\'')
 
 internal fun contactRequest(input: String): ContactRequest? {
     val text = input.trim().trimEnd('?', '!', '.', '。').trim()
+    if (Regex("하지 *마|말고|필요 *없|안 *할래").containsMatchIn(text)) return null
     val natural = Regex("""^(.+?)(?:한테|에게|께|랑|하고|와|과)\s*(?:좀\s*)?(?:전화|통화|연락)(?:를)?\s*(?:좀\s*)?(?:하고\s*싶어(?:요)?|하려고|해야겠어|걸어\s*봐|해\s*봐|해\s*줘|해\s*주세요|걸어\s*줘|연결해\s*줘)$""")
     natural.matchEntire(text)?.let { return ContactRequest(it.groupValues[1].trim(), null) }
     val sms = smsEnding.find(text)
