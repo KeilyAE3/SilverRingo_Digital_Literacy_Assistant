@@ -409,6 +409,14 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         findNodeByKeywords(root, listOf("본인", "진료받을 분", "진료 받을 분", "진료 대상자"), exclude = listOf("인증", "확인"))
             ?.let { return it to "6단계: 진료받으실 분으로 [본인]을 선택해주세요." }
 
+        // 병원 목록: 카드마다 "후기 52" 같은 글자가 있어 4단계로 잡히던 문제 (대화 95)
+        // → 진료중·접수가능 표시가 붙은 병원 카드가 2개 이상이면 목록으로 보고 3단계 먼저
+        if (countCards(root, HOSPITAL_STATUS_KEYWORDS) >= 2) {
+            resetReviewTimer()
+            findNodeByKeywords(root, HOSPITAL_STATUS_KEYWORDS)
+                ?.let { return it to "3단계: 원하시는 병원 하나를 눌러 들어가 보세요." }
+        }
+
         // 병원 상세 화면: 후기 확인은 누를 버튼이 없어 넘어갈 계기가 없으므로, 일정 시간 뒤 [바로 접수] 안내로 자동 전환
         // 접수 마감 시간에는 [바로 접수] 대신 [시간예약]만 활성화됨
         val applyBtn = findNodeByKeywords(root, listOf("바로접수", "바로 접수", "진료접수", "진료 접수", "접수하기", "시간예약", "시간 예약", "예약하기"))
@@ -429,9 +437,29 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         resetReviewTimer()
 
         searchInputStep(root)?.let { return it }
-        findNodeByKeywords(root, listOf("진료중", "진료 중", "접수가능", "접수 가능"))
+        findNodeByKeywords(root, HOSPITAL_STATUS_KEYWORDS)
             ?.let { return it to "3단계: 원하시는 병원 하나를 눌러 들어가 보세요." }
         return null
+    }
+
+    private val HOSPITAL_STATUS_KEYWORDS = listOf("진료중", "진료 중", "접수가능", "접수 가능")
+
+    // 키워드가 보이는 서로 다른 누르는 칸(병원 카드) 수. 카드 설명과 안쪽 글자가 같은 단어를 가져도 카드 하나로 셈
+    private fun countCards(root: AccessibilityNodeInfo, keywords: List<String>): Int {
+        val cards = mutableSetOf<Rect>()
+        // 안쪽에 같은 단어가 또 있으면 바깥(묶음 설명)은 세지 않음 → 상세 화면의 상태 표시 1개가 2개로 세지지 않게
+        fun visit(n: AccessibilityNodeInfo?, depth: Int): Boolean {
+            if (n == null || depth > 40 || !n.isVisibleToUser) return false
+            var inner = false
+            for (i in 0 until n.childCount) if (visit(n.getChild(i), depth + 1)) inner = true
+            val own = "${n.text ?: ""} ${n.contentDescription ?: ""}"
+            if (inner || keywords.none { own.contains(it) }) return inner
+            val rect = Rect().also { findClickableAncestor(n).getBoundsInScreen(it) }
+            if (rect.width() > 10 && rect.height() > 10 && rect.top >= 0) cards += rect
+            return true
+        }
+        visit(root, 0)
+        return cards.size
     }
 
     // 다른 병원을 고르면 후기 확인부터 다시 시작
