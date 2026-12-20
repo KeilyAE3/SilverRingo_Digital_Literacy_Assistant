@@ -50,7 +50,7 @@ object UniversalGuide {
         "nh.smart.banking"             // NH스마트뱅킹
     )
 
-    const val MAX_ITEMS = 10
+    const val MAX_ITEMS = 15  // 대화 96: 10 → 15 (2층 전용 사전으로 항목이 늘어 아래 탭·[설치]가 잘리던 문제)
 
     fun isSecureApp(pkg: String): Boolean =
         pkg in SECURE_PACKAGES || pkg.contains("bank", ignoreCase = true)
