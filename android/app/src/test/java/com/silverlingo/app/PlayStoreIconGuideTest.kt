@@ -91,5 +91,10 @@ class PlayStoreIconGuideTest {
         assertTrue(PlayStoreIconGuide.expandToggle("", row)!!.contains("[펼치기]"))
         assertNull(PlayStoreIconGuide.expandToggle("Google Meet", row))
         assertNull(PlayStoreIconGuide.expandToggle("", "스폰서 · 추천"))
+        // 대화 100: 프로필 메뉴 창
+        assertTrue(PlayStoreIconGuide.match("앱 및 기기 관리")!!.contains("[앱 및 기기 관리]"))
+        assertTrue(PlayStoreIconGuide.match("앱 및 기기 관리 앱 및 기기 관리")!!.contains("[앱 및 기기 관리]"))
+        assertTrue(PlayStoreIconGuide.match("Google 계정 관리")!!.contains("[Google 계정 관리]"))
+        assertTrue(PlayStoreIconGuide.match("결제 및 정기 결제")!!.contains("돈"))
     }
 }

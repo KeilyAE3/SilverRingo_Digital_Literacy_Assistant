@@ -56,6 +56,8 @@ object PlayStoreIconGuide {
         Entry(listOf("최근 업데이트 보기", "see recent updates"), "🕘 [최근 업데이트 보기]예요. 누르면 최근에 업데이트된 앱 목록이 나와요.", exact = false),
         Entry(listOf("앱을 기기로 동기화", "sync apps"), "🔄 [앱을 기기로 동기화]예요. 워치·다른 기기에 앱을 같이 설치하는 곳이에요. 보통은 쓸 일이 없어요.", exact = false),
         Entry(listOf("내 참여 내역"), "👍 [내 참여 내역]이에요. 누르면 내가 Play 스토어에서 누른 좋아요·남긴 댓글·게시물을 모아 보는 화면이 나와요.", exact = false),
+        // 프로필 메뉴 창의 [Google 계정 관리]는 구글 계정 설정이 열림 → 아래 "google 계정"([내 계정 메뉴])보다 먼저 (대화 100)
+        Entry(listOf("google 계정 관리", "manage your google account"), "🔑 [Google 계정 관리]예요. 누르면 구글 계정(이름·비밀번호·보안) 설정 화면이 나와요. 앱 관리는 아래 [앱 및 기기 관리]예요.", exact = false),
         Entry(listOf("계정 및 설정", "google 계정", "계정", "account"), "👤 [내 계정 메뉴]예요. 누르면 [앱 및 기기 관리]에서 업데이트·삭제를 할 수 있어요.", exact = false)
     )
 
