@@ -117,6 +117,7 @@
 | 11 밝기 막대 여럿 | 막대가 여럿이면 "밝기" 글자에 가장 가까운 막대 | `SettingsGuide.kt` |
 | 3-2 "아래쪽" 고정 | 목록이 아래로만 갈 수 있으면 ↓아래쪽, 위로만이면 ↑위쪽, 둘 다면 짚던 항목이 사라진 위치로 판단(모르면 ↕위아래), 움직일 수 없으면 "이 화면에서는 찾지 못했어요, 뒤로 가기" | `SettingsGuide.kt`(`ScrollHint`), `SilverAccessibilityService.kt`(문구 선택·사라진 위치 기억) |
 | 3-4 되묻기 | "화면이 잘 안 보여", "저기 화면이 잘 안 보여요"도 되묻도록 정규식 수정. "글씨가 안 보여"처럼 구체적 증상은 그대로 되묻지 않음 | `SilverRingo_Chat-bot/.../chat_service.py` |
+| 16 똑닥 병원 목록이 4단계 [후기]로 (블랙박스 QA) | 진료중·접수가능 카드가 2개 이상이면 목록 → 3단계 먼저 (대화 95) | `SilverAccessibilityService.kt` `findDdocdocStep` |
 | 3-3 화면 설명 누락 | 미수정 — 블랙박스에서 빠진 항목 이름을 받아 사전에 추가 예정 | — |
 
 - 테스트: `ScrollHintTest` 2개 추가, `testDebugUnitTest` 61개 통과, `assembleDebug` 성공
