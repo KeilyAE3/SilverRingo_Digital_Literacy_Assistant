@@ -141,11 +141,17 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         scrollHint = null
     }
 
+    // 짚던 대상이 스크롤로 사라진 마지막 위치 (위로 지나쳤는지 판단용, 대화 94)
+    private var lostRect: Rect? = null
+
     private fun showScrollHint() {
         if (scrollHint != null) return
-        val message = "항목이 보이지 않아요. 손가락을 위로 밀어 아래쪽을 살펴보세요."
+        val root = rootInActiveWindow ?: return
+        val (canDown, canUp) = ScrollHint.scrollAbility(root)
+        val direction = ScrollHint.of(canDown, canUp, lostRect?.let { it.centerY() < resources.displayMetrics.heightPixels / 2 })
+        val message = direction.speech
         val hint = android.widget.TextView(this).apply {
-            text = "↓  아래쪽을 살펴보세요\n손가락을 위로 밀어 주세요"
+            text = direction.text
             textSize = 19f
             gravity = Gravity.CENTER
             setTextColor(android.graphics.Color.WHITE)
@@ -190,6 +196,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         goal = null
         finalStep = false
         enteredSettings = false
+        lostRect = null
         handler.removeCallbacks(delayedHint)
         hideScrollHint()
         trackedNode = null
@@ -208,6 +215,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         val rect = Rect()
         target?.node?.getBoundsInScreen(rect)
         if (target == null || rect.width() <= 10 || rect.height() <= 10) {
+            lastTargetRect?.let { lostRect = it }
             trackedNode = null
             lastTargetRect = null
             removeSpotlightOverlay()
@@ -219,6 +227,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         }
         handler.removeCallbacks(delayedHint)
         hideScrollHint()
+        lostRect = null
         trackedNode = target.node
         finalStep = target.final
         if (shownLabel != target.message) speak(target.message)
@@ -711,6 +720,7 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
         val rect = Rect()
         if (!node.refresh() || !node.isVisibleToUser) {
             // 타깃이 화면 밖으로 나가면 엉뚱한 곳에 남지 않도록 숨김 (멈추면 scrollSettled가 다시 찾음)
+            lastTargetRect?.let { lostRect = it }
             lastTargetRect = null
             removeSpotlightOverlay()
             return
