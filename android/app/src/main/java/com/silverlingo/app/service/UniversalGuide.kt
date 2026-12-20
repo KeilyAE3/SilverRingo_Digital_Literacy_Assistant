@@ -217,7 +217,7 @@ object UniversalGuide {
             digits += node to rect
             return DIGIT_TAKEN
         }
-        return PhoneGuide.match(label, pkg)
+        return PhoneGuide.match(label, pkg, iconOnly = node.childCount == 0 && node.text.isNullOrBlank())
     }
 
     private fun deepLabel(node: AccessibilityNodeInfo?, depth: Int): String {

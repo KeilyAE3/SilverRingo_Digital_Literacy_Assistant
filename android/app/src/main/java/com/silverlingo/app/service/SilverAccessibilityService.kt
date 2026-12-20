@@ -339,6 +339,11 @@ class SilverAccessibilityService : AccessibilityService(), TextToSpeech.OnInitLi
             notice("이 앱은 보안이 중요한 앱이라 설명하지 않아요.")
             return
         }
+        // 대화 98: 시연 기기(태블릿)에서 메시지가 비어 있어 제외. 개인 문자가 범용 사전에 섞이지 않게 앱 전체를 끔 (MessageIconGuide 코드는 보관)
+        if (activePkg in MessageIconGuide.PACKAGES) {
+            notice("메시지 앱은 개인 문자가 많아 설명하지 않아요.")
+            return
+        }
         val roots = UniversalGuide.visibleRoots(windows, packageName, resources.displayMetrics.heightPixels)
         if (roots.any { UniversalGuide.hasPasswordField(it) || isAuthOrSignupScreen(it) }) {
             notice("비밀번호나 본인인증 화면에서는 설명하지 않아요.")

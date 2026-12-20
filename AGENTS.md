@@ -77,6 +77,6 @@
   - 설명 시점: **플로팅 로봇을 누르면** 공통 아이콘을 짚어주고 **[다음]으로 하나씩** 넘겨봄 (자동 안내 없음)
   - 제외 대상: 비밀번호/본인인증 화면, 잠금화면·PIN·패턴, 보안 백신 앱(은행·정부24 등). 보안이 필요한 곳은 발견 시 하나씩 추가
   - 기술 메모: `TYPE_ACCESSIBILITY_OVERLAY`(알림창 위 표시), `windows` 전체 탐색, 제스처 내비게이션은 대상 아님
-- **기본 앱 전용 해석 = 2층 (대화 71~72)**: 범용 감지와 똑닥 사이에 안드로이드 기본 앱 6종(APP-01 전화, 02 메시지, 03 카메라, 04 갤러리, 05 설정, 06 Play 스토어)을 맥락에 맞게 설명. **삼성 갤럭시 기본 앱 우선**, 순서 전화 → 메시지 → 설정 → 카메라 → 갤러리 → Play 스토어. 로봇 탭 → [다음] 방식. **APP-01 전화 v3.2.0 구현 (`PhoneGuide.kt`)**, QA 체크리스트 F / **APP-05 설정 v3.3.0 구현 (`SettingsIconGuide.kt`)**, QA 체크리스트 G / **APP-02 메시지 v3.4.0 구현 (`MessageIconGuide.kt`)**, QA 체크리스트 H / **APP-06 Play 스토어 구현 (`PlayStoreIconGuide.kt`, 대화 84)**, QA 체크리스트 I
+- **기본 앱 전용 해석 = 2층 (대화 71~72)**: 범용 감지와 똑닥 사이에 안드로이드 기본 앱 6종(APP-01 전화, 02 메시지, 03 카메라, 04 갤러리, 05 설정, 06 Play 스토어)을 맥락에 맞게 설명. **삼성 갤럭시 기본 앱 우선**, 순서 전화 → 메시지 → 설정 → 카메라 → 갤러리 → Play 스토어. 로봇 탭 → [다음] 방식. **APP-01 전화 v3.2.0 구현 (`PhoneGuide.kt`)**, QA 체크리스트 F / **APP-05 설정 v3.3.0 구현 (`SettingsIconGuide.kt`)**, QA 체크리스트 G / **APP-02 메시지 v3.4.0 구현 (`MessageIconGuide.kt`)**, QA 체크리스트 H (**대화 98: 시연 제외로 메시지 앱 설명 꺼짐, 코드 보관**) / **APP-06 Play 스토어 구현 (`PlayStoreIconGuide.kt`, 대화 84)**, QA 체크리스트 I
 - **팀 협업 (대화 78, hjh 공유)**: Juno = 아이콘·버튼 설명(범용/기본 앱/똑닥), hjh = 챗봇 연계 목적별 조작 순서 안내(`○○TaskGuide.kt`, main의 `SettingsGuide` enum은 hjh 것). main과 **파일·클래스 이름 중복 금지**, 새 앱 기능은 별도 파일, `SilverAccessibilityService.kt`·`FloatingCompanionService.kt`는 최소 수정·구조 변경은 사전 공유. 자세한 규칙은 CLAUDE.md 철칙 6번.
 - 팀원 4명 역할 분담: 백엔드 API / Compose 대시보드 / 접근성 오버레이 엔진 / 시나리오 메타데이터 분담 예정
