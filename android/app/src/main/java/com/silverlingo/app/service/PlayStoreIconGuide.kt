@@ -37,6 +37,10 @@ object PlayStoreIconGuide {
         Entry(listOf("내 페이지", "my page"), "👤 [내 페이지]예요. 내가 해 본 게임, 받을 수 있는 상품·혜택, 다시 플레이할 게임이 모여 있어요."),
         Entry(listOf("개요", "overview"), "📋 [개요] 탭이에요. 업데이트할 앱이 있는지, 저장 공간이 얼마나 남았는지 한눈에 보여줘요."),
         Entry(listOf("관리", "manage"), "🗂 [관리] 탭이에요. 휴대폰에 설치된 앱 목록을 보고 필요 없는 앱을 지울 수 있어요."),
+        // 앱 및 기기 관리 [관리] 탭 칩(대화 98 실기기). 칩은 체크 칸 모양이라 이름이 없으면 [고르는 칸]으로 잘못 나왔음 (A25)
+        Entry(listOf("이 기기", "this device"), "📱 [이 기기]예요. 누르면 이 기기·다른 기기 중 어느 기기에 설치된 앱을 볼지 고르는 목록이 나와요."),
+        Entry(listOf("업데이트 있음", "updates available"), "🔔 [업데이트 있음]이에요. 누르면 업데이트할 앱만 골라 보여 줘요."),
+        Entry(listOf("보관처리됨", "보관 처리됨", "archived"), "📦 [보관처리됨]이에요. 누르면 공간을 아끼려고 앱만 지우고 아이콘·데이터는 남겨 둔 앱이 나와요. 누르면 다시 받을 수 있어요."),
         // 아래는 앞부분만 같아도 맞춤
         Entry(listOf("앱 및 게임 검색", "google play 검색", "앱 검색", "search for apps", "search apps"),
             "🔍 [앱 검색창]이에요. 여기를 누르고 앱 이름(예: 카카오톡)을 적으면 찾아줘요.", exact = false),
@@ -44,6 +48,14 @@ object PlayStoreIconGuide {
         Entry(listOf("업데이트 있음", "업데이트 가능", "업데이트 사용 가능", "updates available"), "🔔 [업데이트할 앱 목록]이에요. 이미 설치한 앱 중에 최신으로 고쳐 받을 앱이 모여 있어요.", exact = false),
         Entry(listOf("평점 및 리뷰", "ratings and reviews"), "⭐ [평점 및 리뷰]예요. 앱에 매긴 별점(5점 만점)과 후기를 볼 수 있어요.", exact = false),
         Entry(listOf("이 앱 정보", "about this app"), "ℹ [앱 정보]예요. 이 앱이 무엇을 하는 앱인지 설명이 나와요.", exact = false),
+        // 정렬 버튼: 지금 정렬 이름이 글자로 붙어 옴(최근 업데이트된 앱순·이름순…)
+        Entry(listOf("최근 업데이트된 앱순", "최근 사용", "최근 추가", "이름순", "크기순", "정렬", "sort"), "↕ [정렬]이에요. 누르면 앱 목록을 최근 업데이트순·이름순·크기순 등으로 바꿔 볼 수 있어요.", exact = false),
+        // [개요] 탭 줄 (대화 98 실기기)
+        Entry(listOf("유해한 앱", "play 프로텍트", "play protect"), "🛡 [Play 프로텍트]예요. 구글이 휴대폰 앱 중에 나쁜 앱이 있는지 검사한 결과예요. 누르면 검사 화면이 나와요.", exact = false),
+        Entry(listOf("모든 앱이 최신", "all apps up to date"), "✅ [모든 앱이 최신 버전]이에요. 지금은 업데이트할 앱이 없다는 뜻이에요.", exact = false),
+        Entry(listOf("최근 업데이트 보기", "see recent updates"), "🕘 [최근 업데이트 보기]예요. 누르면 최근에 업데이트된 앱 목록이 나와요.", exact = false),
+        Entry(listOf("앱을 기기로 동기화", "sync apps"), "🔄 [앱을 기기로 동기화]예요. 워치·다른 기기에 앱을 같이 설치하는 곳이에요. 보통은 쓸 일이 없어요.", exact = false),
+        Entry(listOf("내 참여 내역"), "👍 [내 참여 내역]이에요. 누르면 내가 Play 스토어에서 누른 좋아요·남긴 댓글·게시물을 모아 보는 화면이 나와요.", exact = false),
         Entry(listOf("계정 및 설정", "google 계정", "계정", "account"), "👤 [내 계정 메뉴]예요. 누르면 [앱 및 기기 관리]에서 업데이트·삭제를 할 수 있어요.", exact = false)
     )
 
@@ -54,6 +66,8 @@ object PlayStoreIconGuide {
     private val SIZE = Regex("[0-9][0-9.,]*\\s?(mb|gb|kb)")
     // 앞부분 일치 메뉴는 짧은 메뉴 줄에서만 (게임 소식 카드 "○○ 테마 업데이트!"처럼 긴 카드가 [업데이트할 앱 목록]으로 잡히던 문제, 대화 85)
     private const val MENU_MAX = 30
+    private val STORAGE = Regex("[0-9.,]+\\s?(gb|mb|tb)\\s?/\\s?[0-9.,]+\\s?(gb|mb|tb).*(사용|used)")
+    private val INSTALLED = listOf("업데이트됨", "설치됨", "updated", "installed")
 
     const val CHECK_MESSAGE = "☑ [고르는 칸]이에요. 지우거나 업데이트할 앱을 고를 때 눌러요. 고른 뒤 위에 나오는 버튼을 누르면 돼요."
 
@@ -65,8 +79,12 @@ object PlayStoreIconGuide {
         val names = names(lower)
         ENTRIES.firstOrNull { e -> e.keys.any { if (e.exact) it in names else lower.length <= MENU_MAX && lower.startsWith(it) } }?.let { return it.message }
         // 앱 및 기기 관리의 설치된 앱 줄: "카카오페이지 711MB · 오전 1:12에 업데이트됨"
-        if (lower.length <= 120 && SIZE.containsMatchIn(lower) && listOf("업데이트됨", "설치됨", "updated", "installed").any { lower.contains(it) }) {
+        if (lower.length <= 120 && isInstalledRow(lower)) {
             return "📦 [설치된 앱 줄]이에요. 앱 이름·차지하는 용량(MB·GB)·업데이트한 날짜가 보여요. 오른쪽 칸을 고르면 지울 수 있어요."
+        }
+        // [개요] 탭 저장 공간 "46GB/117GB 사용 중"
+        if (lower.length <= 40 && STORAGE.containsMatchIn(lower)) {
+            return "💾 [저장 공간]이에요. 휴대폰 저장 공간을 얼마나 썼는지 보여 줘요. 꽉 차면 안 쓰는 앱을 [관리] 탭에서 지우면 돼요."
         }
         review(lower)?.let { return it }
         // 앱 상세의 별점·리뷰 수 칸("4.5 별표, 리뷰 12만개")은 짧고 "리뷰"가 있음 → 앱 줄 아님 (대화 89)
@@ -123,6 +141,16 @@ object PlayStoreIconGuide {
      * ⋮ 같은 숨은 메뉴 버튼이 "스폰서·광고" 줄에 있으면 광고 메뉴 (범용 [더보기] 설명은 틀림, 대화 85)
      * [description]: 버튼의 숨은 설명, [rowLabel]: 버튼이 있는 줄의 글자
      */
+    private fun isInstalledRow(lower: String) = lower.length <= 120 && SIZE.containsMatchIn(lower) && INSTALLED.any { lower.contains(it) }
+
+    /** [관리] 탭 설치된 앱 줄의 ⌄: 이름 없는 화살표가 그 줄 안에 있으면 "새로운 기능" 펼치기 (대화 98 실기기). 앱 아이콘(앱 이름)은 제외 */
+    fun expandToggle(description: String, rowLabel: String): String? {
+        val desc = description.trim().lowercase()
+        val isToggle = desc.isEmpty() || listOf("펼치기", "접기", "확장", "expand", "collapse", "자세히", "더보기", "새로운 기능").any { desc.contains(it) }
+        if (!isToggle || !isInstalledRow(rowLabel.trim().replace(Regex("\\s+"), " ").lowercase())) return null
+        return "⌄ [펼치기]예요. 누르면 이 앱이 이번 업데이트에서 바뀐 점(새로운 기능)이 아래에 펼쳐져요. 다시 누르면 접혀요."
+    }
+
     fun adMenu(description: String, rowLabel: String): String? {
         val desc = description.lowercase()
         val row = rowLabel.lowercase()

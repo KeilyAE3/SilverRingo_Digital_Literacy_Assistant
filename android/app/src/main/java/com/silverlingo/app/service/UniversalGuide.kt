@@ -164,6 +164,7 @@ object UniversalGuide {
                     isPlay -> if (node.isCheckable) PlayStoreIconGuide.checkable(deepLabel(node, 3))
                         else PlayStoreIconGuide.match(deepLabel(node, 3))
                             ?: PlayStoreIconGuide.adMenu(node.contentDescription?.toString() ?: "", deepLabel(node.parent, 2))
+                            ?: PlayStoreIconGuide.expandToggle(node.contentDescription?.toString() ?: "", deepLabel(node.parent, 3))
                     else -> phoneMessage(node, rect, digits)
                 } ?: run {
                     val isInputBox = node.isEditable || rect.width() > rect.height() * 4

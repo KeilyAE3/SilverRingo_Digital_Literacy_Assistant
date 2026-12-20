@@ -75,4 +75,21 @@ class PlayStoreIconGuideTest {
         assertTrue(PlayStoreIconGuide.match(card)!!.contains("[리뷰]"))
         assertEquals(PlayStoreIconGuide.CHECK_MESSAGE, PlayStoreIconGuide.checkable(""))
     }
+
+    @Test fun manageTabChipsAndOverviewRows() {
+        // 대화 98: 칩이 [고르는 칸]으로 나오던 문제
+        assertTrue(PlayStoreIconGuide.checkable("이 기기")!!.contains("[이 기기]"))
+        assertTrue(PlayStoreIconGuide.checkable("업데이트 있음")!!.contains("골라 보여"))
+        assertTrue(PlayStoreIconGuide.checkable("보관처리됨")!!.contains("[보관처리됨]"))
+        assertTrue(PlayStoreIconGuide.match("최근 업데이트된 앱순")!!.contains("[정렬]"))
+        assertTrue(PlayStoreIconGuide.match("유해한 앱 없음 Play 프로텍트가 어제 검사함")!!.contains("프로텍트"))
+        assertTrue(PlayStoreIconGuide.match("46GB/117GB 사용 중")!!.contains("[저장 공간]"))
+        assertTrue(PlayStoreIconGuide.match("내 참여 내역")!!.contains("댓글"))
+        // 설치된 앱 줄은 그대로, 그 줄의 ⌄만 펼치기
+        val row = "똑닥 - 병원 예약/접수, 실시간 대기순서 252MB • 2시간 전에 업데이트됨"
+        assertTrue(PlayStoreIconGuide.match(row)!!.contains("[설치된 앱 줄]"))
+        assertTrue(PlayStoreIconGuide.expandToggle("", row)!!.contains("[펼치기]"))
+        assertNull(PlayStoreIconGuide.expandToggle("Google Meet", row))
+        assertNull(PlayStoreIconGuide.expandToggle("", "스폰서 · 추천"))
+    }
 }
